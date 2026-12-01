@@ -58,14 +58,15 @@
 		const W=(function(){
 			const ie={
 				version:2,enableSecondApi:!1,primary:X({}),secondary:X({}),viewApiMap:{} 
-			},V=localStorage.getItem("phone_api_config");if(!V)return ie;try{
-				const Ae=JSON.parse(V);return Ae&&typeof Ae=="object"&&Ae.primary?{
-					version:2,enableSecondApi:!!Ae.enableSecondApi,primary:X(Ae.primary),secondary:X(Ae.secondary),viewApiMap:Ae.viewApiMap&&typeof Ae.viewApiMap=="object"?Ae.viewApiMap:{} 
-				}:{
-					version:2,enableSecondApi:!1,primary:X(Ae),secondary:X({}),viewApiMap:{} 
-				} 
-			}catch{
-				return ie 
+			},V=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_api_config"):localStorage.getItem("phone_api_config");
+			// PhoneStore 已自动 JSON.parse（settings 路由），兜底：localStorage 存脏值时手动 parse
+			if(!V){return ie}
+			const Ae=typeof V==="string"?(function(){try{return JSON.parse(V)}catch{return null}})():V;
+			if(!Ae||typeof Ae!=="object")return ie;
+			return Ae.primary?{
+				version:2,enableSecondApi:!!Ae.enableSecondApi,primary:X(Ae.primary),secondary:X(Ae.secondary),viewApiMap:Ae.viewApiMap&&typeof Ae.viewApiMap=="object"?Ae.viewApiMap:{} 
+			}:{
+				version:2,enableSecondApi:!1,primary:X(Ae),secondary:X({}),viewApiMap:{} 
 			} 
 		})(),L=!!ae&&W.enableSecondApi&&W.viewApiMap&&W.viewApiMap[ae]==="secondary",k=W.primary,ee=W.secondary;
 		return L&&ee.url&&ee.key&&ee.model?ee:k 
@@ -88,22 +89,25 @@
 			formatGuide:C.formatGuide,formatGuideDrawing:C.formatGuideDrawing,historyConfig:C.historyConfig 
 		};
 		try{
-			const W=localStorage.getItem("phone_other_settings");
-			if(W){
-				const L=JSON.parse(W),k=L?.formatGuide&&typeof L.formatGuide=="object"?{
-					...ae.formatGuide,...L.formatGuide 
-				}:ae.formatGuide,ee=L?.formatGuideDrawing&&typeof L.formatGuideDrawing=="object"?L.formatGuideDrawing:ae.formatGuideDrawing;
+			const __raw1=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_other_settings"):localStorage.getItem("phone_other_settings");
+			const W=typeof __raw1==="string"?(function(){try{return JSON.parse(__raw1)}catch{return null}})():__raw1;
+			if(W&&typeof W==="object"){
+				const k=W.formatGuide&&typeof W.formatGuide=="object"?{
+					...ae.formatGuide,...W.formatGuide 
+				}:ae.formatGuide,ee=W.formatGuideDrawing&&typeof W.formatGuideDrawing=="object"?W.formatGuideDrawing:ae.formatGuideDrawing;
 				return{
-					formatGuide:k,formatGuideDrawing:ee,historyConfig:L?.historyConfig&&typeof L.historyConfig=="object"?{
-						...ae.historyConfig,...L.historyConfig 
+					formatGuide:k,formatGuideDrawing:ee,historyConfig:W.historyConfig&&typeof W.historyConfig=="object"?{
+						...ae.historyConfig,...W.historyConfig 
 					}:ae.historyConfig 
 				} 
 			} 
 		}catch{}
 		try{
-			const W=localStorage.getItem("phone_presets");
+			const __raw2=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_presets"):localStorage.getItem("phone_presets");
+			const W=typeof __raw2==="string"?(function(){try{return JSON.parse(__raw2)}catch{return null}})():__raw2;
 			if(!W)return ae;
-			const L=JSON.parse(W),k=L?.activePresetId,ee=Array.isArray(L?.presets)?L.presets:[],ie=typeof k=="string"?ee.find(xe=>xe?.id===k):null,V=ie?.formatGuide,Ae=ie?.historyConfig,ye=ie?.formatGuideDrawing;
+			if(typeof W!=="object")return ae;
+			const k=W?.activePresetId,ee=Array.isArray(W?.presets)?W.presets:[],ie=typeof k=="string"?ee.find(xe=>xe?.id===k):null,V=ie?.formatGuide,Ae=ie?.historyConfig,ye=ie?.formatGuideDrawing;
 			return{
 				formatGuide:V&&typeof V=="object"?{
 					...ae.formatGuide,...V 
@@ -116,11 +120,12 @@
 		} 
 	}
 	function H(){
-		const ae=localStorage.getItem("phone_presets");
-		if(!ae)return oe();
+		const __raw=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_presets"):localStorage.getItem("phone_presets");
+		const ae=typeof __raw==="string"?(function(){try{return JSON.parse(__raw)}catch{return null}})():__raw;
+		if(!ae||typeof ae!=="object")return oe();
 		const W=oe();
 		try{
-			const L=JSON.parse(ae),k=L.presets||[],ee=L.activePresetId,ie=ee==="builtin_drawing_tags"||ee==="builtin_drawing_natural"?"builtin_default":ee;
+			const k=ae.presets||[],ee=ae.activePresetId,ie=ee==="builtin_drawing_tags"||ee==="builtin_drawing_natural"?"builtin_default":ee;
 			if(!ie)return W;
 			const V=(typeof ie=="string"&&ie==="builtin_default"?{
 				...oe(),id:"builtin_default" 

@@ -361,6 +361,11 @@ elsif($cmd eq 'build'){
   }
   die "manifest empty\n" unless @mods;
   my $out=rd("$PDIR/00-head.js");
+  # predude 片段（在 webpack 模块表之前执行，供 webpack 工厂访问）
+  opendir(my $dhP,$PDIR) or die "opendir $PDIR: $!";
+  my @predudes=sort grep { /^05-.*\.js$/ && -f "$PDIR/$_" } readdir($dhP);
+  closedir $dhP;
+  $out.=rd("$PDIR/$_") for @predudes;
   for my $k (0..$#mods){
     my $m=$mods[$k];
     $out.=rd(mod_workfile($m->{id}));

@@ -527,4 +527,21 @@
       return changed;
     }catch(e){console.warn('[AA] url abs24 failed:',e);return false;}
   };
+  // S4-b：注入 PhoneStore 的 shim 函数（getVariables/insertOrAssignVariables/replaceVariables 已在本 IIFE 挂 globalThis）
+  try{
+    if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.__internal?.bindShim==="function"){
+      globalThis.PhoneStore.__internal.bindShim({
+        getVariables:globalThis.getVariables,
+        insertOrAssignVariables:globalThis.insertOrAssignVariables,
+        replaceVariables:globalThis.replaceVariables
+      });
+    }
+  }catch(e){}
+  // S4-b Step 2：首次运行自动迁移 settings 键（ST/extensionSettings 此刻已就绪）
+  try{
+    if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.migrate==="function"){
+      const __r=globalThis.PhoneStore.migrate();
+      if(__r&&__r.migrated){console.info("[PhoneStore] S4-b migration:",__r.count,"keys →",__r.store);}
+    }
+  }catch(e){}
 })();

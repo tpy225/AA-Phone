@@ -153,7 +153,179 @@ Z.prototype.chain=tf,Z.prototype.commit=rf,Z.prototype.next=ef,Z.prototype.plant
 
 var _=globalThis._;var YAML=(function(jy){var w={parse:jy.load,stringify:jy.dump,load:jy.load,dump:jy.dump};for(var k in jy){if(!(k in w))w[k]=jy[k];}return w;})(globalThis.jsyaml);
 
-import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";var Fo={80(a,r,t){
+import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";var Fo={80(a,r,t){// PhoneStore 前置壳子（webpack 模块表之前执行，让 mod-112 等 webpack 工厂能访问）
+// workflow.pl 加载顺序：00-head → 本 predude → 其余 webpack 模块 → 98-shim → 99-* 拆分段
+// 所以本文件执行时 shim API（getVariables/insertOrAssignVariables）还未挂载 globalThis
+// 解决方案：__psShim 先返回 null（壳子只导出 __bindShim），98-shim 尾部调 __bindShim 注入真实函数
+// 注：PF 门面也需要前置吗？暂不需要——PF.absUrl/__aaPrefetchCsrf/Jt/an 全在 98-shim/99-10-core 里，
+// 提前就会在工厂执行期触发 undefined 调用。PhoneStore 是唯一需要前置的门面（settings 路由已能独立路由 extensionSettings）
+(function(){
+const __PS_ENABLED=true;
+const __SETTINGS_KEYS=new Set([
+	"phone_api_config","phone_api_profiles","phone_presets","phone_other_settings","phone_novelai_presets",
+	"phone_novelai_config","phone_novelai_models","phone_imagegen_models_openai","phone_imagegen_models_gemini"
+]);
+const __MIGRATED_FLAG="__ps_migrated_v1";
+const __STUB={
+	__psClassify(k){
+		if(k==="phone_camera_gallery"||k==="phone_character_live_images"||k==="phone_character_images"||k==="phone_sticker_library")return"chat";
+		if(k==="phone_data")return"character";
+		if(k.startsWith("phone_api_")||k.startsWith("phone_preset")||k.startsWith("phone_other_")||k.startsWith("phone_novelai_"))return"settings";
+		return"global"
+	},
+	__psShim(){
+		const gv=globalThis.getVariables,ia=globalThis.insertOrAssignVariables,rv=globalThis.replaceVariables;
+		if(gv&&ia)return{getVariables:gv,insertOrAssignVariables:ia,replaceVariables:rv};
+		return null
+	},
+	// S4-b Step 2：settings 路由宿主存储（惰性查找，缺失即跳过）
+	// 返回 {type:'tt', store} 或 {type:'es', store, ctx} 或 null
+	__psExtStore(){
+		try{
+			const tt=globalThis.__TAURITAVERN__?.api?.extension?.store;
+			if(tt&&typeof tt.getItem==='function')return{type:'tt',store:tt};
+		}catch{}
+		try{
+			const c=(typeof globalThis.ST?.getContext==='function'?globalThis.ST.getContext():(globalThis.ST||{}));
+			const es=c?.extensionSettings;
+			if(es&&typeof es==='object')return{type:'es',store:es,ctx:c};
+		}catch{}
+		return null
+	},
+	__psReadSettings(k){
+		const es=this.__psExtStore();
+		if(es){
+			try{
+				if(es.type==='es'&&Object.prototype.hasOwnProperty.call(es.store,k))return es.store[k];
+				if(es.type==='tt'){
+					const v=es.store.getItem(k);
+					if(v!==undefined&&v!==null)return v;
+				}
+			}catch{}
+		}
+		try{
+			const raw=localStorage.getItem(k);
+			if(raw==null||raw===undefined)return undefined;
+			try{return JSON.parse(raw)}catch{return raw}
+		}catch{return undefined}
+	},
+	__psWriteSettings(k,v){
+		const es=this.__psExtStore();
+		if(es){
+			try{
+				if(es.type==='es'){
+					if(v==null||v===undefined)delete es.store[k];
+					else es.store[k]=v;
+					try{es.ctx.saveSettingsDebounced&&es.ctx.saveSettingsDebounced()}catch{}
+				}else if(es.type==='tt'){
+					if(v==null||v===undefined)es.store.removeItem(k);
+					else es.store.setItem(k,v);
+				}
+			}catch{}
+		}
+		try{
+			if(v==null||v===undefined)localStorage.removeItem(k);
+			else if(typeof v==="string")localStorage.setItem(k,v);
+			else localStorage.setItem(k,JSON.stringify(v));
+		}catch{}
+	},
+	// S4-b Step 2 自动迁移：首次运行把 localStorage 里的 settings 键搬到 extensionSettings
+	// 98-shim 尾部调用（那时候 ST/extensionSettings 已就绪）
+	__psMigrate(){
+		try{
+			if(localStorage.getItem(__MIGRATED_FLAG))return{migrated:false,count:0};
+			const es=this.__psExtStore();
+			if(!es)return{migrated:false,count:0};
+			let count=0;
+			for(const k of __SETTINGS_KEYS){
+				const raw=localStorage.getItem(k);
+				if(raw==null||raw===undefined)continue;
+				if(es.type==='es'){
+					try{
+						const v=JSON.parse(raw);
+						if(v&&typeof v==='object')es.store[k]=v;
+						else es.store[k]=raw;
+						count++;
+					}catch{
+						try{es.store[k]=raw;count++;}catch{}
+					}
+				}else if(es.type==='tt'){
+					try{
+						const v=JSON.parse(raw);
+						if(v&&typeof v==='object')es.store.setItem(k,v);
+						else es.store.setItem(k,raw);
+						count++;
+					}catch{
+						try{es.store.setItem(k,raw);count++;}catch{}
+					}
+				}
+			}
+			try{localStorage.setItem(__MIGRATED_FLAG,"1")}catch{}
+			return{migrated:count>0,count,store:es.type};
+		}catch{return{migrated:false,count:0}}
+	},
+	__psRead(k,route){
+		const shim=this.__psShim();
+		switch(route){
+			case"chat":case"character":case"global":{
+				if(shim){
+					try{
+						const all=shim.getVariables({type:route});
+						if(all&&Object.prototype.hasOwnProperty.call(all,k))return all[k]
+					}catch{}
+				}
+				try{const v=localStorage.getItem(k);return v==null?undefined:v}catch{return undefined}
+			}
+			case"settings":
+			default:return this.__psReadSettings(k)
+		}
+	},
+	__psWrite(k,v,route){
+		const shim=this.__psShim();
+		switch(route){
+			case"chat":case"character":case"global":{
+				if(shim){
+					try{shim.insertOrAssignVariables({[k]:v},{type:route})}
+					catch(e){try{globalThis.replaceVariables({[k]:v},{type:route})}catch{}}
+				}
+				try{localStorage.removeItem(k)}catch{}
+				break
+			}
+			case"settings":
+			default:this.__psWriteSettings(k,v);return // settings 路由不走防抖（宿主 extensionSettings 自带持久化）
+		}
+	},
+	__psFlush(){
+		const PF=globalThis.PF;
+		if(PF&&typeof PF.saveChatSafe==="function")try{PF.saveChatSafe()}catch{}
+	},
+	__psTimer:null,
+	__psFlushDebounced(){
+		if(this.__psTimer)clearTimeout(this.__psTimer);
+		this.__psTimer=setTimeout(()=>{this.__psTimer=null;this.__psFlush()},3000);
+	},
+	__psWriteDebounced(k,v,route){
+		this.__psWrite(k,v,route);
+		if(route!=="settings")this.__psFlushDebounced();
+	},
+	bindShim(shimObj){
+		if(!shimObj)return;
+		if(typeof shimObj.getVariables==="function")globalThis.getVariables=shimObj.getVariables;
+		if(typeof shimObj.insertOrAssignVariables==="function")globalThis.insertOrAssignVariables=shimObj.insertOrAssignVariables;
+		if(typeof shimObj.replaceVariables==="function")globalThis.replaceVariables=shimObj.replaceVariables;
+	}
+};
+globalThis.PhoneStore={
+	get(k){if(!__PS_ENABLED)return undefined;return __STUB.__psRead(k,__STUB.__psClassify(k))},
+	set(k,v){if(!__PS_ENABLED)return;__STUB.__psWriteDebounced(k,v,__STUB.__psClassify(k))},
+	delete(k){if(!__PS_ENABLED)return;__STUB.__psWriteDebounced(k,undefined,__STUB.__psClassify(k))},
+	onMigrate(cb){(globalThis.__psMigrateCbs=globalThis.__psMigrateCbs||[]).push(cb)},
+	migrate(){return __STUB.__psMigrate()},
+	config:{enabled:__PS_ENABLED,debounceMs:3000,routeSettings:"extensionSettings"},
+	__internal:__STUB
+};
+})();
+
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -496,14 +668,15 @@ import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";var Fo={80(a,
 		const W=(function(){
 			const ie={
 				version:2,enableSecondApi:!1,primary:X({}),secondary:X({}),viewApiMap:{} 
-			},V=localStorage.getItem("phone_api_config");if(!V)return ie;try{
-				const Ae=JSON.parse(V);return Ae&&typeof Ae=="object"&&Ae.primary?{
-					version:2,enableSecondApi:!!Ae.enableSecondApi,primary:X(Ae.primary),secondary:X(Ae.secondary),viewApiMap:Ae.viewApiMap&&typeof Ae.viewApiMap=="object"?Ae.viewApiMap:{} 
-				}:{
-					version:2,enableSecondApi:!1,primary:X(Ae),secondary:X({}),viewApiMap:{} 
-				} 
-			}catch{
-				return ie 
+			},V=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_api_config"):localStorage.getItem("phone_api_config");
+			// PhoneStore 已自动 JSON.parse（settings 路由），兜底：localStorage 存脏值时手动 parse
+			if(!V){return ie}
+			const Ae=typeof V==="string"?(function(){try{return JSON.parse(V)}catch{return null}})():V;
+			if(!Ae||typeof Ae!=="object")return ie;
+			return Ae.primary?{
+				version:2,enableSecondApi:!!Ae.enableSecondApi,primary:X(Ae.primary),secondary:X(Ae.secondary),viewApiMap:Ae.viewApiMap&&typeof Ae.viewApiMap=="object"?Ae.viewApiMap:{} 
+			}:{
+				version:2,enableSecondApi:!1,primary:X(Ae),secondary:X({}),viewApiMap:{} 
 			} 
 		})(),L=!!ae&&W.enableSecondApi&&W.viewApiMap&&W.viewApiMap[ae]==="secondary",k=W.primary,ee=W.secondary;
 		return L&&ee.url&&ee.key&&ee.model?ee:k 
@@ -526,22 +699,25 @@ import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";var Fo={80(a,
 			formatGuide:C.formatGuide,formatGuideDrawing:C.formatGuideDrawing,historyConfig:C.historyConfig 
 		};
 		try{
-			const W=localStorage.getItem("phone_other_settings");
-			if(W){
-				const L=JSON.parse(W),k=L?.formatGuide&&typeof L.formatGuide=="object"?{
-					...ae.formatGuide,...L.formatGuide 
-				}:ae.formatGuide,ee=L?.formatGuideDrawing&&typeof L.formatGuideDrawing=="object"?L.formatGuideDrawing:ae.formatGuideDrawing;
+			const __raw1=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_other_settings"):localStorage.getItem("phone_other_settings");
+			const W=typeof __raw1==="string"?(function(){try{return JSON.parse(__raw1)}catch{return null}})():__raw1;
+			if(W&&typeof W==="object"){
+				const k=W.formatGuide&&typeof W.formatGuide=="object"?{
+					...ae.formatGuide,...W.formatGuide 
+				}:ae.formatGuide,ee=W.formatGuideDrawing&&typeof W.formatGuideDrawing=="object"?W.formatGuideDrawing:ae.formatGuideDrawing;
 				return{
-					formatGuide:k,formatGuideDrawing:ee,historyConfig:L?.historyConfig&&typeof L.historyConfig=="object"?{
-						...ae.historyConfig,...L.historyConfig 
+					formatGuide:k,formatGuideDrawing:ee,historyConfig:W.historyConfig&&typeof W.historyConfig=="object"?{
+						...ae.historyConfig,...W.historyConfig 
 					}:ae.historyConfig 
 				} 
 			} 
 		}catch{}
 		try{
-			const W=localStorage.getItem("phone_presets");
+			const __raw2=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_presets"):localStorage.getItem("phone_presets");
+			const W=typeof __raw2==="string"?(function(){try{return JSON.parse(__raw2)}catch{return null}})():__raw2;
 			if(!W)return ae;
-			const L=JSON.parse(W),k=L?.activePresetId,ee=Array.isArray(L?.presets)?L.presets:[],ie=typeof k=="string"?ee.find(xe=>xe?.id===k):null,V=ie?.formatGuide,Ae=ie?.historyConfig,ye=ie?.formatGuideDrawing;
+			if(typeof W!=="object")return ae;
+			const k=W?.activePresetId,ee=Array.isArray(W?.presets)?W.presets:[],ie=typeof k=="string"?ee.find(xe=>xe?.id===k):null,V=ie?.formatGuide,Ae=ie?.historyConfig,ye=ie?.formatGuideDrawing;
 			return{
 				formatGuide:V&&typeof V=="object"?{
 					...ae.formatGuide,...V 
@@ -554,11 +730,12 @@ import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";var Fo={80(a,
 		} 
 	}
 	function H(){
-		const ae=localStorage.getItem("phone_presets");
-		if(!ae)return oe();
+		const __raw=globalThis.PhoneStore&&typeof globalThis.PhoneStore.get==="function"?globalThis.PhoneStore.get("phone_presets"):localStorage.getItem("phone_presets");
+		const ae=typeof __raw==="string"?(function(){try{return JSON.parse(__raw)}catch{return null}})():__raw;
+		if(!ae||typeof ae!=="object")return oe();
 		const W=oe();
 		try{
-			const L=JSON.parse(ae),k=L.presets||[],ee=L.activePresetId,ie=ee==="builtin_drawing_tags"||ee==="builtin_drawing_natural"?"builtin_default":ee;
+			const k=ae.presets||[],ee=ae.activePresetId,ie=ee==="builtin_drawing_tags"||ee==="builtin_drawing_natural"?"builtin_default":ee;
 			if(!ie)return W;
 			const V=(typeof ie=="string"&&ie==="builtin_default"?{
 				...oe(),id:"builtin_default" 
@@ -59151,6 +59328,23 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
       return changed;
     }catch(e){console.warn('[AA] url abs24 failed:',e);return false;}
   };
+  // S4-b：注入 PhoneStore 的 shim 函数（getVariables/insertOrAssignVariables/replaceVariables 已在本 IIFE 挂 globalThis）
+  try{
+    if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.__internal?.bindShim==="function"){
+      globalThis.PhoneStore.__internal.bindShim({
+        getVariables:globalThis.getVariables,
+        insertOrAssignVariables:globalThis.insertOrAssignVariables,
+        replaceVariables:globalThis.replaceVariables
+      });
+    }
+  }catch(e){}
+  // S4-b Step 2：首次运行自动迁移 settings 键（ST/extensionSettings 此刻已就绪）
+  try{
+    if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.migrate==="function"){
+      const __r=globalThis.PhoneStore.migrate();
+      if(__r&&__r.migrated){console.info("[PhoneStore] S4-b migration:",__r.count,"keys →",__r.store);}
+    }
+  }catch(e){}
 })();
 } 
 },Na={};
@@ -70974,15 +71168,17 @@ let hr=!1;
 const API_PROFILES_KEY="phone_api_profiles",apiProfilesRef=(0,e.ref)([]);
 function loadApiProfiles(){
 	try{
-		const a=localStorage.getItem(API_PROFILES_KEY),r=a?JSON.parse(a):null;
-		return Array.isArray(r)?r.filter(o=>o&&o.id&&o.name&&o.config&&typeof o.config=="object"):[] 
-	}catch{
-		return[] 
-	} 
+		const r=globalThis.PhoneStore?.get(API_PROFILES_KEY);
+		if(Array.isArray(r))return r.filter(o=>o&&o.id&&o.name&&o.config&&typeof o.config=="object");
+		// 兜底：直接 localStorage 读取旧数据（S4-a 过渡，S4-b 自动迁移后可删除）
+		const a=localStorage.getItem(API_PROFILES_KEY),r2=a?JSON.parse(a):null;
+		return Array.isArray(r2)?r2.filter(o=>o&&o.id&&o.name&&o.config&&typeof o.config=="object"):[] 
+	}catch{return[]}
 }
 function persistApiProfiles(){
 	try{
-		localStorage.setItem(API_PROFILES_KEY,JSON.stringify(apiProfilesRef.value)) 
+		if(globalThis.PhoneStore?.config?.enabled)globalThis.PhoneStore.set(API_PROFILES_KEY,apiProfilesRef.value);
+		else localStorage.setItem(API_PROFILES_KEY,JSON.stringify(apiProfilesRef.value))
 	}catch(a){
 		console.warn("[Settings] 保存 API 方案失败:",a) 
 	} 
@@ -71863,11 +72059,11 @@ const PF=(0,Ye.A)(WF,[["__scopeId","data-v-66fc3ffb"]]),qF=[{
 					const Se=new Image;Se.onload=()=>Q(Se),Se.onerror=()=>be(new Error("\u56FE\u7247\u52A0\u8F7D\u5931\u8D25")),Se.src=I 
 				}))(g),J=768,re=Math.min(1,J/Math.max(F.width||1,F.height||1)),Ce=Math.max(1,Math.round((F.width||1)*re)),Ee=Math.max(1,Math.round((F.height||1)*re)),fe=document.createElement("canvas");fe.width=Ce,fe.height=Ee;const ne=fe.getContext("2d");if(!ne)throw new Error("\u65E0\u6CD5\u521B\u5EFA Canvas \u4E0A\u4E0B\u6587");return ne.drawImage(F,0,0,Ce,Ee),fe.toDataURL("image/jpeg",.9)}finally{URL.revokeObjectURL(g)}},ce=async j=>{const g=j.target,F=g?.files?.[0];g&&(g.value="");const J=p.value;if(p.value="",F&&J)try{const re=await le(F);if(J===ln.Hx)E.value.referenceImage=re,E.value.referenceImageEnabled=!0,E.value.updatedAt=Date.now();else{const Ce=w(J);Ce.referenceImage=re,Ce.referenceImageEnabled=!0,Ce.updatedAt=Date.now()}}catch(re){console.error("[ImageGenSettings] \u5904\u7406\u53C2\u8003\u56FE\u5931\u8D25:",re),Ie.error(re instanceof Error?re.message:"\u5904\u7406\u53C2\u8003\u56FE\u5931\u8D25")}},H=j=>{if(r.value.promptComposeMode!==j){r.value.promptComposeMode=j,(0,En.saveNovelAiConfig)(r.value);try{console.info(`[ImageGenSettings] \u5DF2\u5207\u6362\u4E3A\u300C${j==="none"?"\u975E\u7ED8\u56FE":j==="natural"?"\u81EA\u7136\u8BED\u8A00":"\u6807\u7B7E"}\u300D\u6A21\u5F0F\uFF08\u4E0D\u5207\u6362\u9884\u8BBE\uFF09`)}catch(g){console.error("[ImageGenSettings] \u5207\u6362\u7ED8\u56FE\u6A21\u5F0F\u5931\u8D25:",g)}}},se=(0,e.computed)(()=>{switch(r.value.apiFormat){case"openai":return r.value.openai;case"gemini":return r.value.gemini;default:return r.value.novelai}}),R=(0,e.computed)(()=>{switch(r.value.apiFormat){case"openai":return"OpenAI\uFF08\u517C\u5BB9\uFF09";case"gemini":return"Gemini\uFF08\u539F\u751F\uFF09";default:return"NovelAI"}}),y=(0,e.computed)(()=>{switch(r.value.apiFormat){case"openai":return"\u4F8B\u5982\uFF1Ahttps://api.openai.com";case"gemini":return"\u4F8B\u5982\uFF1Ahttps://generativelanguage.googleapis.com";default:return"\u4F8B\u5982\uFF1Ahttps://image.novelai.net"}}),M={novelai:"phone_novelai_models",openai:"phone_imagegen_models_openai",gemini:"phone_imagegen_models_gemini"},B=(0,e.ref)(!1),T=(0,e.ref)(""),N=(0,e.ref)(!1),P=(0,e.ref)([]),U=j=>{try{if(j==="novelai")return[];const F=M[j],J=localStorage.getItem(F);return J?(g=JSON.parse(J),Array.isArray(g)?g.map(re=>({id:String(re?.id??"").trim(),name:String(re?.name??"").trim()})).filter(re=>re.id).map(re=>({...re,name:re.name||re.id})):[]):[]}catch{return[]}var g};P.value=U(r.value.apiFormat),(0,e.watch)(()=>r.value.apiFormat,j=>{P.value=U(j),B.value=!1,T.value=""});const h=(0,e.computed)(()=>r.value.apiFormat==="novelai"?"\u5185\u7F6E":P.value.length>0?`\u5728\u7EBF(${P.value.length})`:"\u672A\u83B7\u53D6"),d=(0,e.computed)(()=>r.value.apiFormat==="novelai"?qF:P.value),b=(0,e.computed)(()=>{const j=d.value,g=T.value.trim().toLowerCase();return g?j.filter(F=>(F.name+" "+F.id).toLowerCase().includes(g)):j}),m=(0,e.computed)(()=>{const j=String(se.value.model||"").trim();return j?r.value.apiFormat==="novelai"?(function(F,J){const re=F.find(Ce=>Ce.id===J);return re?re.name:null})(d.value,j)||j:d.value.find(F=>F.id===j)?.name||j:r.value.apiFormat==="novelai"?"\u8BF7\u9009\u62E9\u6A21\u578B":"\u8BF7\u8F93\u5165\u6A21\u578B"}),u=(0,e.computed)({get:()=>{const j=`${r.value.novelai.width}x${r.value.novelai.height}`;return LF.some(g=>`${g.w}x${g.h}`===j)?j:""},set:j=>{const g=String(j||"").trim();if(!g)return;const[F,J]=g.split("x"),re=Number(F),Ce=Number(J);!Number.isFinite(re)||!Number.isFinite(Ce)||re<=0||Ce<=0||(r.value.novelai.width=re,r.value.novelai.height=Ce)}}),G=()=>{B.value=!B.value,B.value&&(T.value="")},q=j=>{const g=String(j||"").trim();g&&(se.value.model=g,B.value=!1,T.value="")};function v(j){const g=[],F=(fe,ne)=>{const I=String(fe??"").trim();if(!I)return;const Q=String(ne??"").trim();g.push({id:I,name:Q||I})},J=fe=>{if(!fe)return;if(typeof fe=="string")return void F(fe,fe);if(typeof fe!="object")return;const ne=fe.id??fe.model??fe.name??fe.identifier??fe.module,I=fe.name??fe.displayName??fe.title??fe.id;F(ne,I)};if(Array.isArray(j))j.forEach(J);else if(j&&typeof j=="object"){if(Array.isArray(j.data))return v(j.data);if(Array.isArray(j.models))return v(j.models);if(Array.isArray(j.modules))return v(j.modules);if(Array.isArray(j.items))return v(j.items);for(const[fe,ne]of Object.entries(j))if(ne&&typeof ne=="object"){const I=ne.id??fe,Q=ne.name??ne.displayName??ne.title??fe;F(I,Q)}else F(fe,fe)}const re=new Map;for(const fe of g)re.has(fe.id)||re.set(fe.id,fe);let Ce=[...re.values()];const Ee=Ce.filter(fe=>(function(ne){const I=String(ne||"").toLowerCase();return I.startsWith("nai-diffusion")||I==="safe-diffusion"||I==="furry-3"||I==="nai-diffusion-furry-3"})(fe.id));return Ee.length>0&&(Ce=Ee),Ce.sort((fe,ne)=>fe.name.localeCompare(ne.name))}const x=(j,g)=>{const F=j.replace(/\/+$/,"");return new RegExp(`/${g}(?:/|$)`).test(F)?F:`${F}/${g}`},f=async()=>{const j=se.value,g=r.value.apiFormat;if(g!=="novelai")if(j.url&&j.key){N.value=!0;try{const F=String(j.key||"").trim(),J={Accept:"application/json"};let re;if(g==="openai")re=(ne=>{const I=ne.replace(/\/+$/,"");if(/\/models$/i.test(I))return I;const Q=/\/chat\/completions$/i.test(I)?I.replace(/\/chat\/completions$/i,""):I;return`${x(Q,"v1")}/models`})(j.url),J.Authorization=`Bearer ${F}`,J["x-api-key"]=F;else if(re=(ne=>{const I=ne.replace(/\/+$/,"");if(/\/models$/i.test(I))return I;const Q=/:generateContent$/i.test(I)?I.replace(/\/models\/[^/]+:generateContent$/i,""):/\/models\/[^/]+$/i.test(I)?I.replace(/\/models\/[^/]+$/i,""):I;return`${x(Q,"v1beta")}/models`})(j.url),re.includes("generativelanguage.googleapis.com"))try{const ne=new URL(re);ne.searchParams.has("key")||ne.searchParams.set("key",F),re=ne.toString()}catch{re+=`${re.includes("?")?"&":"?"}key=${encodeURIComponent(F)}`}else J.Authorization=`Bearer ${F}`,J["x-api-key"]=F;const Ce=await fetch(re,{method:"GET",headers:J});if(!Ce.ok){const ne=await Ce.text().catch(()=>"");throw new Error(ne?`HTTP ${Ce.status}: ${ne}`:`HTTP ${Ce.status}: ${Ce.statusText}`)}let Ee=v(await Ce.json());g==="gemini"&&(Ee=Ee.map(ne=>{const I=String(ne.id||"").replace(/^models\//i,"").trim();return{id:I,name:String(ne.name||"").replace(/^models\//i,"").trim()||I}}).filter(ne=>ne.id));const fe=new Map;for(const ne of Ee)fe.has(ne.id)||fe.set(ne.id,ne);if(Ee=[...fe.values()].sort((ne,I)=>ne.name.localeCompare(I.name)),Ee.length===0)return void Ie.warning("\u672A\u83B7\u53D6\u5230\u53EF\u7528\u6A21\u578B");P.value=Ee,localStorage.setItem(M[g],JSON.stringify(Ee)),Ie.success(`\u6210\u529F\u83B7\u53D6 ${Ee.length} \u4E2A\u6A21\u578B`)}catch(F){console.error("[ImageGenSettings] fetchModels failed:",F),Ie.error(`\u83B7\u53D6\u6A21\u578B\u5931\u8D25: ${F instanceof Error?F.message:"\u672A\u77E5\u9519\u8BEF"}`)}finally{N.value=!1}}else Ie.warning("\u8BF7\u5148\u586B\u5199 URL \u548C Key");else Ie.warning("NovelAI \u5DF2\u5173\u95ED\u5728\u7EBF\u83B7\u53D6\u6A21\u578B\u529F\u80FD\uFF08\u4F7F\u7528\u5185\u7F6E\u6A21\u578B\u5217\u8868\uFF09")},D=()=>{(0,En.saveNovelAiConfig)(r.value),Ie.success("\u7ED8\u56FE\u914D\u7F6E\u5DF2\u4FDD\u5B58")},Y=()=>{const j=r.value.apiFormat,g=r.value.promptComposeMode,F={novelai:{url:r.value.novelai.url,key:r.value.novelai.key,model:r.value.novelai.model},openai:{url:r.value.openai.url,key:r.value.openai.key,model:r.value.openai.model},gemini:{url:r.value.gemini.url,key:r.value.gemini.key,model:r.value.gemini.model}},J=(0,En.getDefaultNovelAiConfig)();J.provider=r.value.provider,J.baibaiEnabled=!1,J.lwbEnabled=!1,J.apiFormat=j,J.promptComposeMode=g,J.novelai.url=F.novelai.url,J.novelai.key=F.novelai.key,J.novelai.model=F.novelai.model,J.openai.url=F.openai.url,J.openai.key=F.openai.key,J.openai.model=F.openai.model,J.gemini.url=F.gemini.url,J.gemini.key=F.gemini.key,J.gemini.model=F.gemini.model,r.value=J,Ie.success("\u5DF2\u6062\u590D\u9ED8\u8BA4\u53C2\u6570\uFF08\u672A\u4FDD\u5B58\uFF09")};
 const __npKey="phone_novelai_presets",__npNames=(0,e.ref)([]),__npCur=(0,e.ref)("");
-const __npRead=()=>{try{const v=JSON.parse(localStorage.getItem(__npKey)||"{}");return v&&typeof v=="object"?v:{}}catch(__e){return{}}};
+const __npRead=()=>{try{const v=globalThis.PhoneStore?.get(__npKey);if(v&&typeof v=="object")return v;const raw=localStorage.getItem(__npKey);if(raw){try{const v2=JSON.parse(raw);if(v2&&typeof v2=="object")return v2}catch{}}return{}}catch{return{}}};
 const __npRefresh=()=>{__npNames.value=Object.keys(__npRead()).sort()};
 __npRefresh();
 const __npLoad=__nm=>{const __p=__npRead()[__nm];if(!__p)return;r.value=JSON.parse(JSON.stringify(__p)),(0,En.saveNovelAiConfig)(r.value),__npCur.value=__nm,Ie.success("\u5DF2\u8F09\u5165\u9810\u8A2D\uFF1A"+__nm)};
-const __npWrite=__o=>{localStorage.setItem(__npKey,JSON.stringify(__o))};
+const __npWrite=__o=>{try{if(globalThis.PhoneStore?.config?.enabled)globalThis.PhoneStore.set(__npKey,__o);else localStorage.setItem(__npKey,JSON.stringify(__o))}catch{localStorage.setItem(__npKey,JSON.stringify(__o))}};
 const __npSaveAs=()=>{const __nm=String(window.prompt("\u9810\u8A2D\u540D\u7A31")||"").trim();if(!__nm)return;const __o=__npRead();__o[__nm]=JSON.parse(JSON.stringify(r.value)),__npWrite(__o),(0,En.saveNovelAiConfig)(r.value),__npCur.value=__nm,__npRefresh(),Ie.success("\u5DF2\u4FDD\u5B58\u9810\u8A2D\u4E26\u751F\u6548\u914D\u7F6E\uFF1A"+__nm)};
 const __npUpdate=()=>{const __nm=__npCur.value;if(!__nm)return Ie.error("\u5C1A\u672A\u9078\u64C7\u9810\u8A2D");const __o=__npRead();__o[__nm]=JSON.parse(JSON.stringify(r.value)),__npWrite(__o),(0,En.saveNovelAiConfig)(r.value),__npRefresh(),Ie.success("\u5DF2\u66F4\u65B0\u9810\u8A2D\u4E26\u4FDD\u5B58\u914D\u7F6E\uFF1A"+__nm)};
 const __npDelete=()=>{const __nm=__npCur.value;if(!__nm)return Ie.error("\u5C1A\u672A\u9078\u64C7\u9810\u8A2D");if(!window.confirm("\u522A\u9664\u9810\u8A2D\uFF1A"+__nm+"\uFF1F"))return;const __o=__npRead();delete __o[__nm],__npWrite(__o),__npCur.value="",__npRefresh(),Ie.success("\u5DF2\u522A\u9664\u9810\u8A2D\uFF1A"+__nm)};

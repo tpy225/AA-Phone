@@ -20,7 +20,7 @@ case "$RES" in *SYNTAX_OK*) ;; *) exit 1;; esac
 
 # 产物断言：关键标记必须存在于产物（防「parts 改了但产物没进」）
 MISS=0
-for MARK in "__phoneAbsUrl" "__phoneAddToGallery" "IG.prepare" "IG.run" "buildPromptText" "loadNovelAiConfig" "globalThis.PF" "PF.gallery" "PF.csrf"; do
+for MARK in "__phoneAbsUrl" "__phoneAddToGallery" "IG.prepare" "IG.run" "buildPromptText" "loadNovelAiConfig" "globalThis.PF" "PF.gallery" "PF.csrf" "globalThis.CFG" "globalThis.PhoneStore"; do
   if ! grep -q "$MARK" "$ROOT/index.js"; then
     echo "ASSERT_FAIL: 产物缺少标记 $MARK"
     MISS=1
