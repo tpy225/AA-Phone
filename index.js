@@ -274,7 +274,8 @@ const __STUB={
 						if(all&&Object.prototype.hasOwnProperty.call(all,k))return all[k]
 					}catch{}
 				}
-				try{const v=localStorage.getItem(k);return v==null?undefined:v}catch{return undefined}
+				// 聊天专属数据：禁止 localStorage 兜底（切换会话后 localStorage 存的是上一个会话数据→"亡灵复活"）
+				return undefined
 			}
 			case"settings":
 			default:return this.__psReadSettings(k)
