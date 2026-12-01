@@ -65,7 +65,7 @@ for MARK in "__phoneAbsUrl" "__phoneAddToGallery" "IG.prepare" "IG.run" "buildPr
 done
 [ "$MISS" -eq 0 ] || exit 1
 
-# 5) O3 暴露块锚点：各段必须有活绑定暴露块（99-90 为最末段无消费者，豁免）
+# 5) O3 暴露块锚点：各段必须有活绑定暴露块（99-93 为最末段无消费者，豁免）
 for SEG in 99-10-core 99-20-chat-ui 99-30-profile-diary 99-40-dynamic 99-50-forum-home 99-60-night 99-70-music-shell 99-80-gallery; do
   if ! grep -q "O3 活绑定暴露" "$PDIR/$SEG.js" 2>/dev/null; then
     echo "ASSERT_FAIL: $SEG.js 缺少 O3 暴露块"
