@@ -369,10 +369,12 @@ elsif($cmd eq 'build'){
     }
   }
   $out.=rd("$PDIR/98-shim.js") if -f "$PDIR/98-shim.js";   # predude 片段（IIFE 副作用代码，不包 wrapper）
-  # 99-tail 拆分段：按序拼接（99-tail=核心+helpers，中段为 S2 切出的单体文件，tail-end=装配+init）
-  for my $f (qw(99-tail.js 99-chat-ui.js 99-gallery.js 99-night.js 99-dynamic.js 99-tail-end.js)){
-    $out.=rd("$PDIR/$f") if -f "$PDIR/$f";
-  }
+  # 99-tail 拆分段：按文件名序号拼接（99-NN-语义名.js，NN 即执行序，段边界=Fe(style); 语句边界）
+  opendir(my $dh9,$PDIR) or die "opendir $PDIR: $!";
+  my @tails=sort grep { /^99-\d\d-[^\/]*\.js$/ } readdir($dh9);
+  closedir $dh9;
+  die "99-NN-*.js 拆分段缺失（至少需要 99-10-core.js 与 99-90-settings.js）\n" unless @tails>=2;
+  $out.=rd("$PDIR/$_") for @tails;
   wr($BUNDLE,$out);
   print "build OK: beautified bytes=".length($out)."\n";
 }
