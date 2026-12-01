@@ -13559,19 +13559,22 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
       const cur=__varsRead({type:'character'})||{};
       const pd=cur.phone_data;
       if(!pd||typeof pd!=='object')return false;
-      if(pd._urlAbs24)return false;
+      if(pd._urlAbs25)return false;
       let changed=!1;
       const __tauri=/^(tauri|asset|file):\/\/[^/]+\/?/i;
+      /* 旧设备上传的图片是写死本机 host 的绝对地址（http://127.0.0.1:8000 / http://localhost:PORT），换设备必 404 */
+      const __local=/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?(?=\/)/i;
       const walk=function(o){
         if(Array.isArray(o))return o.map(walk);
         if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=walk(o[k]);return r;}
         if(typeof o==='string'){
           if(__tauri.test(o)){changed=!0;return __origin+"/"+o.replace(__tauri,"");}
+          if(__local.test(o)){changed=!0;return o.replace(__local,__origin);}
           if(/^\/(?!\/)/.test(o)){changed=!0;return __origin+o;}
         }
         return o;
       };
-      const npd=walk(pd);npd._urlAbs24=!0;
+      const npd=walk(pd);npd._urlAbs25=!0;
       const next=Object.assign({},cur,{phone_data:npd});
       const li=cur.phone_character_live_images;
       if(li&&typeof li==='object')next.phone_character_live_images=walk(li);

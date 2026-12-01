@@ -79,10 +79,10 @@
 		return[...m,...Object.values(u).flat().filter(G=>!!(G&&typeof G.name=="string"&&typeof G.url=="string"))] 
 	}
 	function K(m){
-		return X().find(G=>G.name===m)?.url||null 
+		const __u=X().find(G=>G.name===m)?.url||null;return __u&&typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(__u):__u
 	}
 	function oe(m){
-		if(m.startsWith("http://")||m.startsWith("https://"))return m;
+		if(m.startsWith("http://")||m.startsWith("https://"))return typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(m):m;
 		const u=(function(){
 			try{
 				const G=getVariables({
@@ -94,13 +94,13 @@
 		})();
 		for(const G of Object.values(u)){
 			const q=G.find(v=>v.name===m);
-			if(q)return q.url 
+			if(q)return typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(q.url):q.url
 		}
 		return null 
 	}
 	function le(m){
 		if(!m)return null;
-		if(m.startsWith("http://")||m.startsWith("https://"))return m;
+		if(m.startsWith("http://")||m.startsWith("https://"))return typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(m):m;
 		const u=(function(){
 			try{
 				const G=getVariables({
@@ -112,7 +112,7 @@
 		})();
 		for(const G of Object.values(u)){
 			const q=G.find(v=>v.name===m);
-			if(q)return q.url 
+			if(q)return typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(q.url):q.url
 		}
 		return null 
 	}
