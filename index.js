@@ -153,7 +153,9 @@ Z.prototype.chain=tf,Z.prototype.commit=rf,Z.prototype.next=ef,Z.prototype.plant
 
 var _=globalThis._;var YAML=(function(jy){var w={parse:jy.load,stringify:jy.dump,load:jy.load,dump:jy.dump};for(var k in jy){if(!(k in w))w[k]=jy[k];}return w;})(globalThis.jsyaml);
 
-import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";globalThis.__wkMods={};// PhoneStore 前置壳子（webpack 模块表之前执行，让 mod-112 等 webpack 工厂能访问）
+import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";globalThis.__wkMods={};
+;/*O2-B 跨文件共享暴露*/globalThis.wo=wo;
+// PhoneStore 前置壳子（webpack 模块表之前执行，让 mod-112 等 webpack 工厂能访问）
 // workflow.pl 加载顺序：00-head → 本 predude → 其余 webpack 模块 → 98-shim → 99-* 拆分段
 // 所以本文件执行时 shim API（getVariables/insertOrAssignVariables）还未挂载 globalThis
 // 解决方案：__psShim 先返回 null（壳子只导出 __bindShim），98-shim 尾部调 __bindShim 注入真实函数
@@ -62180,6 +62182,7 @@ function __phoneCollectPostImages(a){
 		console.warn("[chatGallery] \u6536\u96C6\u5E16\u5B50\u56FE\u7247\u5931\u8D25(\u5FFD\u7565):",r);
 	}
 }
+;/*O2-B 跨文件共享暴露*/globalThis.Cn=Cn;globalThis.En=En;globalThis.Fn=Fn;globalThis.Ms=Ms;globalThis.NightCity=NightCity;globalThis.No=No;globalThis.Ns=Ns;globalThis.Qe=Qe;globalThis.Si=Si;globalThis.Te=Te;globalThis.Ue=Ue;globalThis.Va=Va;globalThis.We=We;globalThis.Ye=Ye;globalThis.aa=aa;globalThis.ai=ai;globalThis.al=al;globalThis.as=as;globalThis.cc=cc;globalThis.ci=ci;globalThis.e=e;globalThis.el=el;globalThis.fs=fs;globalThis.gi=gi;globalThis.gs=gs;globalThis.is=is;globalThis.js=js;globalThis.kn=kn;globalThis.li=li;globalThis.ml=ml;globalThis.ms=ms;globalThis.nc=nc;globalThis.rs=rs;globalThis.sc=sc;globalThis.ta=ta;globalThis.ts=ts;globalThis.tt=tt;globalThis.ui=ui;globalThis.ul=ul;globalThis.wn=wn;
 const Cc={
 	key:0,class:"date-separator" 
 },mc={
@@ -64308,6 +64311,7 @@ const um=(0,Ye.A)(gm,[["__scopeId","data-v-c81a319a"]]),fm={
 	} 
 });
 Fe(8756);
+;/*O2-B 跨文件共享暴露*/globalThis.AA=AA;globalThis.Pn=Pn;globalThis.SC=SC;globalThis.Tm=Tm;globalThis.UC=UC;globalThis.Wp=Wp;globalThis.cm=cm;globalThis.dp=dp;globalThis.gm=gm;globalThis.id=id;globalThis.ir=ir;globalThis.la=la;globalThis.mm=mm;globalThis.nC=nC;globalThis.sa=sa;globalThis.sd=sd;globalThis.um=um;globalThis.up=up;globalThis.xd=xd;globalThis.xm=xm;globalThis.zA=zA;globalThis.zC=zC;
 const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 	class:"profile-page" 
 },Gm={
@@ -65823,6 +65827,7 @@ const T0=(0,Ye.A)(I0,[["__scopeId","data-v-0076818b"]]),j0={
 	} 
 });
 Fe(6962);
+;/*O2-B 跨文件共享暴露*/globalThis.Hg=Hg;globalThis.Og=Og;globalThis.Qu=Qu;globalThis.T0=T0;globalThis.bg=bg;globalThis.du=du;globalThis.hg=hg;globalThis.j0=j0;globalThis.sr=sr;globalThis.z0=z0;
 const Lf=(0,Ye.A)($f,[["__scopeId","data-v-e81ba448"]]),Rf={
 	class:"email-app" 
 },Of={
@@ -66575,6 +66580,7 @@ const Cv=(0,Ye.A)(pv,[["__scopeId","data-v-5a4c9f87"]]),mv={
 	} 
 });
 Fe(2161);
+;/*O2-B 跨文件共享暴露*/globalThis.Ab=Ab;globalThis.Lf=Lf;globalThis.ab=ab;globalThis.cb=cb;globalThis.kb=kb;
 const ox=(0,Ye.A)(rx,[["__scopeId","data-v-b06db7de"]]),ix={
 	class:"app-home-screen" 
 },sx={
@@ -67252,6 +67258,7 @@ const qx=(0,Ye.A)(Px,[["__scopeId","data-v-9aadda54"]]),_x={
 	} 
 });
 Fe(3565),Fe(3391);
+;/*O2-B 跨文件共享暴露*/globalThis.$1=$1;globalThis.Hx=Hx;globalThis.I1=I1;globalThis.cx=cx;globalThis.h1=h1;globalThis.n1=n1;globalThis.oh=oh;globalThis.ox=ox;globalThis.px=px;globalThis.qx=qx;globalThis.th=th;globalThis.ux=ux;globalThis.v1=v1;globalThis.x1=x1;globalThis.y1=y1;
 const ih=(0,Ye.A)(oh,[["__scopeId","data-v-47db8558"]]),sh={
 	class:"map-app" 
 },lh={
@@ -68600,6 +68607,7 @@ const yy=(0,Ye.A)(By,[["__scopeId","data-v-94596e8e"]]),ky={
 	} 
 });
 Fe(6281);
+;/*O2-B 跨文件共享暴露*/globalThis.BB=BB;globalThis.GB=GB;globalThis.Ge=Ge;globalThis.Hh=Hh;globalThis.MB=MB;globalThis.Ne=Ne;globalThis.ch=ch;globalThis.ih=ih;globalThis.me=me;globalThis.zh=zh;
 const jy=(0,Ye.A)(Ty,[["__scopeId","data-v-a9a52278"]]),Yy={
 	class:"sticker-library" 
 },Gy={
@@ -70047,6 +70055,7 @@ const lw=(0,Ye.A)(sw,[["__scopeId","data-v-72016271"]]),mr=[{
 	} 
 });
 Fe(8202);
+;/*O2-B 跨文件共享暴露*/globalThis.Gk=Gk;globalThis.jy=jy;globalThis.lr=lr;globalThis.n5=n5;globalThis.ok=ok;globalThis.sk=sk;
 const mw=(0,Ye.A)(Cw,[["__scopeId","data-v-6a5ceb3b"]]),gw={
 	key:0,class:"music-search-overlay" 
 },uw={
@@ -72728,3 +72737,4 @@ try{if(window.parent&&window.parent!==window)base=__pick(window.parent.location.
 if(!base)try{base=__pick(location.origin)||__pick(location.href)}catch(e2){}
 if(!base)try{base=__pick(document.baseURI)}catch(e3){}
 try{return new URL(p,base||"/").href}catch(e4){return p}};}catch(e){}})(),ej(),(function(){try{var css="*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:0 0!important;-webkit-appearance:none!important}html,body{overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}.phone-wrapper,.phone-container,.phone-screen{overflow-x:hidden!important}.nai-preset-group{margin:0 0 16px!important}.nai-preset-label{display:block!important;font-size:13px!important;font-weight:500!important;color:#64748b!important;margin:0 0 8px!important}.nai-preset-row{display:flex!important;align-items:center!important;gap:6px!important;margin-top:0!important}.nai-preset-select{flex:1 1 auto!important;min-width:0!important;width:auto!important;margin:0!important;height:36px!important;padding:0 12px!important;font-size:14px!important;color:#475569!important;background:#fff!important;border:1px solid rgba(143,184,237,.45)!important;border-radius:10px!important;box-sizing:border-box!important;-webkit-appearance:none!important;appearance:none!important}.nai-preset-btn{width:36px!important;height:36px!important;flex:0 0 36px!important;padding:0!important;border:none!important;border-radius:10px!important;background:linear-gradient(135deg,#8FB8ED,#7AA8E0)!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:14px!important;cursor:pointer!important;box-shadow:0 2px 8px rgba(143,184,237,.25)!important}.nai-preset-btn:active{transform:scale(.95)!important}.nai-preset-btn.danger{background:linear-gradient(135deg,#f87171,#ef4444)!important;box-shadow:0 2px 8px rgba(239,68,68,.25)!important}";var __docs=[];var __push=function(x){if(x&&x.head&&__docs.indexOf(x)<0)__docs.push(x)};__push(an());__push(document);try{window.parent&&window.parent!==window&&__push(window.parent.document)}catch(n1){}try{window.top&&window.top!==window&&__push(window.top.document)}catch(n2){}try{var __fr=document.querySelectorAll("iframe");for(var __fi=0;__fi<__fr.length;__fi++){try{__fr[__fi].contentDocument&&__push(__fr[__fi].contentDocument)}catch(n3){}}}catch(n4){}try{var __pf=window.parent&&window.parent.document;if(__pf){var __fr2=__pf.querySelectorAll("iframe");for(var __fi2=0;__fi2<__fr2.length;__fi2++){try{__fr2[__fi2].contentDocument&&__push(__fr2[__fi2].contentDocument)}catch(n5){}}}}catch(n6){}var __first=__docs[0];for(var __di=0;__di<__docs.length;__di++){var d=__docs[__di];if(d&&d.head&&!d.getElementById("phone-ui-scrollbar-fix")){var st=d.createElement("style");st.id="phone-ui-scrollbar-fix";st.textContent=css;d.head.appendChild(st);if(d===__first){var lk=d.createElement("link");lk.rel="preconnect";lk.href="https://files.catbox.moe";d.head.appendChild(lk)}}}}catch(n){console.warn("[PhoneUI] style init failed:",n)}})(),(function(){var __hookImg=function(doc){try{if(!doc||!doc.addEventListener)return;doc.addEventListener("error",function(e){try{var el=e&&e.target;if(!el||el.tagName!=="IMG"||(el.dataset&&el.dataset.__aaFb))return;var src=el.getAttribute("src")||"";if(!/^https?:\/\//i.test(src)||src.indexOf("/proxy/")===0)return;el.dataset.__aaFb="1";el.src="/proxy/"+encodeURIComponent(src);}catch(e2){}},true);}catch(e){}};try{__hookImg(document)}catch(e){}try{window.parent&&window.parent!==window&&__hookImg(window.parent.document)}catch(e){}try{window.top&&window.top!==window&&__hookImg(window.top.document)}catch(e){}})()})();
+;/*O2-B 跨文件共享暴露*/globalThis.S4=S4;globalThis.n4=n4;

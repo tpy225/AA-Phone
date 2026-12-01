@@ -484,3 +484,4 @@
 	} 
 });
 Fe(6962);
+;/*O2-B 跨文件共享暴露*/globalThis.Hg=Hg;globalThis.Og=Og;globalThis.Qu=Qu;globalThis.T0=T0;globalThis.bg=bg;globalThis.du=du;globalThis.hg=hg;globalThis.j0=j0;globalThis.sr=sr;globalThis.z0=z0;

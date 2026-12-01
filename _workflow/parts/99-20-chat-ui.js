@@ -2126,3 +2126,4 @@ const um=(0,Ye.A)(gm,[["__scopeId","data-v-c81a319a"]]),fm={
 	} 
 });
 Fe(8756);
+;/*O2-B 跨文件共享暴露*/globalThis.AA=AA;globalThis.Pn=Pn;globalThis.SC=SC;globalThis.Tm=Tm;globalThis.UC=UC;globalThis.Wp=Wp;globalThis.cm=cm;globalThis.dp=dp;globalThis.gm=gm;globalThis.id=id;globalThis.ir=ir;globalThis.la=la;globalThis.mm=mm;globalThis.nC=nC;globalThis.sa=sa;globalThis.sd=sd;globalThis.um=um;globalThis.up=up;globalThis.xd=xd;globalThis.xm=xm;globalThis.zA=zA;globalThis.zC=zC;

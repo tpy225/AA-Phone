@@ -675,3 +675,4 @@ const qx=(0,Ye.A)(Px,[["__scopeId","data-v-9aadda54"]]),_x={
 	} 
 });
 Fe(3565),Fe(3391);
+;/*O2-B 跨文件共享暴露*/globalThis.$1=$1;globalThis.Hx=Hx;globalThis.I1=I1;globalThis.cx=cx;globalThis.h1=h1;globalThis.n1=n1;globalThis.oh=oh;globalThis.ox=ox;globalThis.px=px;globalThis.qx=qx;globalThis.th=th;globalThis.ux=ux;globalThis.v1=v1;globalThis.x1=x1;globalThis.y1=y1;
