@@ -369,7 +369,10 @@ elsif($cmd eq 'build'){
     }
   }
   $out.=rd("$PDIR/98-shim.js") if -f "$PDIR/98-shim.js";   # predude 片段（IIFE 副作用代码，不包 wrapper）
-  $out.=rd("$PDIR/99-tail.js");
+  # 99-tail 拆分段：按序拼接（99-tail=核心+helpers，中段为 S2 切出的单体文件，tail-end=装配+init）
+  for my $f (qw(99-tail.js 99-chat-ui.js 99-gallery.js 99-night.js 99-dynamic.js 99-tail-end.js)){
+    $out.=rd("$PDIR/$f") if -f "$PDIR/$f";
+  }
   wr($BUNDLE,$out);
   print "build OK: beautified bytes=".length($out)."\n";
 }
