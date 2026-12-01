@@ -368,6 +368,7 @@ elsif($cmd eq 'build'){
       $out.='},'.$mods[$k+1]{id}.$mods[$k+1]{params}.'{';
     }
   }
+  $out.=rd("$PDIR/98-shim.js") if -f "$PDIR/98-shim.js";   # predude 片段（IIFE 副作用代码，不包 wrapper）
   $out.=rd("$PDIR/99-tail.js");
   wr($BUNDLE,$out);
   print "build OK: beautified bytes=".length($out)."\n";
