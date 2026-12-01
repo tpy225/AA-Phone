@@ -28081,6 +28081,11 @@ watch(
 		const $=await E.json().catch(()=>null);
 		let O=typeof $?.path=="string"?$.path:"";
 		if(!O)throw new Error("\u4E0A\u4F20\u56FE\u7247\u5931\u8D25\uFF1A\u672A\u8FD4\u56DE\u56FE\u7247\u8DEF\u5F84");
+		/* 上传单点归一化：TT 端接口可能返回 tauri://localhost/... 等本地协议地址（WebView img 无法加载），
+		   统一转为 ST 服务器绝对 URL 再入库，显示端不再依赖各处解析器猜环境。 */
+		if(/^(tauri|asset|file):\/\//i.test(O))O="/"+O.replace(/^(tauri|asset|file):\/\/[^/]+\/?/i,"");
+		else if(!/^https?:/i.test(O)&&O[0]!=="/"&&O.slice(0,2)!=="./")O="/"+O.replace(/^\.?\//,"");
+		try{typeof globalThis.__phoneAbsUrl=="function"&&(O=globalThis.__phoneAbsUrl(O))}catch(e){}
 		return O 
 	}
 	t.r(r),t.d(r,{
@@ -61357,7 +61362,7 @@ function __phoneCollectPostImages(a){
 					if(/^(https?:|data:|blob:|tauri:|\/|\.\/)/i.test(o)||/\.(png|jpe?g|gif|webp|avif|bmp|svg)(\?|#|$)/i.test(o))n=o;
 				}
 				if(!n)continue;
-				if(!/^(https?:|data:|blob:|tauri:)/i.test(n)&&("/"===n[0]||"./"===n.slice(0,2)))n=(globalThis.__phoneAbsUrl||(x=>x))(n);
+				if(/^(tauri|asset|file):/i.test(n))n=(globalThis.__phoneAbsUrl||(x=>x))(n);else if(!/^(https?:|data:|blob:)/i.test(n)&&("/"===n[0]||"./"===n.slice(0,2)))n=(globalThis.__phoneAbsUrl||(x=>x))(n);
 				if(n&&/^(https?:|data:|blob:|tauri:)/i.test(n)){
 					// 归集时顺手解析帖子 prompt（结构化对象按当前模式转文本，字符串原样），供图库查看提示词
 					let __pt="";
@@ -63717,7 +63722,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			const __u=String(v?.imageUrl||"").trim();let x=__u; if(!x){
 				const __t=String(v?.image||"").trim();if(/^(https?:|data:|blob:|tauri:|\/|\.\/)/i.test(__t)||/\.(png|jpe?g|gif|webp|avif|bmp|svg)(\?|#|$)/i.test(__t))x=__t 
 			}
-			if(!x)return""; if(/^(https?:|data:|blob:|tauri:)/i.test(x))return x; if(x[0]==="/"||x.slice(0,2)==="./")return(globalThis.__phoneAbsUrl||(z=>z))(x); return"" 
+			if(!x)return""; if(/^(https?:|data:|blob:)/i.test(x))return x; if(/^(tauri|asset|file):/i.test(x)||x[0]==="/"||x.slice(0,2)==="./")return(globalThis.__phoneAbsUrl||(z=>z))(x); return"" 
 		},M=async v=>{
 			if(H(v))return;const x=l.value.posts?.[v];if(!x)return;if(!x.prompt)return void toastr.warning("\u8BE5\u52A8\u6001\u6CA1\u6709 prompt\uFF0C\u65E0\u6CD5\u751F\u56FE");const pre=(0,Fn.IG.prepare)("dynamic-home",x.prompt);if(!pre.ok)return void toastr.warning(pre.error);const j=pre.promptText;{
 				ce.value[v]=!0;try{
@@ -64735,7 +64740,7 @@ const T0=(0,Ye.A)(I0,[["__scopeId","data-v-0076818b"]]),j0={
 			const __u=String(Be?.imageUrl||"").trim();let ge=__u; if(!ge){
 				const __t=String(Be?.image||"").trim();if(/^(https?:|data:|blob:|tauri:|\/|\.\/)/i.test(__t)||/\.(png|jpe?g|gif|webp|avif|bmp|svg)(\?|#|$)/i.test(__t))ge=__t 
 			}
-			if(!ge)return""; if(/^(https?:|data:|blob:|tauri:)/i.test(ge))return ge; if(ge[0]==="/"||ge.slice(0,2)==="./")return(globalThis.__phoneAbsUrl||(z=>z))(ge); return"" 
+			if(!ge)return""; if(/^(https?:|data:|blob:)/i.test(ge))return ge; if(/^(tauri|asset|file):/i.test(ge)||ge[0]==="/"||ge.slice(0,2)==="./")return(globalThis.__phoneAbsUrl||(z=>z))(ge); return"" 
 		},v=async Be=>{
 			if(se(Be))return;const ge=Le.data;if(!ge||!Array.isArray(ge.posts))return void toastr.error("\u52A8\u6001\u6570\u636E\u672A\u52A0\u8F7D\uFF0C\u65E0\u6CD5\u751F\u56FE");const ve=ge.posts?.[Be];if(!ve)return;if(!ve.prompt)return void toastr.warning("\u8BE5\u52A8\u6001\u6CA1\u6709 prompt\uFF0C\u65E0\u6CD5\u751F\u56FE");const pre=(0,Fn.IG.prepare)("dynamic",ve.prompt);if(!pre.ok)return void toastr.warning(pre.error);const L=pre.promptText;{
 				le.value[Be]=!0;try{
@@ -72423,8 +72428,10 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
   };
   // 存量图片地址归一化：把写死本机回环 host 的绝对 URL（http://127.0.0.1:8000/...）剥成相对路径，换设备访问不再 404
   globalThis.__aaNormalizePhoneUrls=async function(){
-    /* v1.0.23 回滚：上一版把存量本机绝对地址剥成相对路径，TT 扩展环境下解析失败导致头像/壁纸/动态图全部不显示。
-       本版反向修复：把 phone_data 里以 "/" 开头的资源字符串补回 ST 服务器 origin（恢复绝对路径），并清除旧标记。 */
+    /* v1.0.24 存量地址统一迁移为 ST 服务器绝对 URL：
+       TT 上传历史返回 tauri://localhost/...（WebView img 无法加载），此前版本又把本机绝对地址剥成了相对路径。
+       本版一次性把 phone_data / phone_character_live_images 里的 tauri:// 与 / 开头资源串补全为绝对 http(s) URL，
+       显示端全部场景（img src / CSS background）不再依赖环境判定。 */
     try{
       var __origin="";
       try{if(window.parent&&window.parent!==window)__origin=window.parent.location.origin||""}catch(e){}
@@ -72433,25 +72440,31 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
       const cur=__varsRead({type:'character'})||{};
       const pd=cur.phone_data;
       if(!pd||typeof pd!=='object')return false;
-      if(pd._urlRestored)return false;
+      if(pd._urlAbs24)return false;
       let changed=!1;
-      const __re=/^\/(?!\/)/;
+      const __tauri=/^(tauri|asset|file):\/\/[^/]+\/?/i;
       const walk=function(o){
         if(Array.isArray(o))return o.map(walk);
         if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=walk(o[k]);return r;}
-        if(typeof o==='string'){if(__re.test(o)){changed=!0;return __origin+o;}}
+        if(typeof o==='string'){
+          if(__tauri.test(o)){changed=!0;return __origin+"/"+o.replace(__tauri,"");}
+          if(/^\/(?!\/)/.test(o)){changed=!0;return __origin+o;}
+        }
         return o;
       };
-      const next=walk(pd);
-      next._urlRestored=!0;
-      next._urlNormalized=!1;
-      await __varsWrite(Object.assign({},cur,{phone_data:next}),{type:'character'});
-      if(changed){try{globalThis.toastr&&toastr.success('已恢复图片为绝对地址','小手机',{timeOut:6000});}catch(e){}}
+      const npd=walk(pd);npd._urlAbs24=!0;
+      const next=Object.assign({},cur,{phone_data:npd});
+      const li=cur.phone_character_live_images;
+      if(li&&typeof li==='object')next.phone_character_live_images=walk(li);
+      if(changed){
+        await __varsWrite(next,{type:'character'});
+        try{globalThis.toastr&&toastr.success('已统一图片为服务器绝对地址','小手机',{timeOut:6000});}catch(e){}
+      }
       return changed;
-    }catch(e){console.warn('[AA] url restore failed:',e);return false;}
+    }catch(e){console.warn('[AA] url abs24 failed:',e);return false;}
   };
 })();
-function nj(){try{return typeof eventOn=="function"&&typeof tavern_events<"u"&&!!SillyTavern?.getCurrentChatId}catch{return!1}}(async function(){console.log("[AA] init IIFE reached, guard=",nj());const a=Date.now();for(;!nj();){if(Date.now()-a>15e3)return void console.warn("[Improved Phone] Tavern APIs not ready, aborting init.");await new Promise(n=>setTimeout(n,50))}console.log("[AA] guard passed, initializing");try{await globalThis.__aaMigrateLegacyPhone();}catch(e){}try{await globalThis.__aaNormalizePhoneUrls();}catch(e){}let r="";try{r=String(SillyTavern.getCurrentChatId?.()||"")}catch{r=""}eventOn(tavern_events.CHAT_CHANGED,async n=>{const o=String(n||"");console.log("[Improved Phone] CHAT_CHANGED event fired:",o),o!==r?(r=o,await mo("chat_changed"),So(),globalThis.__aaMigrateLegacyPhone&&globalThis.__aaMigrateLegacyPhone()):console.log("[Improved Phone] CHAT_CHANGED chat_id unchanged, skip reload.")});const t=SillyTavern.getCurrentChatId()||"";console.log("[Improved Phone] Script loaded, initial chat_id:",t),(function(){try{const n=window.parent;n&&n.toastr&&(window.toastr=n.toastr)}catch{}})(),(function(){try{const n=an();if(!n?.body)return;HT(n)}catch(n){console.warn("[InlineMsgStyle] init failed:",n)}})(),(function(){try{if(globalThis.__phoneAbsUrl)return;globalThis.__phoneAbsUrl=function(p){p=String(p==null?"":p);if(!p)return p;if(/^(data:|blob:|tauri:|asset:)/i.test(p))return p;if(/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?/i.test(p)){try{var __lu=new URL(p);p=__lu.pathname+__lu.search+__lu.hash;}catch(e){}}else if(/^https?:/i.test(p))return p;
+function nj(){try{return typeof eventOn=="function"&&typeof tavern_events<"u"&&!!SillyTavern?.getCurrentChatId}catch{return!1}}(async function(){console.log("[AA] init IIFE reached, guard=",nj());const a=Date.now();for(;!nj();){if(Date.now()-a>15e3)return void console.warn("[Improved Phone] Tavern APIs not ready, aborting init.");await new Promise(n=>setTimeout(n,50))}console.log("[AA] guard passed, initializing");try{await globalThis.__aaMigrateLegacyPhone();}catch(e){}try{await globalThis.__aaNormalizePhoneUrls();}catch(e){}let r="";try{r=String(SillyTavern.getCurrentChatId?.()||"")}catch{r=""}eventOn(tavern_events.CHAT_CHANGED,async n=>{const o=String(n||"");console.log("[Improved Phone] CHAT_CHANGED event fired:",o),o!==r?(r=o,await mo("chat_changed"),So(),globalThis.__aaMigrateLegacyPhone&&globalThis.__aaMigrateLegacyPhone()):console.log("[Improved Phone] CHAT_CHANGED chat_id unchanged, skip reload.")});const t=SillyTavern.getCurrentChatId()||"";console.log("[Improved Phone] Script loaded, initial chat_id:",t),(function(){try{const n=window.parent;n&&n.toastr&&(window.toastr=n.toastr)}catch{}})(),(function(){try{const n=an();if(!n?.body)return;HT(n)}catch(n){console.warn("[InlineMsgStyle] init failed:",n)}})(),(function(){try{if(globalThis.__phoneAbsUrl)return;globalThis.__phoneAbsUrl=function(p){p=String(p==null?"":p);if(!p)return p;if(/^(data:|blob:)/i.test(p))return p;if(/^(tauri|asset|file):\/\/[^/]+\/?/i.test(p))p="/"+p.replace(/^(tauri|asset|file):\/\/[^/]+\/?/i,"");if(/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?/i.test(p)){try{var __lu=new URL(p);p=__lu.pathname+__lu.search+__lu.hash;}catch(e){}}else if(/^https?:/i.test(p))return p;
 /* base 解析：手机图片存在 ST 服务器上（/user-images 等），base 必须取 ST 宿主页 origin。
    扩展(TT)环境下 document.baseURI 指向扩展资源页(tauri://或扩展端口)，会导致相对路径全部404。
    顺序：宿主(parent) origin → 自身 origin → baseURI(仅 http/https)。 */

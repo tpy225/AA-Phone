@@ -32,6 +32,11 @@
 		const $=await E.json().catch(()=>null);
 		let O=typeof $?.path=="string"?$.path:"";
 		if(!O)throw new Error("\u4E0A\u4F20\u56FE\u7247\u5931\u8D25\uFF1A\u672A\u8FD4\u56DE\u56FE\u7247\u8DEF\u5F84");
+		/* 上传单点归一化：TT 端接口可能返回 tauri://localhost/... 等本地协议地址（WebView img 无法加载），
+		   统一转为 ST 服务器绝对 URL 再入库，显示端不再依赖各处解析器猜环境。 */
+		if(/^(tauri|asset|file):\/\//i.test(O))O="/"+O.replace(/^(tauri|asset|file):\/\/[^/]+\/?/i,"");
+		else if(!/^https?:/i.test(O)&&O[0]!=="/"&&O.slice(0,2)!=="./")O="/"+O.replace(/^\.?\//,"");
+		try{typeof globalThis.__phoneAbsUrl=="function"&&(O=globalThis.__phoneAbsUrl(O))}catch(e){}
 		return O 
 	}
 	t.r(r),t.d(r,{
