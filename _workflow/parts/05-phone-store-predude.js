@@ -174,6 +174,7 @@ const __STUB={
 	},
 	// 补水（可重复触发，无 sticky 标志）：当前聊天/角色变量缺该键而 Blob 副本有 → 回填（只补缺不覆盖，同 settings hydrate 语义）
 	// 每次 await 返回后复查身份：期间切了聊天/角色 → 本轮丢弃，杜绝把 A 聊天数据写进 B（亡灵复活防线）
+	// 先 listBlobKeys 拿全表再按需 getBlob：不存在键直接跳过，避免 TT 宿主把 getBlob 404 刷成「后端错误」面板噪音
 	async __psHydrateChat(){
 		try{
 			const shim=this.__psShim();
@@ -181,6 +182,11 @@ const __STUB={
 			const cid=this.__psIdentity("chat");
 			const chid=this.__psIdentity("character");
 			if(!cid&&!chid)return{hydrated:false,count:0};
+			let existing=null;
+			try{
+				const ks=await this.__psBlobStore().listBlobKeys({namespace:this.__psTTNamespace,table:this.__psBlobTable});
+				if(Array.isArray(ks))existing=new Set(ks);
+			}catch{}
 			let count=0;
 			if(cid){
 				const keys=["phone_camera_gallery","phone_character_live_images","phone_character_images","phone_sticker_library"];
@@ -188,6 +194,8 @@ const __STUB={
 				try{vars=shim.getVariables({type:"chat"})||{}}catch{}
 				for(const k of keys){
 					if(vars&&Object.prototype.hasOwnProperty.call(vars,k)&&vars[k]!=null)continue;
+					const bk="chat."+cid+"."+k;
+					if(existing&&!existing.has(bk))continue;
 					const v=await this.__psBlobRead("chat",cid,k);
 					if(this.__psIdentity("chat")!==cid)break;
 					if(v!=null){try{shim.insertOrAssignVariables({[k]:v},{type:"chat"})}catch(e){}count++}
@@ -197,8 +205,11 @@ const __STUB={
 				let cvars=null;
 				try{cvars=shim.getVariables({type:"character"})||{}}catch{}
 				if(!(cvars&&cvars.phone_data!=null)){
-					const v=await this.__psBlobRead("character",chid,"phone_data");
-					if(this.__psIdentity("character")===chid&&v!=null){try{shim.insertOrAssignVariables({phone_data:v},{type:"character"})}catch(e){}count++}
+					const bk="character."+chid+".phone_data";
+					if(!(existing&&!existing.has(bk))){
+						const v=await this.__psBlobRead("character",chid,"phone_data");
+						if(this.__psIdentity("character")===chid&&v!=null){try{shim.insertOrAssignVariables({phone_data:v},{type:"character"})}catch(e){}count++}
+					}
 				}
 			}
 			if(count){
