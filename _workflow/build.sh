@@ -24,6 +24,16 @@ for f in "$PDIR"/*.js; do
 done
 echo "SYNTAX_OK (parts $(ls "$PDIR"/*.js | grep -cv '\.raw\.js') files)"
 
+# 1.5) 99-90 拆分组合并装配：ESM 每文件独立作用域，原 99-90 内部压缩变量跨文件不可见（v6 ReferenceError 事故），
+#      故 4 个可编辑源文件去头注释拼接为单模块生成文件（拼接字节级=原 99-90，零漂移；源文件仅作编辑单元）
+COMBINED="$PDIR/99-90-settings.combined.js"
+: > "$COMBINED"
+for f in 99-90-settings-ui.js 99-91-api-profiles.js 99-92-automsg-data.js 99-93-init.js; do
+  [ -f "$PDIR/$f" ] || { echo "SPLIT_GROUP_MISSING: $f"; exit 1; }
+  tail -n +2 "$PDIR/$f" >> "$COMBINED"
+done
+echo "COMBINED_OK ($(du -k "$COMBINED" | cut -f1)KB)"
+
 # 2) 生成 index.js 装配清单（装配序：00-head → 05-* → mods(manifest 序) → 98-shim → 99-NN）
 perl -e '
   use strict;
@@ -38,7 +48,9 @@ perl -e '
     die "mod $id: 工作文件缺失或重名: @g\n" unless @g==1;
     push @imports,$g[0]; $mani++; }
   close $m;
-  push @imports, sort grep { /^(98-.*|99-\d\d-.*)\.js$/ && !/\.raw\.js$/ } ls($pdir);
+  # 99-90 拆分组源文件不直接 import（由合并生成文件 99-90-settings.combined.js 代替）
+  my %group=map {$_=>1} ("99-90-settings-ui.js","99-91-api-profiles.js","99-92-automsg-data.js","99-93-init.js");
+  push @imports, sort grep { /^(98-.*|99-\d\d-.*)\.js$/ && !/\.raw\.js$/ && !$group{$_} } ls($pdir);
   # 反向断言：parts 里的 mod 工作文件必须全部出现在装配清单（防新文件漏装）
   my %in=map {$_=>1} @imports;
   for my $f (grep { /^mod-\d+.*\.js$/ && !/\.raw\.js$/ } ls($pdir)) {

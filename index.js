@@ -157,7 +157,4 @@ import "./_workflow/parts/99-50-forum-home.js";
 import "./_workflow/parts/99-60-night.js";
 import "./_workflow/parts/99-70-music-shell.js";
 import "./_workflow/parts/99-80-gallery.js";
-import "./_workflow/parts/99-90-settings-ui.js";
-import "./_workflow/parts/99-91-api-profiles.js";
-import "./_workflow/parts/99-92-automsg-data.js";
-import "./_workflow/parts/99-93-init.js";
+import "./_workflow/parts/99-90-settings.combined.js";
