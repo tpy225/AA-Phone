@@ -1,0 +1,2 @@
+
+	a.exports=YAML 
