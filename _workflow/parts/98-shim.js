@@ -550,4 +550,22 @@
       globalThis.PhoneStore.hydrate();
     }
   }catch(e){}
+  // S4-b Step 3：chat/character 路由 Blob 备份补水——启动一次 + CHAT_CHANGED 每次切换后补缺
+  // 轮询等待事件系统就绪（对齐 99-90 init 守卫节奏，15s 超时放弃）；补水内部自带身份复查防跨聊天污染
+  try{
+    if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.hydrateChat==="function"){
+      (function(){
+        var n=0;
+        var t=setInterval(function(){
+          n++;
+          var ok=typeof globalThis.eventOn==='function'&&globalThis.tavern_events&&globalThis.tavern_events.CHAT_CHANGED;
+          if(!ok&&n<100)return;
+          clearInterval(t);
+          if(!ok)return;
+          try{globalThis.PhoneStore.hydrateChat()}catch(e){}
+          try{globalThis.eventOn(globalThis.tavern_events.CHAT_CHANGED,function(){try{globalThis.PhoneStore.hydrateChat()}catch(e){}})}catch(e){}
+        },150);
+      })();
+    }
+  }catch(e){}
 })();

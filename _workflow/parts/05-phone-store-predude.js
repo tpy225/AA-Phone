@@ -83,6 +83,131 @@ const __STUB={
 			else localStorage.setItem(k,JSON.stringify(v));
 		}catch{}
 	},
+	// S4-b Step 3：chat/character 路由 Blob 持久副本（读路径零改动——变量仍是唯一同步读源）
+	// TT Blob 契约：setBlob/getBlob/deleteBlob 签名 {namespace,table,key}；值参数公开 ABI 未文档化，
+	// 探测降级：data(Uint8Array=JSON UTF-8 字节) → value(经典 base64)；成功后记忆通道，后续直走
+	// 聊天/角色身份取不到 → 跳过备份（fail-safe，绝不跨聊天污染）；Blob 键名规则 [A-Za-z0-9_.-] 且不以 . 开头
+	__psBlobStore(){
+		try{
+			const tt=globalThis.__TAURITAVERN__?.api?.extension?.store;
+			if(tt&&typeof tt.setBlob==='function'&&typeof tt.getBlob==='function')return tt;
+		}catch{}
+		return null
+	},
+	__psBlobTable:"chat",
+	__psBlobMode:0,
+	__psIdentity(route){
+		try{
+			const c=(typeof globalThis.ST?.getContext==='function'?globalThis.ST.getContext():(globalThis.ST||{}));
+			if(route==="character"){
+				const ch=c.characters&&c.characters[Number(c.characterId)];
+				const av=ch&&ch.avatar?String(ch.avatar):"";
+				return av?av.replace(/\.[^/.]+$/,"").replace(/[^A-Za-z0-9_.-]/g,"_"):""
+			}
+			let id="";
+			if(typeof globalThis.getCurrentChatId==='function')id=String(globalThis.getCurrentChatId()||"");
+			else if(c&&typeof c.getCurrentChatId==='function')id=String(c.getCurrentChatId()||"");
+			else if(c&&c.chatId)id=String(c.chatId);
+			return id.replace(/[^A-Za-z0-9_.-]/g,"_")
+		}catch{}
+		return ""
+	},
+	__psBlobKey(k,route){
+		const id=this.__psIdentity(route);
+		return id?route+"."+id+"."+k:""
+	},
+	__psB64(s){
+		try{const b=new TextEncoder().encode(s);let bin="";for(let i=0;i<b.length;i++)bin+=String.fromCharCode(b[i]);return btoa(bin)}catch{}
+		return ""
+	},
+	// TT 无 console：首验提示只弹一次（首次 Blob 写成功 / 首次补水恢复），之后静默
+	__psBlobToast:false,
+	__psToastOnce(msg){
+		if(this.__psBlobToast)return;
+		this.__psBlobToast=true;
+		try{globalThis.toastr&&globalThis.toastr.info(msg,"小手机",{timeOut:8000})}catch{}
+	},
+	async __psBlobWrite(k,v,route){
+		try{
+			const tt=this.__psBlobStore();
+			if(!tt)return;
+			const bk=this.__psBlobKey(k,route);
+			if(!bk)return;
+			const opt={namespace:this.__psTTNamespace,table:this.__psBlobTable,key:bk};
+			if(v==null){tt.deleteBlob(opt).catch(()=>{});return}
+			const json=JSON.stringify(v);
+			if(this.__psBlobMode===1){tt.setBlob(Object.assign({},opt,{data:new TextEncoder().encode(json)})).catch(()=>{});return}
+			if(this.__psBlobMode===2){tt.setBlob(Object.assign({},opt,{value:this.__psB64(json)})).catch(()=>{});return}
+			try{
+				await tt.setBlob(Object.assign({},opt,{data:new TextEncoder().encode(json)}));
+				this.__psBlobMode=1;
+				this.__psToastOnce("Blob 备份通道生效（bytes）");
+			}catch(e){
+				// data/bytes 通道不可用 → 降级经典 base64/value，成功后记忆
+				try{await tt.setBlob(Object.assign({},opt,{value:this.__psB64(json)}));this.__psBlobMode=2;this.__psToastOnce("Blob 备份通道生效（base64）")}catch(e2){}
+			}
+		}catch{}
+	},
+	async __psBlobRead(route,id,k){
+		try{
+			const tt=this.__psBlobStore();
+			if(!tt)return null;
+			const r=await tt.getBlob({namespace:this.__psTTNamespace,table:this.__psBlobTable,key:route+"."+id+"."+k});
+			if(r==null)return null;
+			if(typeof r==="string"){
+				try{return JSON.parse(r)}catch{}
+				try{
+					const bin=atob(r);
+					const u=new Uint8Array(bin.length);
+					for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+					return JSON.parse(new TextDecoder().decode(u))
+				}catch{}
+				return null
+			}
+			let bytes=r;
+			if(r instanceof ArrayBuffer)bytes=new Uint8Array(r);
+			else if(Array.isArray(r))bytes=new Uint8Array(r);
+			else if(r&&r.buffer instanceof ArrayBuffer&&typeof r.byteLength==='number')bytes=new Uint8Array(r.buffer,r.byteOffset||0,r.byteLength);
+			else return null;
+			return JSON.parse(new TextDecoder().decode(bytes))
+		}catch{return null}
+	},
+	// 补水（可重复触发，无 sticky 标志）：当前聊天/角色变量缺该键而 Blob 副本有 → 回填（只补缺不覆盖，同 settings hydrate 语义）
+	// 每次 await 返回后复查身份：期间切了聊天/角色 → 本轮丢弃，杜绝把 A 聊天数据写进 B（亡灵复活防线）
+	async __psHydrateChat(){
+		try{
+			const shim=this.__psShim();
+			if(!shim)return{hydrated:false,count:0};
+			const cid=this.__psIdentity("chat");
+			const chid=this.__psIdentity("character");
+			if(!cid&&!chid)return{hydrated:false,count:0};
+			let count=0;
+			if(cid){
+				const keys=["phone_camera_gallery","phone_character_live_images","phone_character_images","phone_sticker_library"];
+				let vars=null;
+				try{vars=shim.getVariables({type:"chat"})||{}}catch{}
+				for(const k of keys){
+					if(vars&&Object.prototype.hasOwnProperty.call(vars,k)&&vars[k]!=null)continue;
+					const v=await this.__psBlobRead("chat",cid,k);
+					if(this.__psIdentity("chat")!==cid)break;
+					if(v!=null){try{shim.insertOrAssignVariables({[k]:v},{type:"chat"})}catch(e){}count++}
+				}
+			}
+			if(chid){
+				let cvars=null;
+				try{cvars=shim.getVariables({type:"character"})||{}}catch{}
+				if(!(cvars&&cvars.phone_data!=null)){
+					const v=await this.__psBlobRead("character",chid,"phone_data");
+					if(this.__psIdentity("character")===chid&&v!=null){try{shim.insertOrAssignVariables({phone_data:v},{type:"character"})}catch(e){}count++}
+				}
+			}
+			if(count){
+				console.info("[PhoneStore] blob-hydrated",count,"key(s) for",cid||chid);
+				this.__psToastOnce("已从 Blob 副本恢复 "+count+" 项聊天数据");
+			}
+			return{hydrated:true,count}
+		}catch(e){return{hydrated:false,count:0}}
+	},
 	// S4-b Step 2.1：启动补水——es 与 localStorage 都缺的键，从 TT store 异步取回归位
 	// 只补缺失键、不覆盖现存值（避免旧数据复活覆盖新配置）；每次加载跑一次
 	__psHydrated:false,
@@ -176,6 +301,8 @@ const __STUB={
 				if(shim){
 					try{shim.insertOrAssignVariables({[k]:v},{type:route})}
 					catch(e){try{globalThis.replaceVariables({[k]:v},{type:route})}catch{}}
+					// S4-b Step 3：chat/character 路由异步 Blob 备份（fire-and-forget，主写成功才备份；global 不备份）
+					if(route!=="global")this.__psBlobWrite(k,v,route);
 				}
 				try{localStorage.removeItem(k)}catch{}
 				break
@@ -211,6 +338,7 @@ globalThis.PhoneStore={
 	onMigrate(cb){(globalThis.__psMigrateCbs=globalThis.__psMigrateCbs||[]).push(cb)},
 	migrate(){return __STUB.__psMigrate()},
 	hydrate(){return __STUB.__psHydrate()},
+	hydrateChat(){return __STUB.__psHydrateChat()},
 	config:{enabled:__PS_ENABLED,debounceMs:3000,routeSettings:"extensionSettings"},
 	__internal:__STUB
 };
