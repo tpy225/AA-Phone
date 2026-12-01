@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{6675(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -885,3 +885,4 @@ const handleProfileBack = () => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{3492(a){
 	a.exports=function(r){
 		var t=r[1],n=r[3];
 		if(!n)return t;
@@ -10,3 +10,4 @@
 		return[t].join(`
 `) 
 	} 
+}});

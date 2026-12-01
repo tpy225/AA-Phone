@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{9955(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -1555,3 +1555,4 @@ const playSearchResult = (result: SearchResult) => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

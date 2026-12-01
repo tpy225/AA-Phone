@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{4660(a,r,t){
 	function n(){
 		const s=globalThis?.SillyTavern;
 		return s&&typeof s.getRequestHeaders=="function"?{
@@ -42,3 +42,4 @@
 	t.r(r),t.d(r,{
 		uploadImageDataUrlToSillyTavern:()=>o 
 	}) 
+}});

@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{1284(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -1039,3 +1039,4 @@ const downloadAttachment = () => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

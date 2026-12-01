@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{9473(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -2423,3 +2423,4 @@ const loadDefaultFormatGuide = async (source: 'base' | 'tags' | 'natural') => {
 `,null],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

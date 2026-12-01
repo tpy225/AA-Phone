@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{6438(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -891,3 +891,4 @@ const getPreview = (content: string) => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

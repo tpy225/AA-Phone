@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{8727(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -1958,3 +1958,4 @@ async function saveChanges() {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{8748(a){
 	a.exports=function(r){
 		var t=[];
 		return t.toString=function(){
@@ -18,3 +18,4 @@
 			} 
 		},t 
 	} 
+}});

@@ -1,12 +1,11 @@
-} 
-},Na={};
+var Na={};
 function Fe(a){
 	var r=Na[a];
 	if(r!==void 0)return r.exports;
 	var t=Na[a]={
 		id:a,exports:{} 
 	};
-	return Fo[a](t,t.exports,Fe),t.exports 
+	return globalThis.__wkMods[a](t,t.exports,Fe),t.exports 
 }
 Fe.n=a=>{
 	var r=a&&a.__esModule?()=>a.default:()=>a;

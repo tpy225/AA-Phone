@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{8307(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -218,3 +218,4 @@ const handleConfirm = () => {\r
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

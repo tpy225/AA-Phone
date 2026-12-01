@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{920(a,r,t){
 	t.r(r),t.d(r,{
 		GEMINI_IMAGE_SIZE_OPTIONS:()=>o,IMAGE_ASPECT_RATIO_OPTIONS:()=>n,getDefaultNovelAiConfig:()=>C,loadNovelAiConfig:()=>H,saveNovelAiConfig:()=>se 
 	});
@@ -105,3 +105,4 @@
 		};
 		localStorage.setItem(s,JSON.stringify(y)) 
 	} 
+}});

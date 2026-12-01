@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{3799(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -536,3 +536,4 @@ onMounted(() => {\r
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

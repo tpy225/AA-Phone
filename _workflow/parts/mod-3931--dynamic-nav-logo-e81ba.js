@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{3931(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -2015,3 +2015,4 @@ const handleAbortLoading = () => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

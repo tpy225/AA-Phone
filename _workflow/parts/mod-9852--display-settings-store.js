@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{9852(a,r,t){
 	t.d(r,{
 		Q:()=>A,X:()=>c 
 	});
@@ -54,3 +54,4 @@
 			...s 
 		} 
 	} 
+}});

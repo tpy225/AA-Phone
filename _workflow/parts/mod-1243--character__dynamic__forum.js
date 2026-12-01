@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{1243(a,r,t){
 	t.d(r,{
 		g0:()=>f,hM:()=>oe,hm:()=>x,x1:()=>ce,zC:()=>le 
 	});
@@ -710,3 +710,4 @@ ${Y.slice(F)}`:Y+j
 			role:Y.role,content:Y.content 
 		})) 
 	} 
+}});

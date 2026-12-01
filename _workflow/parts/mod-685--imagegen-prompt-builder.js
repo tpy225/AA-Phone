@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{685(a,r,t){
 	t.d(r,{
 		buildNaturalPromptText:()=>$,buildPromptRequestByMode:()=>w,buildPromptText:()=>p,buildPromptTextByMode:()=>O,clearImageGenerationQueue:()=>R,generateNovelAiImage:()=>oe,getImageGenerationQueueLength:()=>se,IG:()=>__ig,queueNovelAiImageGeneration:()=>H 
 	}),t.r(r);
@@ -905,3 +905,4 @@
 		}
 	};
 	globalThis.CFG=__cfgFacade;
+}});

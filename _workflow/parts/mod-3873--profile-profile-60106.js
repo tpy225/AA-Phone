@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{3873(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -1755,3 +1755,4 @@ const handleNavClick = (nav: string) => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

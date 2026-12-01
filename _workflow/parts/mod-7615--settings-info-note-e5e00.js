@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{7615(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -749,3 +749,4 @@ input:checked + .toggle-slider:before {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

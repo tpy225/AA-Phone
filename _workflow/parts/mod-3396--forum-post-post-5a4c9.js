@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{3396(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -1229,3 +1229,4 @@ const submitComment = async () => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

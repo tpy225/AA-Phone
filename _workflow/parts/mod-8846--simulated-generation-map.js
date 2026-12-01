@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{8846(a,r,t){
 	t.d(r,{
 		B:()=>l,v:()=>i 
 	});
@@ -32,3 +32,4 @@
 			console.warn("[SimulatedGeneration] \u89E6\u53D1\u6A21\u62DF\u751F\u6210\u4E8B\u4EF6\u5931\u8D25(\u5FFD\u7565):",A) 
 		} 
 	} 
+}});

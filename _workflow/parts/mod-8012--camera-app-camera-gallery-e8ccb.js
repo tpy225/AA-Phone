@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{8012(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -1768,3 +1768,4 @@ async function handleGenerateImage(): Promise<void> {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

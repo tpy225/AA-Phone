@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{1058(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -162,3 +162,4 @@ const toggle = () => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

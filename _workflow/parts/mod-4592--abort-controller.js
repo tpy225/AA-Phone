@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{4592(a,r,t){
 	t.d(r,{
 		AM:()=>i,jY:()=>o,lP:()=>s 
 	});
@@ -12,3 +12,4 @@
 	function i(){
 		n=null 
 	} 
+}});

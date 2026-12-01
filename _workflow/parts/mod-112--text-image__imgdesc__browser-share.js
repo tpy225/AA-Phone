@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{112(a,r,t){
 	t.d(r,{
 		callAiWithPreset:()=>M,e_:()=>Ve,requestTextAi:()=>y,fetchBrowserDataFromAi:()=>Q,fetchCalendarDataFromAi:()=>ge,fetchDiaryDataFromAi:()=>ve,fetchDynamicDataFromAi:()=>j,fetchDynamicHomeDataFromAi:()=>g,fetchEmailDataFromAi:()=>I,fetchForumDataFromAi:()=>F,fetchForumPostDataFromAi:()=>J,fetchGroupChatDataFromAi:()=>Se,fetchLiveDataFromAi:()=>Ce,fetchLiveListDataFromAi:()=>re,fetchMapDataFromAi:()=>Y,fetchPhoneDataFromAi:()=>D,fetchPrivateChatDataFromAi:()=>be,fetchVoiceCallDataFromAi:()=>Be,generateDynamicReplyFromAi:()=>v,generateForumPostForumCommentFromAi:()=>q,loadActivePreset:()=>H,loadApiConfigForView:()=>K,parseJsonFromResponse:()=>f,parseYamlFromResponse:()=>x,postUserDynamic:()=>Ee,postUserForumPost:()=>fe,sendUserEmail:()=>ne 
 	});
@@ -1039,3 +1039,4 @@ ${W.join(`
 			success:!0,data:Pe 
 		} 
 	} 
+}});

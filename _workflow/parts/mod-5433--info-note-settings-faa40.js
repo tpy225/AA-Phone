@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{5433(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -324,3 +324,4 @@
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

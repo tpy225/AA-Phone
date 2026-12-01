@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{9970(a,r,t){
 	t.d(r,{
 		NightCityApp:()=>Nc,fetchNightCityDataFromAi:()=>nc 
 	});
@@ -577,3 +577,4 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 			]);
 		}
 	});
+}});

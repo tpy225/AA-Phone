@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{4941(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -202,3 +202,4 @@ const handleSelect = (icon: string) => {\r
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

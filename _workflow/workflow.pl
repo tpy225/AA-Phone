@@ -366,12 +366,10 @@ elsif($cmd eq 'build'){
   my @predudes=sort grep { /^05-.*\.js$/ && -f "$PDIR/$_" } readdir($dhP);
   closedir $dhP;
   $out.=rd("$PDIR/$_") for @predudes;
+  # O2-A 归一化：mod 工作文件已自注册（Object.assign(globalThis.__wkMods,{ID(params){...}});），顺序拼接即可
   for my $k (0..$#mods){
     my $m=$mods[$k];
     $out.=rd(mod_workfile($m->{id}));
-    if($k<$#mods){
-      $out.='},'.$mods[$k+1]{id}.$mods[$k+1]{params}.'{';
-    }
   }
   $out.=rd("$PDIR/98-shim.js") if -f "$PDIR/98-shim.js";   # predude 片段（IIFE 副作用代码，不包 wrapper）
   # 99-tail 拆分段：按文件名序号拼接（99-NN-语义名.js，NN 即执行序，段边界=Fe(style); 语句边界）

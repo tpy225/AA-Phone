@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{2237(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -343,3 +343,4 @@ const handleSelect = (result: MusicSearchResult) => {\r
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

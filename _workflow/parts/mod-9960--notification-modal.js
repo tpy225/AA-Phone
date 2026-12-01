@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{9960(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -361,3 +361,4 @@ const submit = () => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

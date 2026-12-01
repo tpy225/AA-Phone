@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{1859(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -906,3 +906,4 @@ const shareToContact = (contact: { id: string; name: string; avatar: string }) =
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

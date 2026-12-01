@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{4424(a,r,t){
 	function n(le,ce){
 		for(var H=[],se={},R=0;R<ce.length;R++){
 			var y=ce[R],M=y[0],B={
@@ -95,3 +95,4 @@
 			le.appendChild(document.createTextNode(H)) 
 		} 
 	} 
+}});

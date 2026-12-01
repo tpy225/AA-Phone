@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{9800(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -376,3 +376,4 @@ const handleCallReply = async (message: string) => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});

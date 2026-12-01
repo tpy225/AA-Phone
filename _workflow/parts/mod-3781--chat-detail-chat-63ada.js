@@ -1,4 +1,4 @@
-
+Object.assign(globalThis.__wkMods,{3781(a,r,t){
 	t.r(r),t.d(r,{
 		default:()=>l 
 	});
@@ -555,3 +555,4 @@ const getFileExtensionClass = (filename?: string) => {
 `],sourceRoot:"" 
 	}]);
 	const l=i 
+}});
