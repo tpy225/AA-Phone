@@ -2,7 +2,6 @@
 # O3 源码直出：build.sh 降级为「语法自检 + 装配清单生成 + 断言」
 #   index.js = 纯 import 清单（TT 以 <script type="module"> 加载，ESM 执行序 = 原拼接序）
 #   parts/*  = 语法完整的独立模块（mod 自注册 / 99 段带 O3 活绑定暴露块）
-#   workflow.pl 已退役保留（拼接式构建的历史工具，供回滚参考）
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$DIR/.."
@@ -25,7 +24,7 @@ for f in "$PDIR"/*.js; do
 done
 echo "SYNTAX_OK (parts $(ls "$PDIR"/*.js | grep -cv '\.raw\.js') files)"
 
-# 2) 生成 index.js 装配清单（装配序 = 原 workflow.pl 拼接序：00-head → 05-* → mods(manifest 序) → 98-shim → 99-NN）
+# 2) 生成 index.js 装配清单（装配序：00-head → 05-* → mods(manifest 序) → 98-shim → 99-NN）
 perl -e '
   use strict;
   my ($pdir,$out)=@ARGV;
