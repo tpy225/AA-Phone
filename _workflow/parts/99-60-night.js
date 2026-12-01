@@ -675,3 +675,9 @@ const qx=(0,Ye.A)(Px,[["__scopeId","data-v-9aadda54"]]),_x={
 	} 
 });
 Fe(3565),Fe(3391);
+
+;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
+try{Object.defineProperty(globalThis,"oh",{get:()=>oh,set:v=>oh=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"ox",{get:()=>ox,set:v=>ox=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"qx",{get:()=>qx,set:v=>qx=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"ux",{get:()=>ux,set:v=>ux=v,configurable:true})}catch(__e){}

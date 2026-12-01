@@ -2126,3 +2126,12 @@ const um=(0,Ye.A)(gm,[["__scopeId","data-v-c81a319a"]]),fm={
 	} 
 });
 Fe(8756);
+
+;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
+try{Object.defineProperty(globalThis,"Pn",{get:()=>Pn,set:v=>Pn=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"Tm",{get:()=>Tm,set:v=>Tm=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"Wp",{get:()=>Wp,set:v=>Wp=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"ir",{get:()=>ir,set:v=>ir=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"la",{get:()=>la,set:v=>la=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"sa",{get:()=>sa,set:v=>sa=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"um",{get:()=>um,set:v=>um=v,configurable:true})}catch(__e){}

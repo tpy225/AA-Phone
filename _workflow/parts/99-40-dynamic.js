@@ -1,3 +1,4 @@
+const j0={
 	class:"dynamic-container" 
 },Y0={
 	key:0,class:"loading-overlay" 
@@ -484,3 +485,6 @@
 	} 
 });
 Fe(6962);
+
+;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
+try{Object.defineProperty(globalThis,"$f",{get:()=>$f,set:v=>$f=v,configurable:true})}catch(__e){}

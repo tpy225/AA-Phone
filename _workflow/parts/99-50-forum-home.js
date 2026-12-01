@@ -750,3 +750,8 @@ const Cv=(0,Ye.A)(pv,[["__scopeId","data-v-5a4c9f87"]]),mv={
 	} 
 });
 Fe(2161);
+
+;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
+try{Object.defineProperty(globalThis,"Lf",{get:()=>Lf,set:v=>Lf=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"Mb",{get:()=>Mb,set:v=>Mb=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"rx",{get:()=>rx,set:v=>rx=v,configurable:true})}catch(__e){}

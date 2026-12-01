@@ -154,3 +154,8 @@ Z.prototype.chain=tf,Z.prototype.commit=rf,Z.prototype.next=ef,Z.prototype.plant
 var _=globalThis._;var YAML=(function(jy){var w={parse:jy.load,stringify:jy.dump,load:jy.load,dump:jy.dump};for(var k in jy){if(!(k in w))w[k]=jy[k];}return w;})(globalThis.jsyaml);
 
 import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";globalThis.__wkMods={};
+
+;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
+try{Object.defineProperty(globalThis,"Vue",{get:()=>Vue,set:v=>Vue=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"YAML",{get:()=>YAML,set:v=>YAML=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"wo",{get:()=>wo,set:v=>wo=v,configurable:true})}catch(__e){}

@@ -1026,4 +1026,9 @@ ${h}</phone_module>`;if((0,Cn.Q)().appendToLastMessage){
 	} 
 });
 Fe(4947);
-const T0=(0,Ye.A)(I0,[["__scopeId","data-v-0076818b"]]),j0={
+const T0=(0,Ye.A)(I0,[["__scopeId","data-v-0076818b"]]);
+
+;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
+try{Object.defineProperty(globalThis,"Qu",{get:()=>Qu,set:v=>Qu=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"T0",{get:()=>T0,set:v=>T0=v,configurable:true})}catch(__e){}
+try{Object.defineProperty(globalThis,"sr",{get:()=>sr,set:v=>sr=v,configurable:true})}catch(__e){}
