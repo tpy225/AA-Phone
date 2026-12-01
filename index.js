@@ -179,28 +179,41 @@ const __STUB={
 		return null
 	},
 	// S4-b Step 2：settings 路由宿主存储（惰性查找，缺失即跳过）
-	// 返回 {type:'tt', store} 或 {type:'es', store, ctx} 或 null
-	__psExtStore(){
-		try{
-			const tt=globalThis.__TAURITAVERN__?.api?.extension?.store;
-			if(tt&&typeof tt.getItem==='function')return{type:'tt',store:tt};
-		}catch{}
+	// TT 契约（2026-10 起公开 ABI）：api.extension.store 只有异步 getJson/setJson/deleteJson/listKeys，
+	// 从未有同步 getItem/setItem——读路径保持同步（es→localStorage），TT store 只做异步双写 + hydrate 补水
+	// es 与 tt 相互独立（TT 宿主两者都存在：es 走 ST extensionSettings 同步层，tt 走随数据目录备份的持久副本）
+	__psEsStore(){
 		try{
 			const c=(typeof globalThis.ST?.getContext==='function'?globalThis.ST.getContext():(globalThis.ST||{}));
 			const es=c?.extensionSettings;
-			if(es&&typeof es==='object')return{type:'es',store:es,ctx:c};
+			if(es&&typeof es==='object')return{store:es,ctx:c};
 		}catch{}
 		return null
 	},
+	__psTTStore(){
+		try{
+			const tt=globalThis.__TAURITAVERN__?.api?.extension?.store;
+			if(tt&&typeof tt.getJson==='function'&&typeof tt.setJson==='function')return tt;
+		}catch{}
+		return null
+	},
+	__psTTNamespace:"aa-phone",
+	__psTTTable:"settings",
+	__psTTWrite(k,v){
+		// 异步双写（fire-and-forget）：TT store 是随数据目录备份的持久副本，失败不影响同步层
+		try{
+			const tt=this.__psTTStore();
+			if(!tt)return;
+			const opt={namespace:this.__psTTNamespace,table:this.__psTTTable,key:k};
+			if(v==null||v===undefined){tt.deleteJson(opt).catch(()=>{})}
+			else{tt.setJson(Object.assign(opt,{value:v})).catch(()=>{})}
+		}catch{}
+	},
 	__psReadSettings(k){
-		const es=this.__psExtStore();
+		const es=this.__psEsStore();
 		if(es){
 			try{
-				if(es.type==='es'&&Object.prototype.hasOwnProperty.call(es.store,k))return es.store[k];
-				if(es.type==='tt'){
-					const v=es.store.getItem(k);
-					if(v!==undefined&&v!==null)return v;
-				}
+				if(Object.prototype.hasOwnProperty.call(es.store,k))return es.store[k];
 			}catch{}
 		}
 		try{
@@ -210,58 +223,88 @@ const __STUB={
 		}catch{return undefined}
 	},
 	__psWriteSettings(k,v){
-		const es=this.__psExtStore();
+		const es=this.__psEsStore();
 		if(es){
 			try{
-				if(es.type==='es'){
-					if(v==null||v===undefined)delete es.store[k];
-					else es.store[k]=v;
-					try{es.ctx.saveSettingsDebounced&&es.ctx.saveSettingsDebounced()}catch{}
-				}else if(es.type==='tt'){
-					if(v==null||v===undefined)es.store.removeItem(k);
-					else es.store.setItem(k,v);
-				}
+				if(v==null||v===undefined)delete es.store[k];
+				else es.store[k]=v;
+				try{es.ctx.saveSettingsDebounced&&es.ctx.saveSettingsDebounced()}catch{}
 			}catch{}
 		}
+		this.__psTTWrite(k,v);
 		try{
 			if(v==null||v===undefined)localStorage.removeItem(k);
 			else if(typeof v==="string")localStorage.setItem(k,v);
 			else localStorage.setItem(k,JSON.stringify(v));
 		}catch{}
 	},
+	// S4-b Step 2.1：启动补水——es 与 localStorage 都缺的键，从 TT store 异步取回归位
+	// 只补缺失键、不覆盖现存值（避免旧数据复活覆盖新配置）；每次加载跑一次
+	__psHydrated:false,
+	async __psHydrate(){
+		if(this.__psHydrated)return{hydrated:false,count:0};
+		this.__psHydrated=true;
+		try{
+			const tt=this.__psTTStore();
+			if(!tt)return{hydrated:false,count:0};
+			const keys=await tt.listKeys({namespace:this.__psTTNamespace,table:this.__psTTTable});
+			if(!Array.isArray(keys))return{hydrated:false,count:0};
+			let count=0;
+			for(const k of keys){
+				if(!__SETTINGS_KEYS.has(k))continue;
+				let exists=false;
+				try{
+					const es=this.__psEsStore();
+					if(es&&Object.prototype.hasOwnProperty.call(es.store,k))exists=true;
+				}catch{}
+				if(!exists){try{if(localStorage.getItem(k)!=null)exists=true}catch{}}
+				if(exists)continue;
+				try{
+					const v=await tt.getJson({namespace:this.__psTTNamespace,table:this.__psTTTable,key:k});
+					if(v===undefined||v===null)continue;
+					const es2=this.__psEsStore();
+					if(es2){
+						es2.store[k]=v;
+						try{es2.ctx.saveSettingsDebounced&&es2.ctx.saveSettingsDebounced()}catch{}
+					}
+					try{
+						if(typeof v==="string")localStorage.setItem(k,v);
+						else localStorage.setItem(k,JSON.stringify(v));
+					}catch{}
+					count++;
+				}catch{}
+			}
+			if(count)console.info("[PhoneStore] hydrated",count,"keys from TT extension store");
+			return{hydrated:true,count};
+		}catch(e){return{hydrated:false,count:0}}
+	},
 	// S4-b Step 2 自动迁移：首次运行把 localStorage 里的 settings 键搬到 extensionSettings
 	// 98-shim 尾部调用（那时候 ST/extensionSettings 已就绪）
 	__psMigrate(){
 		try{
 			if(localStorage.getItem(__MIGRATED_FLAG))return{migrated:false,count:0};
-			const es=this.__psExtStore();
-			if(!es)return{migrated:false,count:0};
+			const es=this.__psEsStore();
+			const tt=this.__psTTStore();
+			if(!es&&!tt)return{migrated:false,count:0};
 			let count=0;
 			for(const k of __SETTINGS_KEYS){
 				const raw=localStorage.getItem(k);
 				if(raw==null||raw===undefined)continue;
-				if(es.type==='es'){
-					try{
-						const v=JSON.parse(raw);
-						if(v&&typeof v==='object')es.store[k]=v;
-						else es.store[k]=raw;
+				// es（extensionSettings）同步落位 + TT store 異步雙寫
+				try{
+					let v;
+					try{v=JSON.parse(raw)}catch{v=raw}
+					const val=(v&&typeof v==='object')?v:raw;
+					if(es){
+						es.store[k]=val;
+						try{es.ctx.saveSettingsDebounced&&es.ctx.saveSettingsDebounced()}catch{}
 						count++;
-					}catch{
-						try{es.store[k]=raw;count++;}catch{}
 					}
-				}else if(es.type==='tt'){
-					try{
-						const v=JSON.parse(raw);
-						if(v&&typeof v==='object')es.store.setItem(k,v);
-						else es.store.setItem(k,raw);
-						count++;
-					}catch{
-						try{es.store.setItem(k,raw);count++;}catch{}
-					}
-				}
+					if(tt){this.__psTTWrite(k,val);if(!es)count++}
+				}catch{}
 			}
 			try{localStorage.setItem(__MIGRATED_FLAG,"1")}catch{}
-			return{migrated:count>0,count,store:es.type};
+			return{migrated:count>0,count,store:es?"es":"tt"};
 		}catch{return{migrated:false,count:0}}
 	},
 	__psRead(k,route){
@@ -322,6 +365,7 @@ globalThis.PhoneStore={
 	delete(k){if(!__PS_ENABLED)return;__STUB.__psWriteDebounced(k,undefined,__STUB.__psClassify(k))},
 	onMigrate(cb){(globalThis.__psMigrateCbs=globalThis.__psMigrateCbs||[]).push(cb)},
 	migrate(){return __STUB.__psMigrate()},
+	hydrate(){return __STUB.__psHydrate()},
 	config:{enabled:__PS_ENABLED,debounceMs:3000,routeSettings:"extensionSettings"},
 	__internal:__STUB
 };
@@ -59344,6 +59388,12 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
     if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.migrate==="function"){
       const __r=globalThis.PhoneStore.migrate();
       if(__r&&__r.migrated){console.info("[PhoneStore] S4-b migration:",__r.count,"keys →",__r.store);}
+    }
+  }catch(e){}
+  // S4-b Step 2.1：TT 宿主启动补水（es/localStorage 都缺的 settings 键从 TT extension store 取回归位）
+  try{
+    if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.hydrate==="function"){
+      globalThis.PhoneStore.hydrate();
     }
   }catch(e){}
 })();

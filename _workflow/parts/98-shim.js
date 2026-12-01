@@ -544,4 +544,10 @@
       if(__r&&__r.migrated){console.info("[PhoneStore] S4-b migration:",__r.count,"keys →",__r.store);}
     }
   }catch(e){}
+  // S4-b Step 2.1：TT 宿主启动补水（es/localStorage 都缺的 settings 键从 TT extension store 取回归位）
+  try{
+    if(globalThis.PhoneStore&&typeof globalThis.PhoneStore.hydrate==="function"){
+      globalThis.PhoneStore.hydrate();
+    }
+  }catch(e){}
 })();
