@@ -154,4 +154,3 @@ Z.prototype.chain=tf,Z.prototype.commit=rf,Z.prototype.next=ef,Z.prototype.plant
 var _=globalThis._;var YAML=(function(jy){var w={parse:jy.load,stringify:jy.dump,load:jy.load,dump:jy.dump};for(var k in jy){if(!(k in w))w[k]=jy[k];}return w;})(globalThis.jsyaml);
 
 import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";globalThis.__wkMods={};
-;/*O2-B 跨文件共享暴露*/globalThis.wo=wo;

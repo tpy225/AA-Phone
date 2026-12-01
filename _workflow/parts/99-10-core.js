@@ -2634,4 +2634,3 @@ function __phoneCollectPostImages(a){
 		console.warn("[chatGallery] \u6536\u96C6\u5E16\u5B50\u56FE\u7247\u5931\u8D25(\u5FFD\u7565):",r);
 	}
 }
-;/*O2-B 跨文件共享暴露*/globalThis.Cn=Cn;globalThis.En=En;globalThis.Fn=Fn;globalThis.Ms=Ms;globalThis.NightCity=NightCity;globalThis.No=No;globalThis.Ns=Ns;globalThis.Qe=Qe;globalThis.Si=Si;globalThis.Te=Te;globalThis.Ue=Ue;globalThis.Va=Va;globalThis.We=We;globalThis.Ye=Ye;globalThis.aa=aa;globalThis.ai=ai;globalThis.al=al;globalThis.as=as;globalThis.cc=cc;globalThis.ci=ci;globalThis.e=e;globalThis.el=el;globalThis.fs=fs;globalThis.gi=gi;globalThis.gs=gs;globalThis.is=is;globalThis.js=js;globalThis.kn=kn;globalThis.li=li;globalThis.ml=ml;globalThis.ms=ms;globalThis.nc=nc;globalThis.rs=rs;globalThis.sc=sc;globalThis.ta=ta;globalThis.ts=ts;globalThis.tt=tt;globalThis.ui=ui;globalThis.ul=ul;globalThis.wn=wn;
