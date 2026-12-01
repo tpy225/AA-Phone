@@ -20,7 +20,7 @@ case "$RES" in *SYNTAX_OK*) ;; *) exit 1;; esac
 
 # 产物断言：关键标记必须存在于产物（防「parts 改了但产物没进」）
 MISS=0
-for MARK in "__phoneAbsUrl" "__phoneAddToGallery"; do
+for MARK in "__phoneAbsUrl" "__phoneAddToGallery" "IG.prepare" "IG.run"; do
   if ! grep -q "$MARK" "$ROOT/index.js"; then
     echo "ASSERT_FAIL: 产物缺少标记 $MARK"
     MISS=1
@@ -28,13 +28,11 @@ for MARK in "__phoneAbsUrl" "__phoneAddToGallery"; do
 done
 [ "$MISS" -eq 0 ] || exit 1
 
-# 版本一致性断言：manifest.json 版本必须出现在产物版本串中
+# manifest 版本必须为语义化版本号（唯一版本来源，仅作展示；更新检测基于 commit OID）
 VER=$(perl -ne 'print $1 if /"version"\s*:\s*"([^"]+)"/' "$ROOT/manifest.json")
-# 产物版本串为 "Abstract手机 v1.0.x ..." 形态（99-tail 内），宽松匹配主版本号
-MAJOR=$(echo "$VER" | cut -d. -f1-2)
-if ! grep -q "v$MAJOR" "$ROOT/index.js"; then
-  echo "ASSERT_FAIL: manifest 版本 $VER 未出现在产物版本串中"
-  exit 1
-fi
+case "$VER" in
+  [0-9]*.[0-9]*.[0-9]*) ;;
+  *) echo "ASSERT_FAIL: manifest 版本号非法: $VER"; exit 1;;
+esac
 
 echo "BUILD_OK (v$VER)"

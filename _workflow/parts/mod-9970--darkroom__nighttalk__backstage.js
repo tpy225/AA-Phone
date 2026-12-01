@@ -374,20 +374,16 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 			}
 
 			async function generateImage(postIdx){
-				const post=posts.value[postIdx];
-				if(!post||!post.prompt)return void toastr.warning("这条帖子没有生图 prompt");
-				if(imgLoading.value[postIdx])return;
-				const cfg=En.loadNovelAiConfig();
-				const fmt=cfg.apiFormat==="openai"?"OpenAI":cfg.apiFormat==="gemini"?"Gemini":"NovelAI";
-				const provider=cfg.apiFormat==="novelai"?cfg.novelai:cfg.apiFormat==="openai"?cfg.openai:cfg.gemini;
-				if(!(cfg.apiFormat==="baibai"&&cfg.baibaiEnabled===!0)&&!(cfg.apiFormat==="lwb"&&cfg.lwbEnabled===!0)&&(!provider.url||!provider.key))return void toastr.warning(`请先在设置-绘图配置中填写 ${fmt} URL 和 Key`);
-				if((cfg.apiFormat==="openai"||cfg.apiFormat==="gemini")&&!String(provider.model||"").trim())return void toastr.warning(`请先在设置-绘图配置中填写 ${fmt} 模型`);
-				const{promptText:pt,referenceImages:ri,structured:BBst,mode:BBmd}=Fn.buildPromptRequestByMode(post.prompt,cfg.promptComposeMode);
-				if(!pt)return void toastr.warning("prompt 为空");
-				imgLoading.value[postIdx]=!0;
-				try{
-					const{dataUrl:du}=await Fn.queueNovelAiImageGeneration(pt,{bbStructured:BBst,bbMode:BBmd,config:cfg,referenceImages:ri});
-					post.imageUrl=du.startsWith("data:image/")?await tt.uploadImageDataUrlToSillyTavern(du,{characterName:"不夜城"}):du;
+					const post=posts.value[postIdx];
+					if(!post||!post.prompt)return void toastr.warning("这条帖子没有生图 prompt");
+					if(imgLoading.value[postIdx])return;
+					const pre=Fn.IG.prepare("night",post.prompt);
+					if(!pre.ok)return void toastr.warning(pre.error);
+					const pt=pre.promptText;
+					imgLoading.value[postIdx]=!0;
+					try{
+						const{imageUrl:du}=await Fn.IG.run(pre,{uploadCharacterName:"不夜城"});
+						post.imageUrl=du;
 					await saveNightPosts(posts.value,null);
 					// 收进共享图库（相机/相册），供百宝汇查看
 					try{

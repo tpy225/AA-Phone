@@ -1,8 +1,8 @@
 
 	t.d(r,{
-		buildNaturalPromptText:()=>$,buildPromptRequestByMode:()=>w,buildPromptText:()=>p,buildPromptTextByMode:()=>O,clearImageGenerationQueue:()=>R,generateNovelAiImage:()=>oe,getImageGenerationQueueLength:()=>se,queueNovelAiImageGeneration:()=>H 
+		buildNaturalPromptText:()=>$,buildPromptRequestByMode:()=>w,buildPromptText:()=>p,buildPromptTextByMode:()=>O,clearImageGenerationQueue:()=>R,generateNovelAiImage:()=>oe,getImageGenerationQueueLength:()=>se,IG:()=>__ig,queueNovelAiImageGeneration:()=>H 
 	}),t.r(r);
-	var n=t(920),Ft=t(112);
+	var n=t(920),Ft=t(112),__igUpload=t(4660);
 	function o(y){
 		const M=String(y??"").trim();
 		if(!M)return"";
@@ -857,3 +857,38 @@
 			y&&y.reject(new Error("\u961F\u5217\u5DF2\u6E05\u7A7A")) 
 		} 
 	} 
+	// ===== S1 生图门面：配置读取/副API分发/校验/prompt构建/队列/ST上传 的单一出口（S1-1/S1-2）=====
+	function __igValidate(R){
+		const y=R.apiFormat==="openai"?"OpenAI":R.apiFormat==="gemini"?"Gemini":"NovelAI",M=R.apiFormat==="novelai"?R.novelai:R.apiFormat==="openai"?R.openai:R.gemini;
+		if(!(R.apiFormat==="baibai"&&R.baibaiEnabled===!0)&&!(R.apiFormat==="lwb"&&R.lwbEnabled===!0)&&(!M.url||!M.key))return`请先在设置-绘图配置中填写 ${y} URL 和 Key`;
+		if((R.apiFormat==="openai"||R.apiFormat==="gemini")&&!String(M.model||"").trim())return`请先在设置-绘图配置中填写 ${y} 模型`;
+		return null 
+	}
+	function __igPrepare(R,y){
+		const M=(0,n.loadNovelAiConfig)(),B=__igValidate(M);
+		if(B)return{
+			ok:!1,error:B 
+		};
+		const T=w(y,M.promptComposeMode);
+		if(!T.promptText)return{
+			ok:!1,error:"prompt 为空，无法生图" 
+		};
+		return{
+			ok:!0,source:R,cfg:M,promptText:T.promptText,referenceImages:T.referenceImages,structured:T.structured,mode:T.mode 
+		} 
+	}
+	async function __igRun(R,y){
+		const{
+			dataUrl:M 
+		}=await H(R.promptText,{
+			bbStructured:y?.structured,bbMode:y?.mode,config:R.cfg,referenceImages:R.referenceImages 
+		}),B=typeof y?.uploadCharacterName=="string"&&M.startsWith("data:image/")?await(0,__igUpload.uploadImageDataUrlToSillyTavern)(M,{
+			characterName:y.uploadCharacterName 
+		}):M;
+		return{
+			ok:!0,dataUrl:M,imageUrl:B 
+		} 
+	}
+	var __ig={
+		prepare:__igPrepare,run:__igRun,validate:__igValidate 
+	};
