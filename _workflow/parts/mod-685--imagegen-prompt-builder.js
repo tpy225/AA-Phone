@@ -337,20 +337,8 @@
 		};
 		let __t="";
 		try{
-			const __w=(window.getRequestHeaders&&window.getRequestHeaders())||{};
-			__t=__w["X-CSRF-Token"]||__w["x-csrf-token"]||"" 
+			__t=await(globalThis.PF&&typeof globalThis.PF.csrf=="function"?globalThis.PF.csrf():"")
 		}catch(__e){}
-		if(!__t){
-			try{
-				const __r=await fetch("/csrf-token",{
-					credentials:"include",cache:"no-store" 
-				});
-				if(__r.ok){
-					const __j=await __r.json().catch(()=>null);
-					__t=__j&&__j.token||"" 
-				} 
-			}catch(__e){} 
-		}
 		if(__t)__h["X-CSRF-Token"]=__t;
 		return fetch("/api/backends/chat-completions/generate",{
 			method:"POST",headers:__h,credentials:"include",body:JSON.stringify(__p),signal:__sig 
@@ -890,5 +878,30 @@
 		} 
 	}
 	var __ig={
-		prepare:__igPrepare,run:__igRun,validate:__igValidate 
+		prepare:__igPrepare,run:__igRun,validate:__igValidate
 	};
+	// ===== S1-2 配置门面：绘图配置读取/校验/prompt 构建的唯一出口（挂 globalThis，SFC 走裸全局）=====
+	// CFG.cfg()            读配置（等价 loadNovelAiConfig）
+	// CFG.check()          仅校验，返回错误文案或 null
+	// CFG.image(prompt)    校验 + prompt 构建，返回 {ok,error|cfg,promptText,referenceImages,mode}
+	//   —— 取代各生图入口重复的「loadNovelAiConfig + fmtLabel/apiCfg 校验 + buildPromptRequestByMode + promptText 空判」块
+	var __cfgFacade={
+		cfg(){return(0,n.loadNovelAiConfig)()},
+		check(R){
+			return __igValidate(R||(0,n.loadNovelAiConfig)())
+		},
+		image(y,R){
+			const M=R||(0,n.loadNovelAiConfig)(),B=__igValidate(M);
+			if(B)return{
+				ok:!1,error:B
+			};
+			const T=w(y,M.promptComposeMode);
+			if(!T.promptText)return{
+				ok:!1,error:"prompt 为空，无法生图"
+			};
+			return{
+				ok:!0,cfg:M,promptText:T.promptText,referenceImages:T.referenceImages,mode:T.mode
+			}
+		}
+	};
+	globalThis.CFG=__cfgFacade;

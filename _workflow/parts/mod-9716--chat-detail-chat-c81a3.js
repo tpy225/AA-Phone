@@ -1047,23 +1047,13 @@ const handleGenerateImage = async (msg: GroupMessage) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(msg.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(msg.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   const isRegenerate = msg.type === 'image';
   const preservedText = (() => {
@@ -1109,80 +1099,11 @@ const handleGenerateImage = async (msg: GroupMessage) => {
 };
 
 // \u683C\u5F0F\u5316\u6D88\u606F\u4E3A\u63D0\u793A\u8BCD
-const formatMessageForPrompt = (msg: GroupMessage): string => {
-  switch (msg.type) {
-    case 'text':
-      return \`[\u6587\u5B57] \${msg.content}\`;
-    case 'quote': {
-      const quote = msg.quote;
-      const quotedName = normalizeSingleLine(quote?.name);
-      const quotedPreview = quote ? formatQuotedPreview(String(quote.type ?? 'text'), String(quote.content ?? '')) : '';
-      const body = normalizeSingleLine(msg.content);
-      const inner = quotedName && quotedPreview ? \`\${quotedName}:\${quotedPreview}\` : quotedName || quotedPreview;
-      return \`[\u5F15\u7528|\${inner}]\${body}\`;
-    }
-    case 'image': {
-      const rawContent = normalizeSingleLine(msg.content);
-      const desc = normalizeSingleLine(msg.description);
-      const isUrlLike = /^(https?:\\/\\/|data:image\\/)/i.test(String(rawContent || '').trim());
-      // \u6211\u65B9\u56FE\u7247\uFF1A\u4E0D\u628A\u94FE\u63A5\u53D1\u7ED9 AI\uFF0C\u53EA\u53D1\u9001\u201C\u56FE\u7247\u5185\u5BB9/\u63CF\u8FF0\u201D
-      if (msg.isMe && isUrlLike) return desc ? \`[\u56FE\u7247] \${desc}\` : '[\u56FE\u7247]';
-      return desc ? \`[\u56FE\u7247] \${desc}\` : \`[\u56FE\u7247] \${rawContent}\`;
-    }
-    case 'sticker':
-      return \`[\u8868\u60C5\u5305] \${msg.content}\`;
-    case 'text-image':
-      return \`[\u56FE\u7247\u63CF\u8FF0] \${msg.content}\`;
-    case 'file':
-      return \`[\u6587\u4EF6] \${msg.filename}\${msg.description ? \` - \${msg.description}\` : ''}\`;
-    default:
-      return msg.content || '';
-  }
-};
+const formatMessageForPrompt = (msg: GroupMessage): string =>
+  __phoneMsgPromptText(msg);
 
 // \u5C06 GroupMessage \u8F6C\u6362\u4E3A YamlMessage \u683C\u5F0F
-const convertMessageToYaml = (msg: GroupMessage): YamlMessage => {
-  const base: YamlMessage = {
-    t: 'text',
-    time: msg.time,
-    me: msg.isMe,
-  };
-
-  switch (msg.type) {
-    case 'text':
-      return { ...base, t: 'text', c: msg.content };
-    case 'quote':
-      return {
-        ...base,
-        t: 'quote',
-        c: msg.content,
-        quote: msg.quote
-          ? {
-              name: msg.quote.name,
-              t: msg.quote.type === 'text-image' ? 'imgdesc' : msg.quote.type === 'browser-share' ? 'link' : msg.quote.type,
-              c: msg.quote.content,
-            }
-          : undefined,
-      };
-    case 'image': {
-      const out: YamlMessage = { ...base, t: 'image', c: msg.content };
-      if (msg.description) out.desc = msg.description;
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'sticker':
-      return { ...base, t: 'sticker', c: msg.content };
-    case 'text-image': {
-      const out: YamlMessage = { ...base, t: 'imgdesc', c: msg.content };
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'file':
-      return { ...base, t: 'file', name: msg.filename, size: msg.filesize, desc: msg.description };
-    default:
-      return { ...base, t: 'text', c: msg.content };
-  }
-};
+const convertMessageToYaml = (msg: GroupMessage): YamlMessage => __phoneMsgToYaml(msg);
 
 // \u64A4\u56DE\u6D88\u606F
 const handleRecallMessage = (msgId: string) => {

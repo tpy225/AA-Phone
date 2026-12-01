@@ -387,8 +387,8 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 					await saveNightPosts(posts.value,null);
 					// 收进共享图库（相机/相册），供百宝汇查看
 					try{
-						const add=globalThis.__phoneAddToGallery;
-						if(typeof add==="function"&&post.imageUrl)add({url:String(post.imageUrl),content:String(post.title||post.content||"").slice(0,60),prompt:String(pt||"")});
+						const add=(globalThis.PF&&globalThis.PF.gallery)?globalThis.PF.gallery.add:globalThis.__phoneAddToGallery;
+										if(typeof add==="function"&&post.imageUrl)add({url:String(post.imageUrl),content:String(post.title||post.content||"").slice(0,60),prompt:String(pt||"")});
 					}catch(ge){console.warn("[NightCity] 写入图库失败(忽略):",ge);}
 					toastr.success("生图完成");
 				}catch(e){

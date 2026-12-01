@@ -1377,20 +1377,7 @@ async function Br(a){
 				}
 				if(!A.length){
 					const base=r.url.trim().replace(/\/+$/,"").replace(/\/(chat\/completions|models)$/i,"");
-					const getCsrf=async()=>{
-						try{
-							const wh=window.getRequestHeaders&&window.getRequestHeaders(),tk=wh&&(wh["X-CSRF-Token"]||wh["x-csrf-token"]);
-							if(tk)return tk 
-						}catch{}
-						try{
-							const j=await(await fetch(`/csrf-token?_=${Date.now()}`,{
-								credentials:"include",cache:"no-store" 
-							})).json();
-							return j.token||"" 
-						}catch{
-							return"" 
-						} 
-					};
+					const getCsrf=async()=>globalThis.PF&&typeof globalThis.PF.csrf=="function"?await globalThis.PF.csrf():"";
 					const viaBackend=async __b=>{
 						const h={
 							"Content-Type":"application/json" 

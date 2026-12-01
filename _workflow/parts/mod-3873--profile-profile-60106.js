@@ -652,23 +652,13 @@ const handleGeneratePostImage = async (index: number) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(post.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(post.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   postImageGeneratingState.value[index] = true;
   try {

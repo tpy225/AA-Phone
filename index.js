@@ -657,7 +657,7 @@ import{v4 as wo}from"https://testingcf.jsdelivr.net/npm/uuid/+esm";var Fo={80(a,
 				let __proxyErr="";
 				if(ee.apiFormat!=="gemini"){
 					try{
-						const __tok=(typeof globalThis.__aaPrefetchCsrf==="function")?await globalThis.__aaPrefetchCsrf():"";
+						const __tok=(globalThis.PF&&typeof globalThis.PF.csrf==="function")?await globalThis.PF.csrf():"";
 						const __h={"Content-Type":"application/json"};
 						__tok&&(__h["X-CSRF-Token"]=__tok);
 						const __base={model:ee.model,messages:k,temperature:ee.temperature,max_tokens:65535,stream:!1,tool_choice:"none",presence_penalty:0,frequency_penalty:0};
@@ -2162,20 +2162,8 @@ ${W.join(`
 		};
 		let __t="";
 		try{
-			const __w=(window.getRequestHeaders&&window.getRequestHeaders())||{};
-			__t=__w["X-CSRF-Token"]||__w["x-csrf-token"]||"" 
+			__t=await(globalThis.PF&&typeof globalThis.PF.csrf=="function"?globalThis.PF.csrf():"")
 		}catch(__e){}
-		if(!__t){
-			try{
-				const __r=await fetch("/csrf-token",{
-					credentials:"include",cache:"no-store" 
-				});
-				if(__r.ok){
-					const __j=await __r.json().catch(()=>null);
-					__t=__j&&__j.token||"" 
-				} 
-			}catch(__e){} 
-		}
 		if(__t)__h["X-CSRF-Token"]=__t;
 		return fetch("/api/backends/chat-completions/generate",{
 			method:"POST",headers:__h,credentials:"include",body:JSON.stringify(__p),signal:__sig 
@@ -2715,8 +2703,33 @@ ${W.join(`
 		} 
 	}
 	var __ig={
-		prepare:__igPrepare,run:__igRun,validate:__igValidate 
+		prepare:__igPrepare,run:__igRun,validate:__igValidate
 	};
+	// ===== S1-2 配置门面：绘图配置读取/校验/prompt 构建的唯一出口（挂 globalThis，SFC 走裸全局）=====
+	// CFG.cfg()            读配置（等价 loadNovelAiConfig）
+	// CFG.check()          仅校验，返回错误文案或 null
+	// CFG.image(prompt)    校验 + prompt 构建，返回 {ok,error|cfg,promptText,referenceImages,mode}
+	//   —— 取代各生图入口重复的「loadNovelAiConfig + fmtLabel/apiCfg 校验 + buildPromptRequestByMode + promptText 空判」块
+	var __cfgFacade={
+		cfg(){return(0,n.loadNovelAiConfig)()},
+		check(R){
+			return __igValidate(R||(0,n.loadNovelAiConfig)())
+		},
+		image(y,R){
+			const M=R||(0,n.loadNovelAiConfig)(),B=__igValidate(M);
+			if(B)return{
+				ok:!1,error:B
+			};
+			const T=w(y,M.promptComposeMode);
+			if(!T.promptText)return{
+				ok:!1,error:"prompt 为空，无法生图"
+			};
+			return{
+				ok:!0,cfg:M,promptText:T.promptText,referenceImages:T.referenceImages,mode:T.mode
+			}
+		}
+	};
+	globalThis.CFG=__cfgFacade;
 },763(a,r,t){
 	var n=t(953);
 	n.__esModule&&(n=n.default),typeof n=="string"&&(n=[[a.id,n,""]]),n.locals&&(a.exports=n.locals),(0,t(4424).A)("2c9a1ab2",n,!1,{
@@ -10622,23 +10635,13 @@ const handleGenerateCover = async (room: LiveRoom) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(room.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(room.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   const key = getRoomKey(room);
   coverGeneratingState.value[key] = true;
@@ -14899,23 +14902,13 @@ const handleGenerateImage = async (msg: Message) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(msg.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(msg.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   const isRegenerate = msg.type === 'image';
   const preservedText = (() => {
@@ -15042,131 +15035,11 @@ const toggleFunction = (func: string) => {
 };
 
 // \u683C\u5F0F\u5316\u6D88\u606F\u4E3A\u63D0\u793A\u8BCD\uFF08\u7528\u4E8E\u53D1\u9001\u7ED9AI\uFF09
-const formatMessageForPrompt = (msg: Message): string => {
-  switch (msg.type) {
-    case 'text':
-      return \`[\u6587\u5B57] \${msg.content}\`;
-    case 'quote': {
-      const quote = msg.quote;
-      const quotedName = normalizeSingleLine(quote?.name);
-      const quotedPreview = quote ? formatQuotedPreview(String(quote.type ?? 'text'), String(quote.content ?? '')) : '';
-      const body = normalizeSingleLine(msg.content);
-      const inner = quotedName && quotedPreview ? \`\${quotedName}:\${quotedPreview}\` : quotedName || quotedPreview;
-      return \`[\u5F15\u7528|\${inner}]\${body}\`;
-    }
-    case 'voice':
-      return \`[\u8BED\u97F3] \${msg.voiceText || msg.content}\`;
-    case 'image': {
-      const rawContent = normalizeSingleLine(msg.content);
-      const desc = normalizeSingleLine(msg.description);
-      const isUrlLike = /^(https?:\\/\\/|data:image\\/)/i.test(String(rawContent || '').trim());
-      // \u6211\u65B9\u56FE\u7247\uFF1A\u4E0D\u628A\u94FE\u63A5\u53D1\u7ED9 AI\uFF0C\u53EA\u53D1\u9001\u201C\u56FE\u7247\u5185\u5BB9/\u63CF\u8FF0\u201D
-      if (msg.isMe && isUrlLike) return desc ? \`[\u56FE\u7247] \${desc}\` : '[\u56FE\u7247]';
-      return desc ? \`[\u56FE\u7247] \${desc}\` : \`[\u56FE\u7247] \${rawContent}\`;
-    }
-    case 'text-image':
-      return \`[\u56FE\u7247\u63CF\u8FF0] \${msg.content}\`;
-    case 'sticker':
-      return \`[\u8868\u60C5\u5305] \${msg.content}\`;
-    case 'transfer':
-      return \`[\u8F6C\u8D26] \xA5\${msg.amount}\${msg.note ? \` \u5907\u6CE8: \${msg.note}\` : ''}\`;
-    case 'transfer-accepted':
-      return \`[\u7CFB\u7EDF]\u6211\u65B9\u63A5\u53D7\u8F6C\u8D26\`;
-    case 'transfer-rejected':
-      return \`[\u7CFB\u7EDF]\u6211\u65B9\u62D2\u7EDD\u8F6C\u8D26\`;
-    case 'file':
-      return \`[\u6587\u4EF6] \${msg.filename}\${msg.description ? \` - \${msg.description}\` : ''}\`;
-    case 'browser-share':
-      return \`[\u94FE\u63A5] \${msg.title}\${msg.url ? \` - \${msg.url}\` : ''}\`;
-    case 'call-ended':
-      return \`[\u901A\u8BDD\u7ED3\u675F] \u65F6\u957F: \${msg.duration}\`;
-    case 'poke':
-      return \`[\u7CFB\u7EDF]\u7528\u6237\u5BF9\${currentChat.value?.name || '\u5BF9\u65B9'}\u53D1\u9001\u6233\u4E00\u6233\`;
-    case 'listen-accepted':
-      return \`[\u7CFB\u7EDF]\${msg.isMe ? '\u6211\u65B9' : '\u5BF9\u65B9'}\u63A5\u53D7\u4E00\u8D77\u542C\u9080\u8BF7\`;
-    case 'listen-rejected':
-      return \`[\u7CFB\u7EDF]\${msg.isMe ? '\u6211\u65B9' : '\u5BF9\u65B9'}\u62D2\u7EDD\u4E00\u8D77\u542C\u9080\u8BF7\`;
-    case 'listen-together':
-      return \`[\u4E00\u8D77\u542C]\u7528\u6237\u9080\u8BF7\${currentChat.value?.name || '\u5BF9\u65B9'}\u4E00\u8D77\u542C\u97F3\u4E50\`;
-    default:
-      return msg.content || '';
-  }
-};
+const formatMessageForPrompt = (msg: Message): string =>
+  __phoneMsgPromptText(msg, currentChat.value?.name);
 
 // \u5C06 Message \u8F6C\u6362\u4E3A YamlMessage \u683C\u5F0F\uFF08\u7528\u4E8E\u4FDD\u5B58\u5230\u697C\u5C42\uFF09
-const convertMessageToYaml = (msg: Message): YamlMessage => {
-  const base: YamlMessage = {
-    t: 'text',
-    time: msg.time,
-    me: msg.isMe,
-  };
-
-  const normalizeQuoteYamlType = (t: string): string => {
-    switch (t) {
-      case 'text-image':
-        return 'imgdesc';
-      case 'browser-share':
-        return 'link';
-      default:
-        return t;
-    }
-  };
-
-  switch (msg.type) {
-    case 'text':
-      return { ...base, t: 'text', c: msg.content };
-    case 'quote':
-      return {
-        ...base,
-        t: 'quote',
-        c: msg.content,
-        quote: msg.quote
-          ? {
-              name: msg.quote.name,
-              t: normalizeQuoteYamlType(msg.quote.type),
-              c: msg.quote.content,
-            }
-          : undefined,
-      };
-    case 'voice':
-      return { ...base, t: 'voice', c: msg.voiceText || msg.content };
-    case 'image': {
-      const out: YamlMessage = { ...base, t: 'image', c: msg.content };
-      if (msg.description) out.desc = msg.description;
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'text-image': {
-      const out: YamlMessage = { ...base, t: 'imgdesc', c: msg.content };
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'sticker':
-      return { ...base, t: 'sticker', c: msg.content };
-    case 'transfer':
-      return { ...base, t: 'transfer', amt: parseFloat(msg.amount || '0'), note: msg.note };
-    case 'transfer-accepted':
-      return { ...base, t: 'transfer-accepted', amt: parseFloat(msg.amount || '0') };
-    case 'transfer-rejected':
-      return { ...base, t: 'transfer-rejected', amt: parseFloat(msg.amount || '0') };
-    case 'call-ended':
-      return { ...base, t: 'call-ended', duration: msg.duration };
-    case 'file':
-      return { ...base, t: 'file', name: msg.filename, size: msg.filesize, desc: msg.description };
-    case 'browser-share':
-      return { ...base, t: 'link', title: msg.title, source: msg.source, preview: msg.description, url: msg.url };
-    case 'poke':
-      return { ...base, t: 'poke' };
-    case 'listen-together':
-      return { ...base, t: 'listen-together' };
-    case 'listen-accepted':
-      return { ...base, t: 'listen-accepted' };
-    case 'listen-rejected':
-      return { ...base, t: 'listen-rejected' };
-    default:
-      return { ...base, t: 'text', c: msg.content };
-  }
-};
+const convertMessageToYaml = (msg: Message): YamlMessage => __phoneMsgToYaml(msg);
 
 // \u63D2\u5165 emoji \u5230\u8F93\u5165\u6846
 const insertEmoji = (emoji: string) => {
@@ -22747,23 +22620,13 @@ const handleGeneratePostImage = async (index: number) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(post.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(post.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   postImageGeneratingState.value[index] = true;
   try {
@@ -24575,23 +24438,13 @@ const handleGeneratePostImage = async (index: number) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(post.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(post.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   postImageGeneratingState.value[index] = true;
   try {
@@ -30080,23 +29933,13 @@ const handleGenerateLiveImage = async () => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   isGeneratingLiveImage.value = true;
   try {
@@ -32487,23 +32330,13 @@ const handleGenerateLiveImage = async () => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   isGeneratingLiveImage.value = true;
   try {
@@ -42579,8 +42412,8 @@ async function resolveCameraPromptText(): Promise<string> {
       import('../../imageGen/novelai'),
       import('../../imageGen/novelAiConfig'),
     ]);
-    const cfg = loadNovelAiConfig();
-    return String(buildPromptRequestByMode(prompt, cfg.promptComposeMode).promptText ?? '').trim();
+    const promptText = CFG.image(prompt).promptText || '';
+    return String(promptText ?? '').trim();
   } catch (e) {
     console.warn('[Camera] \u89E3\u6790\u63D0\u793A\u8BCD\u5931\u8D25(\u5FFD\u7565):', e);
     return '';
@@ -42719,24 +42552,13 @@ async function handleGenerateImage(): Promise<void> {
         import('../../imageGen/tavernImageUpload'),
       ]);
 
-    const cfg = loadNovelAiConfig();
-    const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-    const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-
-    if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-      errorMessage.value = \`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`;
+    // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+    const __prep = CFG.image(prompt);
+    if (!__prep.ok) {
+      errorMessage.value = __prep.error;
       return;
     }
-    if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String((apiCfg as any).model || '').trim()) {
-      errorMessage.value = \`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`;
-      return;
-    }
-
-    const { promptText, referenceImages } = buildPromptRequestByMode(prompt, cfg.promptComposeMode);
-    if (!promptText) {
-      errorMessage.value = 'prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE';
-      return;
-    }
+    const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
     // \u4F7F\u7528\u961F\u5217\u7248\u672C\uFF0C\u786E\u4FDD NAI \u8BF7\u6C42\u6309\u987A\u5E8F\u6267\u884C
     const { dataUrl } = await queueNovelAiImageGeneration(promptText, { config: cfg, referenceImages });
@@ -54684,23 +54506,13 @@ const handleGenerateImage = async (msg: GroupMessage) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(msg.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(msg.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   const isRegenerate = msg.type === 'image';
   const preservedText = (() => {
@@ -54746,80 +54558,11 @@ const handleGenerateImage = async (msg: GroupMessage) => {
 };
 
 // \u683C\u5F0F\u5316\u6D88\u606F\u4E3A\u63D0\u793A\u8BCD
-const formatMessageForPrompt = (msg: GroupMessage): string => {
-  switch (msg.type) {
-    case 'text':
-      return \`[\u6587\u5B57] \${msg.content}\`;
-    case 'quote': {
-      const quote = msg.quote;
-      const quotedName = normalizeSingleLine(quote?.name);
-      const quotedPreview = quote ? formatQuotedPreview(String(quote.type ?? 'text'), String(quote.content ?? '')) : '';
-      const body = normalizeSingleLine(msg.content);
-      const inner = quotedName && quotedPreview ? \`\${quotedName}:\${quotedPreview}\` : quotedName || quotedPreview;
-      return \`[\u5F15\u7528|\${inner}]\${body}\`;
-    }
-    case 'image': {
-      const rawContent = normalizeSingleLine(msg.content);
-      const desc = normalizeSingleLine(msg.description);
-      const isUrlLike = /^(https?:\\/\\/|data:image\\/)/i.test(String(rawContent || '').trim());
-      // \u6211\u65B9\u56FE\u7247\uFF1A\u4E0D\u628A\u94FE\u63A5\u53D1\u7ED9 AI\uFF0C\u53EA\u53D1\u9001\u201C\u56FE\u7247\u5185\u5BB9/\u63CF\u8FF0\u201D
-      if (msg.isMe && isUrlLike) return desc ? \`[\u56FE\u7247] \${desc}\` : '[\u56FE\u7247]';
-      return desc ? \`[\u56FE\u7247] \${desc}\` : \`[\u56FE\u7247] \${rawContent}\`;
-    }
-    case 'sticker':
-      return \`[\u8868\u60C5\u5305] \${msg.content}\`;
-    case 'text-image':
-      return \`[\u56FE\u7247\u63CF\u8FF0] \${msg.content}\`;
-    case 'file':
-      return \`[\u6587\u4EF6] \${msg.filename}\${msg.description ? \` - \${msg.description}\` : ''}\`;
-    default:
-      return msg.content || '';
-  }
-};
+const formatMessageForPrompt = (msg: GroupMessage): string =>
+  __phoneMsgPromptText(msg);
 
 // \u5C06 GroupMessage \u8F6C\u6362\u4E3A YamlMessage \u683C\u5F0F
-const convertMessageToYaml = (msg: GroupMessage): YamlMessage => {
-  const base: YamlMessage = {
-    t: 'text',
-    time: msg.time,
-    me: msg.isMe,
-  };
-
-  switch (msg.type) {
-    case 'text':
-      return { ...base, t: 'text', c: msg.content };
-    case 'quote':
-      return {
-        ...base,
-        t: 'quote',
-        c: msg.content,
-        quote: msg.quote
-          ? {
-              name: msg.quote.name,
-              t: msg.quote.type === 'text-image' ? 'imgdesc' : msg.quote.type === 'browser-share' ? 'link' : msg.quote.type,
-              c: msg.quote.content,
-            }
-          : undefined,
-      };
-    case 'image': {
-      const out: YamlMessage = { ...base, t: 'image', c: msg.content };
-      if (msg.description) out.desc = msg.description;
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'sticker':
-      return { ...base, t: 'sticker', c: msg.content };
-    case 'text-image': {
-      const out: YamlMessage = { ...base, t: 'imgdesc', c: msg.content };
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'file':
-      return { ...base, t: 'file', name: msg.filename, size: msg.filesize, desc: msg.description };
-    default:
-      return { ...base, t: 'text', c: msg.content };
-  }
-};
+const convertMessageToYaml = (msg: GroupMessage): YamlMessage => __phoneMsgToYaml(msg);
 
 // \u64A4\u56DE\u6D88\u606F
 const handleRecallMessage = (msgId: string) => {
@@ -58689,8 +58432,8 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 					await saveNightPosts(posts.value,null);
 					// 收进共享图库（相机/相册），供百宝汇查看
 					try{
-						const add=globalThis.__phoneAddToGallery;
-						if(typeof add==="function"&&post.imageUrl)add({url:String(post.imageUrl),content:String(post.title||post.content||"").slice(0,60),prompt:String(pt||"")});
+						const add=(globalThis.PF&&globalThis.PF.gallery)?globalThis.PF.gallery.add:globalThis.__phoneAddToGallery;
+										if(typeof add==="function"&&post.imageUrl)add({url:String(post.imageUrl),content:String(post.title||post.content||"").slice(0,60),prompt:String(pt||"")});
 					}catch(ge){console.warn("[NightCity] 写入图库失败(忽略):",ge);}
 					toastr.success("生图完成");
 				}catch(e){
@@ -61879,6 +61622,135 @@ function Vt(a){
 }
 // 供独立模块（不夜城等）写入共享图库
 globalThis.__phoneAddToGallery=Vt;
+// ===== S0-2 消息映射器统一：私聊/群聊 SFC 共用的「UI 消息 → YAML 楼层消息 / AI 提示词」单一出口 =====
+// 与 SFC 内原实现逐字等价（私聊 mod-2303 超集，群聊 mod-9716 子集；群聊不会产出私聊特有类型，超集安全）
+function __phoneMsgNorm(v){
+	return String(v??"").replace(/\s+/g," ").trim()
+}
+function __phoneMsgQuotePrefix(t){
+	switch(t){
+		case"image":case"imgdesc":case"text-image":return"[图片]";
+		case"sticker":return"[表情]";
+		case"voice":return"[语音]";
+		case"file":return"[文件]";
+		case"link":case"browser-share":return"[链接]";
+		case"location":return"[位置]";
+		case"news":return"[新闻]";
+		case"transfer":return"[转账]";
+		default:return`[${t}]`
+	}
+}
+function __phoneMsgQuotePrev(quoteType,quoteContent){
+	const t=String(quoteType||"text").trim()||"text",c=__phoneMsgNorm(quoteContent);
+	if(!c)return"";
+	return t==="text"?c:`${__phoneMsgQuotePrefix(t)}${c}`
+}
+function __phoneMsgToYaml(msg){
+	const base={t:"text",time:msg.time,me:msg.isMe};
+	const qt=t=>t==="text-image"?"imgdesc":t==="browser-share"?"link":t;
+	switch(msg.type){
+		case"text":return{...base,t:"text",c:msg.content};
+		case"quote":return{...base,t:"quote",c:msg.content,quote:msg.quote?{name:msg.quote.name,t:qt(msg.quote.type),c:msg.quote.content}:void 0};
+		case"voice":return{...base,t:"voice",c:msg.voiceText||msg.content};
+		case"image":{
+			const o={...base,t:"image",c:msg.content};
+			if(msg.description)o.desc=msg.description;
+			if(msg.prompt)o.prompt=msg.prompt;
+			return o
+		}
+		case"text-image":{
+			const o={...base,t:"imgdesc",c:msg.content};
+			if(msg.prompt)o.prompt=msg.prompt;
+			return o
+		}
+		case"sticker":return{...base,t:"sticker",c:msg.content};
+		case"transfer":return{...base,t:"transfer",amt:parseFloat(msg.amount||"0"),note:msg.note};
+		case"transfer-accepted":return{...base,t:"transfer-accepted",amt:parseFloat(msg.amount||"0")};
+		case"transfer-rejected":return{...base,t:"transfer-rejected",amt:parseFloat(msg.amount||"0")};
+		case"call-ended":return{...base,t:"call-ended",duration:msg.duration};
+		case"file":return{...base,t:"file",name:msg.filename,size:msg.filesize,desc:msg.description};
+		case"browser-share":return{...base,t:"link",title:msg.title,source:msg.source,preview:msg.description,url:msg.url};
+		case"poke":return{...base,t:"poke"};
+		case"listen-together":return{...base,t:"listen-together"};
+		case"listen-accepted":return{...base,t:"listen-accepted"};
+		case"listen-rejected":return{...base,t:"listen-rejected"};
+		default:return{...base,t:"text",c:msg.content}
+	}
+}
+function __phoneMsgPromptText(msg,__peer){
+	const peer=__peer||"对方";
+	switch(msg.type){
+		case"text":return`[文字] ${msg.content}`;
+		case"quote":{
+			const qn=__phoneMsgNorm(msg.quote?.name),qp=msg.quote?__phoneMsgQuotePrev(String(msg.quote.type??"text"),String(msg.quote.content??"")):"",qb=__phoneMsgNorm(msg.content);
+			const qi=qn&&qp?`${qn}:${qp}`:qn||qp;
+			return`[引用|${qi}]${qb}`
+		}
+		case"voice":return`[语音] ${msg.voiceText||msg.content}`;
+		case"image":{
+			const rc=__phoneMsgNorm(msg.content),d=__phoneMsgNorm(msg.description);
+			// 我方图片：不把链接发给 AI，只发送「图片内容/描述」
+			if(msg.isMe&&/^(https?:\/\/|data:image\/)/i.test(String(rc||"").trim()))return d?`[图片] ${d}`:"[图片]";
+			return d?`[图片] ${d}`:`[图片] ${rc}`
+		}
+		case"text-image":return`[图片描述] ${msg.content}`;
+		case"sticker":return`[表情包] ${msg.content}`;
+		case"transfer":return`[转账] ¥${msg.amount}${msg.note?` 备注: ${msg.note}`:""}`;
+		case"transfer-accepted":return`[系统]我方接受转账`;
+		case"transfer-rejected":return`[系统]我方拒绝转账`;
+		case"file":return`[文件] ${msg.filename}${msg.description?` - ${msg.description}`:""}`;
+		case"browser-share":return`[链接] ${msg.title}${msg.url?` - ${msg.url}`:""}`;
+		case"call-ended":return`[通话结束] 时长: ${msg.duration}`;
+		case"poke":return`[系统]用户对${peer}发送戳一戳`;
+		case"listen-accepted":return`[系统]${msg.isMe?"我方":"对方"}接受一起听邀请`;
+		case"listen-rejected":return`[系统]${msg.isMe?"我方":"对方"}拒绝一起听邀请`;
+		case"listen-together":return`[一起听]用户邀请${peer}一起听音乐`;
+		default:return msg.content||""
+	}
+}
+globalThis.__phoneMsgToYaml=__phoneMsgToYaml;
+globalThis.__phoneMsgPromptText=__phoneMsgPromptText;
+globalThis.__phoneMsgNorm=__phoneMsgNorm;
+globalThis.__phoneMsgQuotePrev=__phoneMsgQuotePrev;
+// ===== S0-1 平台门面：环境差异（宿主文档/窗口、绝对URL、CSRF、安全落盘、图库）单出口 =====
+// 挂 globalThis（词法名 PF 已被 settings 组件占用，不可重复声明）
+globalThis.PF={
+	absUrl(u){
+		try{
+			return typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(u):u
+		}catch(e){
+			return u
+		}
+	},
+	hostWin(){return Jt()},
+	hostDoc(){return an()},
+	async csrf(){
+		try{
+			if(typeof globalThis.__aaPrefetchCsrf=="function"){
+				const t=await globalThis.__aaPrefetchCsrf();
+				if(t)return t
+			}
+		}catch{}
+		try{
+			const h=(globalThis.getRequestHeaders&&globalThis.getRequestHeaders())||{},t=h["X-CSRF-Token"]||h["x-csrf-token"];
+			if(t)return t
+		}catch{}
+		try{
+			const r=await fetch(`/csrf-token?_=${Date.now()}`,{credentials:"include",cache:"no-store"});
+			if(r.ok){
+				const j=await r.json().catch(()=>null);
+				if(j&&j.token)return j.token
+			}
+		}catch{}
+		return""
+	},
+	saveChatSafe(){
+		return typeof globalThis.__aaSaveChat=="function"?globalThis.__aaSaveChat():Promise.resolve()
+	},
+	gallery:{
+		add(it){return Vt(it)}
+	}
+};
 // 从帖子数组收集可访问 URL 的图片进图库（去重，幂等，供动态/主页等载入后批量归集）
 function __phoneCollectPostImages(a){
 	try{
@@ -61907,9 +61779,9 @@ function __phoneCollectPostImages(a){
 							__pt=String((0,Fn.buildPromptRequestByMode)(__src,__md).promptText||"").trim() 
 						}
 					}catch(__e){}
-					Vt({
-						url:n,content:String(r?.content||r?.title||"").slice(0,60),prompt:__pt 
-					}) 
+					globalThis.PF.gallery.add({
+						url:n,content:String(r?.content||r?.title||"").slice(0,60),prompt:__pt
+					})
 				}
 			}catch(s){}
 		}
@@ -62118,7 +61990,7 @@ const Cc={
 		},O=()=>{
 			s("show-file-detail",n.msg) 
 		},w=()=>{
-			const m=String(Z.value||"").trim();if(!m)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const u=Vt({
+			const m=String(Z.value||"").trim();if(!m)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const u=globalThis.PF.gallery.add({
 				url:m,content:String(n.msg?.description??"").trim(),prompt:String(n.msg?.prompt??"").trim() 
 			});u.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):u.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 		},S=(0,e.computed)(()=>n.msg.type==="sticker"&&n.msg.content?n.msg.content.startsWith("http://")||n.msg.content.startsWith("https://")?n.msg.content:(0,Ue.bX)(n.msg.content)||n.msg.content:""),Z=(0,e.computed)(()=>n.msg.type==="image"&&n.msg.content?(0,Ue.Gf)(n.msg.content)||n.msg.content:""),te=(0,e.computed)(()=>n.msg.type==="image"&&!n.msg.isMe&&!!Z.value),X=(0,e.computed)(()=>{
@@ -63358,7 +63230,7 @@ const Wp=(0,Ye.A)(Up,[["__scopeId","data-v-12bb407c"]]),Pp={
 		},A=()=>{
 			o("generate-image",t.msg) 
 		},p=()=>{
-			const oe=String(E.value||"").trim();if(!oe)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const le=Vt({
+			const oe=String(E.value||"").trim();if(!oe)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const le=globalThis.PF.gallery.add({
 				url:oe,content:String(t.msg?.description??"").trim(),prompt:String(t.msg?.prompt??"").trim() 
 			});le.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):le.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 		},C=(0,e.computed)(()=>t.msg.type==="sticker"&&t.msg.content?t.msg.content.startsWith("http://")||t.msg.content.startsWith("https://")?t.msg.content:(0,Ue.bX)(t.msg.content)||t.msg.content:""),E=(0,e.computed)(()=>t.msg.type==="image"&&t.msg.content?(0,Ue.Gf)(t.msg.content)||t.msg.content:""),$=(0,e.computed)(()=>t.msg.type==="image"&&!t.msg.isMe&&!!E.value),O=(0,e.computed)(()=>{
@@ -64260,7 +64132,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 						imageUrl:J 
 					}=await(0,Fn.IG.run)(pre,{
 						uploadCharacterName:t.userName 
-					});x.imageUrl=J,Vt({
+					});x.imageUrl=J,globalThis.PF.gallery.add({
 					url:J,content:String(x.content||"").slice(0,60),prompt:String(j||"") 
 				}),await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u672A\u627E\u5230 dynamicHome \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(F){
@@ -64395,7 +64267,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			key:0,class:(0,e.normalizeClass)(y(f)?"fas fa-redo":"fas fa-magic") 
 		},null,2))],8,sg)):(0,e.createCommentVNode)("v-if",!0),y(f)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
 			key:1,class:"post-image-save-btn",title:"\u4FDD\u5B58\u5230\u56FE\u5E93",onClick:(0,e.withModifiers)(Y=>(j=>{
-				const g=y(j);if(!g)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const F=Vt({
+				const g=y(j);if(!g)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const F=globalThis.PF.gallery.add({
 					url:g,content:String(j?.image??"").trim() 
 				});F.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):F.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 			})(f),["stop"]) 
@@ -65278,7 +65150,7 @@ const T0=(0,Ye.A)(I0,[["__scopeId","data-v-0076818b"]]),j0={
 						imageUrl:ie 
 					}=await(0,Fn.IG.run)(pre,{
 						uploadCharacterName:String(ve.name||"") 
-					});ve.imageUrl=ie,Vt({
+					});ve.imageUrl=ie,globalThis.PF.gallery.add({
 						url:ie,content:String(ve.content||"").slice(0,60),prompt:String(L||"") 
 					}),await dt("dynamic",ge)||console.warn("[Dynamic] \u672A\u627E\u5230 dynamic \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(ee){
@@ -65414,7 +65286,7 @@ const T0=(0,Ye.A)(I0,[["__scopeId","data-v-0076818b"]]),j0={
 			key:0,class:(0,e.normalizeClass)(q(ve)?"fas fa-redo":"fas fa-magic") 
 		},null,2))],8,X0)):(0,e.createCommentVNode)("v-if",!0),q(ve)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
 			key:1,class:"post-image-save-btn",title:"\u4FDD\u5B58\u5230\u56FE\u5E93",onClick:(0,e.withModifiers)(ae=>(W=>{
-				const L=q(W);if(!L)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const k=Vt({
+				const L=q(W);if(!L)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const k=globalThis.PF.gallery.add({
 					url:L,content:String(W?.image??"").trim() 
 				});k.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):k.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 			})(ve),["stop"]) 
@@ -66564,7 +66436,7 @@ const ux=(0,Ye.A)(gx,[["__scopeId","data-v-7485b218"]]),fx={
 							imageUrl:P 
 						}=await(0,Fn.IG.run)(pre,{
 							uploadCharacterName:String(ce.name||"") 
-						});ce.image=P,await dt("liveList",H)||console.warn("[LiveList] \u672A\u627E\u5230 liveList \u539F\u697C\u5C42\uFF0C\u5C01\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u5C01\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.__phoneAddToGallery;if(typeof $t==="function"&&P)$t({url:String(P),content:String(ce.title||ce.name||"").slice(0,60),prompt:String(M||"")})}catch($t){} 
+						});ce.image=P,await dt("liveList",H)||console.warn("[LiveList] \u672A\u627E\u5230 liveList \u539F\u697C\u5C42\uFF0C\u5C01\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u5C01\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.PF&&globalThis.PF.gallery;if(typeof $t?.add==="function"&&P)$t.add({url:String(P),content:String(ce.title||ce.name||"").slice(0,60),prompt:String(M||"")})}catch($t){}
 					}catch(N){
 						console.error("[LiveList] \u751F\u56FE\u5931\u8D25:",N),toastr.error("\u751F\u56FE\u5931\u8D25: "+(N instanceof Error?N.message:"\u672A\u77E5\u9519\u8BEF")) 
 					}finally{
@@ -66773,7 +66645,7 @@ const qx=(0,Ye.A)(Px,[["__scopeId","data-v-9aadda54"]]),_x={
 						imageUrl:v
 					}=await(0,Fn.IG.run)(pre,{
 						uploadCharacterName:t.streamerName||i.value.streamer
-					});i.value.image=v,await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u672A\u627E\u5230 live \u539F\u697C\u5C42\uFF0C\u753B\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u753B\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.__phoneAddToGallery;if(typeof $t==="function"&&v)$t({url:String(v),content:String(i.value.title||i.value.streamer||"").slice(0,60),prompt:String(u||"")})}catch($t){} 
+					});i.value.image=v,await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u672A\u627E\u5230 live \u539F\u697C\u5C42\uFF0C\u753B\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u753B\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.PF&&globalThis.PF.gallery;if(typeof $t?.add==="function"&&v)$t.add({url:String(v),content:String(i.value.title||i.value.streamer||"").slice(0,60),prompt:String(u||"")})}catch($t){}
 				}catch(q){
 					console.error("[LiveRoom] \u751F\u56FE\u5931\u8D25:",q),toastr.error("\u751F\u56FE\u5931\u8D25: "+(q instanceof Error?q.message:"\u672A\u77E5\u9519\u8BEF")) 
 				}finally{
@@ -71163,20 +71035,7 @@ async function Br(a){
 				}
 				if(!A.length){
 					const base=r.url.trim().replace(/\/+$/,"").replace(/\/(chat\/completions|models)$/i,"");
-					const getCsrf=async()=>{
-						try{
-							const wh=window.getRequestHeaders&&window.getRequestHeaders(),tk=wh&&(wh["X-CSRF-Token"]||wh["x-csrf-token"]);
-							if(tk)return tk 
-						}catch{}
-						try{
-							const j=await(await fetch(`/csrf-token?_=${Date.now()}`,{
-								credentials:"include",cache:"no-store" 
-							})).json();
-							return j.token||"" 
-						}catch{
-							return"" 
-						} 
-					};
+					const getCsrf=async()=>globalThis.PF&&typeof globalThis.PF.csrf=="function"?await globalThis.PF.csrf():"";
 					const viaBackend=async __b=>{
 						const h={
 							"Content-Type":"application/json" 

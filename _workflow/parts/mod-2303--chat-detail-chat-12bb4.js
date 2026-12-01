@@ -1605,23 +1605,13 @@ const handleGenerateImage = async (msg: Message) => {
     return;
   }
 
-  const cfg = loadNovelAiConfig();
-  const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-  const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-  if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`);
+  // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+  const __prep = CFG.image(msg.prompt);
+  if (!__prep.ok) {
+    toastr.warning(__prep.error);
     return;
   }
-  if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String(apiCfg.model || '').trim()) {
-    toastr.warning(\`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`);
-    return;
-  }
-
-  const { promptText, referenceImages } = buildPromptRequestByMode(msg.prompt, cfg.promptComposeMode);
-  if (!promptText) {
-    toastr.warning('prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE');
-    return;
-  }
+  const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
   const isRegenerate = msg.type === 'image';
   const preservedText = (() => {
@@ -1748,131 +1738,11 @@ const toggleFunction = (func: string) => {
 };
 
 // \u683C\u5F0F\u5316\u6D88\u606F\u4E3A\u63D0\u793A\u8BCD\uFF08\u7528\u4E8E\u53D1\u9001\u7ED9AI\uFF09
-const formatMessageForPrompt = (msg: Message): string => {
-  switch (msg.type) {
-    case 'text':
-      return \`[\u6587\u5B57] \${msg.content}\`;
-    case 'quote': {
-      const quote = msg.quote;
-      const quotedName = normalizeSingleLine(quote?.name);
-      const quotedPreview = quote ? formatQuotedPreview(String(quote.type ?? 'text'), String(quote.content ?? '')) : '';
-      const body = normalizeSingleLine(msg.content);
-      const inner = quotedName && quotedPreview ? \`\${quotedName}:\${quotedPreview}\` : quotedName || quotedPreview;
-      return \`[\u5F15\u7528|\${inner}]\${body}\`;
-    }
-    case 'voice':
-      return \`[\u8BED\u97F3] \${msg.voiceText || msg.content}\`;
-    case 'image': {
-      const rawContent = normalizeSingleLine(msg.content);
-      const desc = normalizeSingleLine(msg.description);
-      const isUrlLike = /^(https?:\\/\\/|data:image\\/)/i.test(String(rawContent || '').trim());
-      // \u6211\u65B9\u56FE\u7247\uFF1A\u4E0D\u628A\u94FE\u63A5\u53D1\u7ED9 AI\uFF0C\u53EA\u53D1\u9001\u201C\u56FE\u7247\u5185\u5BB9/\u63CF\u8FF0\u201D
-      if (msg.isMe && isUrlLike) return desc ? \`[\u56FE\u7247] \${desc}\` : '[\u56FE\u7247]';
-      return desc ? \`[\u56FE\u7247] \${desc}\` : \`[\u56FE\u7247] \${rawContent}\`;
-    }
-    case 'text-image':
-      return \`[\u56FE\u7247\u63CF\u8FF0] \${msg.content}\`;
-    case 'sticker':
-      return \`[\u8868\u60C5\u5305] \${msg.content}\`;
-    case 'transfer':
-      return \`[\u8F6C\u8D26] \xA5\${msg.amount}\${msg.note ? \` \u5907\u6CE8: \${msg.note}\` : ''}\`;
-    case 'transfer-accepted':
-      return \`[\u7CFB\u7EDF]\u6211\u65B9\u63A5\u53D7\u8F6C\u8D26\`;
-    case 'transfer-rejected':
-      return \`[\u7CFB\u7EDF]\u6211\u65B9\u62D2\u7EDD\u8F6C\u8D26\`;
-    case 'file':
-      return \`[\u6587\u4EF6] \${msg.filename}\${msg.description ? \` - \${msg.description}\` : ''}\`;
-    case 'browser-share':
-      return \`[\u94FE\u63A5] \${msg.title}\${msg.url ? \` - \${msg.url}\` : ''}\`;
-    case 'call-ended':
-      return \`[\u901A\u8BDD\u7ED3\u675F] \u65F6\u957F: \${msg.duration}\`;
-    case 'poke':
-      return \`[\u7CFB\u7EDF]\u7528\u6237\u5BF9\${currentChat.value?.name || '\u5BF9\u65B9'}\u53D1\u9001\u6233\u4E00\u6233\`;
-    case 'listen-accepted':
-      return \`[\u7CFB\u7EDF]\${msg.isMe ? '\u6211\u65B9' : '\u5BF9\u65B9'}\u63A5\u53D7\u4E00\u8D77\u542C\u9080\u8BF7\`;
-    case 'listen-rejected':
-      return \`[\u7CFB\u7EDF]\${msg.isMe ? '\u6211\u65B9' : '\u5BF9\u65B9'}\u62D2\u7EDD\u4E00\u8D77\u542C\u9080\u8BF7\`;
-    case 'listen-together':
-      return \`[\u4E00\u8D77\u542C]\u7528\u6237\u9080\u8BF7\${currentChat.value?.name || '\u5BF9\u65B9'}\u4E00\u8D77\u542C\u97F3\u4E50\`;
-    default:
-      return msg.content || '';
-  }
-};
+const formatMessageForPrompt = (msg: Message): string =>
+  __phoneMsgPromptText(msg, currentChat.value?.name);
 
 // \u5C06 Message \u8F6C\u6362\u4E3A YamlMessage \u683C\u5F0F\uFF08\u7528\u4E8E\u4FDD\u5B58\u5230\u697C\u5C42\uFF09
-const convertMessageToYaml = (msg: Message): YamlMessage => {
-  const base: YamlMessage = {
-    t: 'text',
-    time: msg.time,
-    me: msg.isMe,
-  };
-
-  const normalizeQuoteYamlType = (t: string): string => {
-    switch (t) {
-      case 'text-image':
-        return 'imgdesc';
-      case 'browser-share':
-        return 'link';
-      default:
-        return t;
-    }
-  };
-
-  switch (msg.type) {
-    case 'text':
-      return { ...base, t: 'text', c: msg.content };
-    case 'quote':
-      return {
-        ...base,
-        t: 'quote',
-        c: msg.content,
-        quote: msg.quote
-          ? {
-              name: msg.quote.name,
-              t: normalizeQuoteYamlType(msg.quote.type),
-              c: msg.quote.content,
-            }
-          : undefined,
-      };
-    case 'voice':
-      return { ...base, t: 'voice', c: msg.voiceText || msg.content };
-    case 'image': {
-      const out: YamlMessage = { ...base, t: 'image', c: msg.content };
-      if (msg.description) out.desc = msg.description;
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'text-image': {
-      const out: YamlMessage = { ...base, t: 'imgdesc', c: msg.content };
-      if (msg.prompt) out.prompt = msg.prompt;
-      return out;
-    }
-    case 'sticker':
-      return { ...base, t: 'sticker', c: msg.content };
-    case 'transfer':
-      return { ...base, t: 'transfer', amt: parseFloat(msg.amount || '0'), note: msg.note };
-    case 'transfer-accepted':
-      return { ...base, t: 'transfer-accepted', amt: parseFloat(msg.amount || '0') };
-    case 'transfer-rejected':
-      return { ...base, t: 'transfer-rejected', amt: parseFloat(msg.amount || '0') };
-    case 'call-ended':
-      return { ...base, t: 'call-ended', duration: msg.duration };
-    case 'file':
-      return { ...base, t: 'file', name: msg.filename, size: msg.filesize, desc: msg.description };
-    case 'browser-share':
-      return { ...base, t: 'link', title: msg.title, source: msg.source, preview: msg.description, url: msg.url };
-    case 'poke':
-      return { ...base, t: 'poke' };
-    case 'listen-together':
-      return { ...base, t: 'listen-together' };
-    case 'listen-accepted':
-      return { ...base, t: 'listen-accepted' };
-    case 'listen-rejected':
-      return { ...base, t: 'listen-rejected' };
-    default:
-      return { ...base, t: 'text', c: msg.content };
-  }
-};
+const convertMessageToYaml = (msg: Message): YamlMessage => __phoneMsgToYaml(msg);
 
 // \u63D2\u5165 emoji \u5230\u8F93\u5165\u6846
 const insertEmoji = (emoji: string) => {

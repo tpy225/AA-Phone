@@ -213,7 +213,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 						imageUrl:J 
 					}=await(0,Fn.IG.run)(pre,{
 						uploadCharacterName:t.userName 
-					});x.imageUrl=J,Vt({
+					});x.imageUrl=J,globalThis.PF.gallery.add({
 					url:J,content:String(x.content||"").slice(0,60),prompt:String(j||"") 
 				}),await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u672A\u627E\u5230 dynamicHome \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(F){
@@ -348,7 +348,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			key:0,class:(0,e.normalizeClass)(y(f)?"fas fa-redo":"fas fa-magic") 
 		},null,2))],8,sg)):(0,e.createCommentVNode)("v-if",!0),y(f)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
 			key:1,class:"post-image-save-btn",title:"\u4FDD\u5B58\u5230\u56FE\u5E93",onClick:(0,e.withModifiers)(Y=>(j=>{
-				const g=y(j);if(!g)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const F=Vt({
+				const g=y(j);if(!g)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const F=globalThis.PF.gallery.add({
 					url:g,content:String(j?.image??"").trim() 
 				});F.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):F.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 			})(f),["stop"]) 

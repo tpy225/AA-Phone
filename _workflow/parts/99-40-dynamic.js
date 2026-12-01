@@ -202,7 +202,7 @@
 						imageUrl:ie 
 					}=await(0,Fn.IG.run)(pre,{
 						uploadCharacterName:String(ve.name||"") 
-					});ve.imageUrl=ie,Vt({
+					});ve.imageUrl=ie,globalThis.PF.gallery.add({
 						url:ie,content:String(ve.content||"").slice(0,60),prompt:String(L||"") 
 					}),await dt("dynamic",ge)||console.warn("[Dynamic] \u672A\u627E\u5230 dynamic \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(ee){
@@ -338,7 +338,7 @@
 			key:0,class:(0,e.normalizeClass)(q(ve)?"fas fa-redo":"fas fa-magic") 
 		},null,2))],8,X0)):(0,e.createCommentVNode)("v-if",!0),q(ve)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
 			key:1,class:"post-image-save-btn",title:"\u4FDD\u5B58\u5230\u56FE\u5E93",onClick:(0,e.withModifiers)(ae=>(W=>{
-				const L=q(W);if(!L)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const k=Vt({
+				const L=q(W);if(!L)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const k=globalThis.PF.gallery.add({
 					url:L,content:String(W?.image??"").trim() 
 				});k.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):k.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 			})(ve),["stop"]) 

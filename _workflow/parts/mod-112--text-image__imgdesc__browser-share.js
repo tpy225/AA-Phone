@@ -219,7 +219,7 @@
 				let __proxyErr="";
 				if(ee.apiFormat!=="gemini"){
 					try{
-						const __tok=(typeof globalThis.__aaPrefetchCsrf==="function")?await globalThis.__aaPrefetchCsrf():"";
+						const __tok=(globalThis.PF&&typeof globalThis.PF.csrf==="function")?await globalThis.PF.csrf():"";
 						const __h={"Content-Type":"application/json"};
 						__tok&&(__h["X-CSRF-Token"]=__tok);
 						const __base={model:ee.model,messages:k,temperature:ee.temperature,max_tokens:65535,stream:!1,tool_choice:"none",presence_penalty:0,frequency_penalty:0};

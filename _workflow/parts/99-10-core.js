@@ -2468,6 +2468,135 @@ function Vt(a){
 }
 // 供独立模块（不夜城等）写入共享图库
 globalThis.__phoneAddToGallery=Vt;
+// ===== S0-2 消息映射器统一：私聊/群聊 SFC 共用的「UI 消息 → YAML 楼层消息 / AI 提示词」单一出口 =====
+// 与 SFC 内原实现逐字等价（私聊 mod-2303 超集，群聊 mod-9716 子集；群聊不会产出私聊特有类型，超集安全）
+function __phoneMsgNorm(v){
+	return String(v??"").replace(/\s+/g," ").trim()
+}
+function __phoneMsgQuotePrefix(t){
+	switch(t){
+		case"image":case"imgdesc":case"text-image":return"[图片]";
+		case"sticker":return"[表情]";
+		case"voice":return"[语音]";
+		case"file":return"[文件]";
+		case"link":case"browser-share":return"[链接]";
+		case"location":return"[位置]";
+		case"news":return"[新闻]";
+		case"transfer":return"[转账]";
+		default:return`[${t}]`
+	}
+}
+function __phoneMsgQuotePrev(quoteType,quoteContent){
+	const t=String(quoteType||"text").trim()||"text",c=__phoneMsgNorm(quoteContent);
+	if(!c)return"";
+	return t==="text"?c:`${__phoneMsgQuotePrefix(t)}${c}`
+}
+function __phoneMsgToYaml(msg){
+	const base={t:"text",time:msg.time,me:msg.isMe};
+	const qt=t=>t==="text-image"?"imgdesc":t==="browser-share"?"link":t;
+	switch(msg.type){
+		case"text":return{...base,t:"text",c:msg.content};
+		case"quote":return{...base,t:"quote",c:msg.content,quote:msg.quote?{name:msg.quote.name,t:qt(msg.quote.type),c:msg.quote.content}:void 0};
+		case"voice":return{...base,t:"voice",c:msg.voiceText||msg.content};
+		case"image":{
+			const o={...base,t:"image",c:msg.content};
+			if(msg.description)o.desc=msg.description;
+			if(msg.prompt)o.prompt=msg.prompt;
+			return o
+		}
+		case"text-image":{
+			const o={...base,t:"imgdesc",c:msg.content};
+			if(msg.prompt)o.prompt=msg.prompt;
+			return o
+		}
+		case"sticker":return{...base,t:"sticker",c:msg.content};
+		case"transfer":return{...base,t:"transfer",amt:parseFloat(msg.amount||"0"),note:msg.note};
+		case"transfer-accepted":return{...base,t:"transfer-accepted",amt:parseFloat(msg.amount||"0")};
+		case"transfer-rejected":return{...base,t:"transfer-rejected",amt:parseFloat(msg.amount||"0")};
+		case"call-ended":return{...base,t:"call-ended",duration:msg.duration};
+		case"file":return{...base,t:"file",name:msg.filename,size:msg.filesize,desc:msg.description};
+		case"browser-share":return{...base,t:"link",title:msg.title,source:msg.source,preview:msg.description,url:msg.url};
+		case"poke":return{...base,t:"poke"};
+		case"listen-together":return{...base,t:"listen-together"};
+		case"listen-accepted":return{...base,t:"listen-accepted"};
+		case"listen-rejected":return{...base,t:"listen-rejected"};
+		default:return{...base,t:"text",c:msg.content}
+	}
+}
+function __phoneMsgPromptText(msg,__peer){
+	const peer=__peer||"对方";
+	switch(msg.type){
+		case"text":return`[文字] ${msg.content}`;
+		case"quote":{
+			const qn=__phoneMsgNorm(msg.quote?.name),qp=msg.quote?__phoneMsgQuotePrev(String(msg.quote.type??"text"),String(msg.quote.content??"")):"",qb=__phoneMsgNorm(msg.content);
+			const qi=qn&&qp?`${qn}:${qp}`:qn||qp;
+			return`[引用|${qi}]${qb}`
+		}
+		case"voice":return`[语音] ${msg.voiceText||msg.content}`;
+		case"image":{
+			const rc=__phoneMsgNorm(msg.content),d=__phoneMsgNorm(msg.description);
+			// 我方图片：不把链接发给 AI，只发送「图片内容/描述」
+			if(msg.isMe&&/^(https?:\/\/|data:image\/)/i.test(String(rc||"").trim()))return d?`[图片] ${d}`:"[图片]";
+			return d?`[图片] ${d}`:`[图片] ${rc}`
+		}
+		case"text-image":return`[图片描述] ${msg.content}`;
+		case"sticker":return`[表情包] ${msg.content}`;
+		case"transfer":return`[转账] ¥${msg.amount}${msg.note?` 备注: ${msg.note}`:""}`;
+		case"transfer-accepted":return`[系统]我方接受转账`;
+		case"transfer-rejected":return`[系统]我方拒绝转账`;
+		case"file":return`[文件] ${msg.filename}${msg.description?` - ${msg.description}`:""}`;
+		case"browser-share":return`[链接] ${msg.title}${msg.url?` - ${msg.url}`:""}`;
+		case"call-ended":return`[通话结束] 时长: ${msg.duration}`;
+		case"poke":return`[系统]用户对${peer}发送戳一戳`;
+		case"listen-accepted":return`[系统]${msg.isMe?"我方":"对方"}接受一起听邀请`;
+		case"listen-rejected":return`[系统]${msg.isMe?"我方":"对方"}拒绝一起听邀请`;
+		case"listen-together":return`[一起听]用户邀请${peer}一起听音乐`;
+		default:return msg.content||""
+	}
+}
+globalThis.__phoneMsgToYaml=__phoneMsgToYaml;
+globalThis.__phoneMsgPromptText=__phoneMsgPromptText;
+globalThis.__phoneMsgNorm=__phoneMsgNorm;
+globalThis.__phoneMsgQuotePrev=__phoneMsgQuotePrev;
+// ===== S0-1 平台门面：环境差异（宿主文档/窗口、绝对URL、CSRF、安全落盘、图库）单出口 =====
+// 挂 globalThis（词法名 PF 已被 settings 组件占用，不可重复声明）
+globalThis.PF={
+	absUrl(u){
+		try{
+			return typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(u):u
+		}catch(e){
+			return u
+		}
+	},
+	hostWin(){return Jt()},
+	hostDoc(){return an()},
+	async csrf(){
+		try{
+			if(typeof globalThis.__aaPrefetchCsrf=="function"){
+				const t=await globalThis.__aaPrefetchCsrf();
+				if(t)return t
+			}
+		}catch{}
+		try{
+			const h=(globalThis.getRequestHeaders&&globalThis.getRequestHeaders())||{},t=h["X-CSRF-Token"]||h["x-csrf-token"];
+			if(t)return t
+		}catch{}
+		try{
+			const r=await fetch(`/csrf-token?_=${Date.now()}`,{credentials:"include",cache:"no-store"});
+			if(r.ok){
+				const j=await r.json().catch(()=>null);
+				if(j&&j.token)return j.token
+			}
+		}catch{}
+		return""
+	},
+	saveChatSafe(){
+		return typeof globalThis.__aaSaveChat=="function"?globalThis.__aaSaveChat():Promise.resolve()
+	},
+	gallery:{
+		add(it){return Vt(it)}
+	}
+};
 // 从帖子数组收集可访问 URL 的图片进图库（去重，幂等，供动态/主页等载入后批量归集）
 function __phoneCollectPostImages(a){
 	try{
@@ -2496,9 +2625,9 @@ function __phoneCollectPostImages(a){
 							__pt=String((0,Fn.buildPromptRequestByMode)(__src,__md).promptText||"").trim() 
 						}
 					}catch(__e){}
-					Vt({
-						url:n,content:String(r?.content||r?.title||"").slice(0,60),prompt:__pt 
-					}) 
+					globalThis.PF.gallery.add({
+						url:n,content:String(r?.content||r?.title||"").slice(0,60),prompt:__pt
+					})
 				}
 			}catch(s){}
 		}

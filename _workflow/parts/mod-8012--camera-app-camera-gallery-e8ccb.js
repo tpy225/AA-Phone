@@ -567,8 +567,8 @@ async function resolveCameraPromptText(): Promise<string> {
       import('../../imageGen/novelai'),
       import('../../imageGen/novelAiConfig'),
     ]);
-    const cfg = loadNovelAiConfig();
-    return String(buildPromptRequestByMode(prompt, cfg.promptComposeMode).promptText ?? '').trim();
+    const promptText = CFG.image(prompt).promptText || '';
+    return String(promptText ?? '').trim();
   } catch (e) {
     console.warn('[Camera] \u89E3\u6790\u63D0\u793A\u8BCD\u5931\u8D25(\u5FFD\u7565):', e);
     return '';
@@ -707,24 +707,13 @@ async function handleGenerateImage(): Promise<void> {
         import('../../imageGen/tavernImageUpload'),
       ]);
 
-    const cfg = loadNovelAiConfig();
-    const fmtLabel = cfg.apiFormat === 'openai' ? 'OpenAI' : cfg.apiFormat === 'gemini' ? 'Gemini' : 'NovelAI';
-    const apiCfg = cfg.apiFormat === 'novelai' ? cfg.novelai : cfg.apiFormat === 'openai' ? cfg.openai : cfg.gemini;
-
-    if (!(cfg.apiFormat === 'baibai' && cfg.baibaiEnabled) && !(cfg.apiFormat === 'lwb' && cfg.lwbEnabled) && (!apiCfg.url || !apiCfg.key)) {
-      errorMessage.value = \`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} URL \u548C Key\`;
+    // S1-2：配置校验 + prompt 构建统一走 CFG 门面（mod-685），不再本地重复实现
+    const __prep = CFG.image(prompt);
+    if (!__prep.ok) {
+      errorMessage.value = __prep.error;
       return;
     }
-    if ((cfg.apiFormat === 'openai' || cfg.apiFormat === 'gemini') && !String((apiCfg as any).model || '').trim()) {
-      errorMessage.value = \`\u8BF7\u5148\u5728\u8BBE\u7F6E-\u7ED8\u56FE\u914D\u7F6E\u4E2D\u586B\u5199 \${fmtLabel} \u6A21\u578B\`;
-      return;
-    }
-
-    const { promptText, referenceImages } = buildPromptRequestByMode(prompt, cfg.promptComposeMode);
-    if (!promptText) {
-      errorMessage.value = 'prompt \u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u56FE';
-      return;
-    }
+    const { promptText, referenceImages } = { promptText: __prep.promptText, referenceImages: __prep.referenceImages };
 
     // \u4F7F\u7528\u961F\u5217\u7248\u672C\uFF0C\u786E\u4FDD NAI \u8BF7\u6C42\u6309\u987A\u5E8F\u6267\u884C
     const { dataUrl } = await queueNovelAiImageGeneration(promptText, { config: cfg, referenceImages });

@@ -199,7 +199,7 @@ const Cc={
 		},O=()=>{
 			s("show-file-detail",n.msg) 
 		},w=()=>{
-			const m=String(Z.value||"").trim();if(!m)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const u=Vt({
+			const m=String(Z.value||"").trim();if(!m)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const u=globalThis.PF.gallery.add({
 				url:m,content:String(n.msg?.description??"").trim(),prompt:String(n.msg?.prompt??"").trim() 
 			});u.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):u.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 		},S=(0,e.computed)(()=>n.msg.type==="sticker"&&n.msg.content?n.msg.content.startsWith("http://")||n.msg.content.startsWith("https://")?n.msg.content:(0,Ue.bX)(n.msg.content)||n.msg.content:""),Z=(0,e.computed)(()=>n.msg.type==="image"&&n.msg.content?(0,Ue.Gf)(n.msg.content)||n.msg.content:""),te=(0,e.computed)(()=>n.msg.type==="image"&&!n.msg.isMe&&!!Z.value),X=(0,e.computed)(()=>{
@@ -1439,7 +1439,7 @@ const Wp=(0,Ye.A)(Up,[["__scopeId","data-v-12bb407c"]]),Pp={
 		},A=()=>{
 			o("generate-image",t.msg) 
 		},p=()=>{
-			const oe=String(E.value||"").trim();if(!oe)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const le=Vt({
+			const oe=String(E.value||"").trim();if(!oe)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const le=globalThis.PF.gallery.add({
 				url:oe,content:String(t.msg?.description??"").trim(),prompt:String(t.msg?.prompt??"").trim() 
 			});le.status==="added"?toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93"):le.status==="exists"?toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"):toastr.error("\u4FDD\u5B58\u5931\u8D25\uFF1A\u56FE\u7247\u4FE1\u606F\u65E0\u6548") 
 		},C=(0,e.computed)(()=>t.msg.type==="sticker"&&t.msg.content?t.msg.content.startsWith("http://")||t.msg.content.startsWith("https://")?t.msg.content:(0,Ue.bX)(t.msg.content)||t.msg.content:""),E=(0,e.computed)(()=>t.msg.type==="image"&&t.msg.content?(0,Ue.Gf)(t.msg.content)||t.msg.content:""),$=(0,e.computed)(()=>t.msg.type==="image"&&!t.msg.isMe&&!!E.value),O=(0,e.computed)(()=>{
