@@ -2725,6 +2725,24 @@ globalThis.__phoneMsgBlockApply = __phoneMsgBlockApply;
 globalThis.__phoneMsgDropNonMeInBlock = __phoneMsgDropNonMeInBlock;
 globalThis.__phoneMsgOps = { open: __phoneMsgOpsOpen };
 
+;/*O3 手机全局刷新（切聊天/手动添加角色/手动刷新共用入口）*/
+try{
+	pe.refreshTick=0;
+	function __phoneRefreshAll(reason){
+		try{
+			pe.refreshTick=(pe.refreshTick||0)+1;
+			pe.chat.activeConversationId=null;
+			pe.chat.showProfile=false;
+			pe.activeApp="home";
+			try{So()}catch(e){}
+			console.info("[Refresh] 手机数据已刷新:",reason||"manual","tick="+pe.refreshTick);
+		}catch(e){
+			console.warn("[Refresh] 手机刷新失败:",e)
+		}
+	}
+	globalThis.__phoneRefreshAll=__phoneRefreshAll;
+}catch(__e){}
+
 ;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
 try{Object.defineProperty(globalThis,"$a",{get:()=>$a,set:v=>$a=v,configurable:true})}catch(__e){}
 try{Object.defineProperty(globalThis,"At",{get:()=>At,set:v=>At=v,configurable:true})}catch(__e){}

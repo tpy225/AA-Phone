@@ -179,11 +179,13 @@ const Cc={
 		msg:{},currentChatAvatar:{},isGroup:{
 			type:Boolean 
 		},userAvatar:{},partnerName:{},sentLabel:{} 
-	},emits:["transfer-accept","transfer-reject","transfer-click","recall","poke","listen-accept","listen-reject","showNewsDetail","enter-listen-together","prepare-quote","generate-image","preview-image","show-file-detail"],setup(a,{
+	},emits:["transfer-accept","transfer-reject","transfer-click","recall","edit","poke","listen-accept","listen-reject","showNewsDetail","enter-listen-together","prepare-quote","generate-image","preview-image","show-file-detail"],setup(a,{
 		expose:r,emit:t 
 	}){
 		const n=a,o=(0,e.computed)(()=>String(n.sentLabel||"\u6211")),s=t,i=()=>{
 			s("recall",n.msg.id) 
+		},__oE=()=>{
+			s("edit",n.msg.id) 
 		},l=()=>{
 			s("poke") 
 		},c=()=>{
@@ -300,6 +302,10 @@ const Cc={
 			key:0,class:"recall-btn",title:"\u64A4\u56DE",onClick:i 
 		},[...u[16]||(u[16]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-undo-alt" 
+		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),(a.msg.tavern&&(a.msg.type==="text"||a.msg.type==="quote"))?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+			key:18,class:"edit-btn",title:"\u7F16\u8F91",onClick:(0,e.withModifiers)(__oE,["stop"]) 
+		},[...u[56]||(u[56]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-pen" 
 		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),a.msg.isMe?(0,e.createCommentVNode)("v-if",!0):((0,e.openBlock)(),(0,e.createElementBlock)("div",{
 			key:1,class:"avatar-wrapper",title:"\u6233\u4E00\u6233",onClick:l 
 		},[(0,e.createElementVNode)("img",{
@@ -754,7 +760,7 @@ const Ad={
 			}:null 
 		}
 		const x=(0,e.ref)(null),f=(0,e.ref)(!1),D=(0,e.ref)(!1),Y=(0,e.ref)(0);let j=0,g=0,F=null;const J=he=>{
-			Date.now()<Y.value||Kn(he!=="listen-together"?he:"listen-together") 
+			he==="reroll"?__oRerollLast():Date.now()<Y.value||Kn(he!=="listen-together"?he:"listen-together") 
 		},re=he=>{
 			if(he.pointerType!=="mouse"||he.button!==0)return;const de=x.value;de&&(D.value=!0,f.value=!1,j=he.clientX,g=de.scrollLeft,F=he.pointerId) 
 		},Ce=he=>{
@@ -964,10 +970,17 @@ ${Mn}
 					try{const __oNm=__phoneMsgDropNonMeInBlock(__oName,De.tavern,"private");await setChatMessages([{message_id:De.tavern.messageId,message:__oNm}]);Re()}catch(__oErr){console.error("[ChatDetail] 重roll失败:",__oErr);toastr.error("重roll失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
 				}
 			})
+		},__oEdit=he=>{const De=p.value.find(__oM=>__oM.id===he);De&&De.tavern&&(De.type==="text"||De.type==="quote")&&Bn(he)},__oRerollLast=async()=>{
+			const __oAis=p.value.filter(__oM=>__oM.tavern&&!__oM.isMe&&(__oM.type==="text"||__oM.type==="quote"));
+			if(__oAis.length===0)return void toastr.warning("没有可重roll的 AI 回复");
+			const De=__oAis[__oAis.length-1];if(!A.value)return;
+			try{const __oNm=__phoneMsgDropNonMeInBlock(A.value.name,De.tavern,"private");await setChatMessages([{message_id:De.tavern.messageId,message:__oNm}]);Re()}catch(__oErr){console.error("[ChatDetail] 重roll失败:",__oErr);toastr.error("重roll失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
 		},Kn=he=>{
 			const de=()=>{
 				H.value=!1,se.value=!1,R.value=!1,y.value=!1,M.value=!1,B.value=!1,T.value=!1,N.value=!1 
-			};if(he==="sticker"){
+			};if(he==="reroll"){
+				return void __oRerollLast() 
+			}else if(he==="sticker"){
 				const De=G.value==="sticker";de(),H.value=!De,G.value=De?null:"sticker" 
 			}else if(he==="emoji"){
 				const De=G.value==="emoji";de(),se.value=!De,G.value=De?null:"emoji" 
@@ -1130,7 +1143,7 @@ ${Mn}
 		},[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(p.value,De=>((0,e.openBlock)(),(0,e.createBlock)(sa,{
 			key:De.id,ref_for:!0,ref:je=>(($e,Oe)=>{
 				Oe&&ae.set($e,Oe) 
-			})(De.id,je),msg:De,"current-chat-avatar":A.value?.avatar||"","is-group":A.value?.type==="group","user-avatar":l.value,"partner-name":A.value?.name||"",onTransferClick:ze,onRecall:Bn,onPoke:Bo,onListenAccept:Me,onListenReject:Ge,onShowNewsDetail:k,onEnterListenTogether:Ne,onPrepareQuote:S,onGenerateImage:cn,onPreviewImage:ke,onShowFileDetail:Ae 
+			})(De.id,je),msg:De,"current-chat-avatar":A.value?.avatar||"","is-group":A.value?.type==="group","user-avatar":l.value,"partner-name":A.value?.name||"",onTransferClick:ze,onRecall:Bn,onEdit:__oEdit,onPoke:Bo,onListenAccept:Me,onListenReject:Ge,onShowNewsDetail:k,onEnterListenTogether:Ne,onPrepareQuote:S,onGenerateImage:cn,onPreviewImage:ke,onShowFileDetail:Ae 
 		},null,8,["msg","current-chat-avatar","is-group","user-avatar","partner-name"]))),128)),(0,e.createCommentVNode)(" \u6253\u5B57\u6307\u793A\u5668 "),X.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",Nd,[(0,e.createElementVNode)("div",Vd,[(0,e.createElementVNode)("img",{
 			src:K.value?.avatar||A.value?.avatar||"",class:"avatar" 
 		},null,8,Dd)]),(0,e.createElementVNode)("div",Sd,[A.value?.type==="group"&&K.value?.name?((0,e.openBlock)(),(0,e.createElementBlock)("div",zd,(0,e.toDisplayString)(K.value.name),1)):(0,e.createCommentVNode)("v-if",!0),de[28]||(de[28]=(0,e.createStaticVNode)('<div class="message-content typing-content" data-v-12bb407c><div class="typing-indicator" data-v-12bb407c><span class="typing-dot" data-v-12bb407c></span><span class="typing-dot" data-v-12bb407c></span><span class="typing-dot" data-v-12bb407c></span></div></div>',1))])])):(0,e.createCommentVNode)("v-if",!0)],512),(0,e.createCommentVNode)(" Function Bar "),ce.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",Md,[(0,e.createElementVNode)("div",{
@@ -1138,6 +1151,12 @@ ${Mn}
 				dragging:f.value 
 			}]),onPointerdown:re,onPointermove:Ce,onPointerup:Ee,onPointercancel:Ee,onPointerleave:Ee 
 		},[(0,e.createElementVNode)("div",{
+			class:(0,e.normalizeClass)(["function-item",{
+				active:!1 
+			}]),onClick:de[52]||(de[52]=De=>J("reroll")) 
+		},[...de[53]||(de[53]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-redo-alt" 
+		},null,-1),(0,e.createElementVNode)("span",null,"\u91CDroll\u6700\u540E\u56DE\u590D",-1)])],2),(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["function-item",{
 				active:G.value==="sticker" 
 			}]),onClick:de[3]||(de[3]=De=>J("sticker")) 
@@ -1440,7 +1459,7 @@ const Wp=(0,Ye.A)(Up,[["__scopeId","data-v-12bb407c"]]),Pp={
 },hC=(0,e.defineComponent)({
 	__name:"GroupMessageItem",props:{
 		msg:{},userAvatar:{},sentLabel:{} 
-	},emits:["recall","prepare-quote","generate-image","show-file-detail"],setup(a,{
+	},emits:["recall","edit","prepare-quote","generate-image","show-file-detail"],setup(a,{
 		emit:r 
 	}){
 		const t=a,n=(0,e.computed)(()=>String(t.sentLabel||"\u6211")),o=r,s=()=>{
@@ -1485,6 +1504,10 @@ const Wp=(0,Ye.A)(Up,[["__scopeId","data-v-12bb407c"]]),Pp={
 			key:0,class:"recall-btn",title:"\u64A4\u56DE",onClick:s 
 		},[...le[1]||(le[1]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-undo-alt" 
+		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),(a.msg.tavern&&(a.msg.type==="text"||a.msg.type==="quote"))?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+			key:18,class:"edit-btn",title:"\u7F16\u8F91",onClick:(0,e.withModifiers)(le[7]||(le[7]=()=>a.msg.id&&t("edit",a.msg.id)),["stop"]) 
+		},[...le[8]||(le[8]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-pen" 
 		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),a.msg.isMe?(0,e.createCommentVNode)("v-if",!0):((0,e.openBlock)(),(0,e.createElementBlock)("div",_p,[(0,e.createElementVNode)("img",{
 			src:a.msg.sender?.avatar||"",class:"avatar" 
 		},null,8,$p)])),a.msg.isMe&&a.userAvatar?((0,e.openBlock)(),(0,e.createElementBlock)("div",Lp,[(0,e.createElementVNode)("img",{
@@ -1833,6 +1856,11 @@ ${ue}
 					try{const __oNm=__phoneMsgDropNonMeInBlock(__oName,__oMsg.tavern,"group");await setChatMessages([{message_id:__oMsg.tavern.messageId,message:__oNm}]);x()}catch(__oErr){console.error("[GroupChatDetail] 重roll失败:",__oErr);toastr.error("重roll失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
 				}
 			})
+		},Le=I=>{const Q=C.value.find(be=>be.id===I);Q&&Q.tavern&&(Q.type==="text"||Q.type==="quote")&&j(I)},__oRerollLastG=async()=>{
+			const __oAis=C.value.filter(__oM=>__oM.tavern&&!__oM.isMe&&(__oM.type==="text"||__oM.type==="quote"));
+			if(__oAis.length===0)return void toastr.warning("没有可重roll的 AI 回复");
+			const Q=__oAis[__oAis.length-1];if(!A.value)return;
+			try{const __oNm=__phoneMsgDropNonMeInBlock(A.value.name,Q.tavern,"group");await setChatMessages([{message_id:Q.tavern.messageId,message:__oNm}]);x()}catch(__oErr){console.error("[GroupChatDetail] 重roll失败:",__oErr);toastr.error("重roll失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
 		},g=(0,e.ref)(!1),F=(0,e.ref)(null),J=I=>{
 			F.value=I,g.value=!0 
 		},re=()=>{
@@ -1844,7 +1872,9 @@ ${ue}
 		},Ee=I=>{
 			if(!p.value)return;const Q=()=>{
 				ce.value=!1,H.value=!1,se.value=!1,R.value=!1,y.value=!1 
-			};if(I==="sticker"){
+			};if(I==="reroll"){
+				return void __oRerollLastG() 
+			}else if(I==="sticker"){
 				const be=P.value==="sticker";Q(),ce.value=!be,P.value=be?null:"sticker" 
 			}else if(I==="emoji"){
 				const be=P.value==="emoji";Q(),H.value=!be,P.value=be?null:"emoji" 
@@ -1890,10 +1920,16 @@ ${ue}
 		},null,8,kC),(0,e.createElementVNode)("div",EC,[(0,e.createElementVNode)("h2",null,(0,e.toDisplayString)(A.value.name),1),(0,e.createElementVNode)("div",wC,[(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(A.value.members)+" \u4F4D\u91CD\u8981\u6210\u5458",1)])])])):(0,e.createCommentVNode)("v-if",!0)]),Q[11]||(Q[11]=(0,e.createStaticVNode)('<div class="header-icons" data-v-c81a319a><div class="header-icon" data-v-c81a319a><i class="fas fa-users" data-v-c81a319a></i></div><div class="header-icon" data-v-c81a319a><i class="fas fa-ellipsis-v" data-v-c81a319a></i></div></div>',1))]),(0,e.createCommentVNode)(" Messages "),(0,e.createElementVNode)("div",{
 			ref_key:"messagesContainer",ref:X,class:"chat-messages" 
 		},[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(C.value,be=>((0,e.openBlock)(),(0,e.createBlock)(la,{
-			key:be.id,msg:be,"user-avatar":i.value,onRecall:j,onPrepareQuote:Z,onGenerateImage:f,onShowFileDetail:J 
+			key:be.id,msg:be,"user-avatar":i.value,onRecall:j,onEdit:Le,onPrepareQuote:Z,onGenerateImage:f,onShowFileDetail:J 
 		},null,8,["msg","user-avatar"]))),128)),(0,e.createCommentVNode)(" \u6253\u5B57\u6307\u793A\u5668 "),K.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",FC,[(0,e.createElementVNode)("div",NC,[(0,e.createElementVNode)("img",{
 			src:oe.value?.avatar||A.value?.avatar||"",class:"avatar" 
 		},null,8,VC)]),(0,e.createElementVNode)("div",DC,[oe.value?.name?((0,e.openBlock)(),(0,e.createElementBlock)("div",SC,(0,e.toDisplayString)(oe.value.name),1)):(0,e.createCommentVNode)("v-if",!0),Q[12]||(Q[12]=(0,e.createStaticVNode)('<div class="message-content typing-content" data-v-c81a319a><div class="typing-indicator" data-v-c81a319a><span class="typing-dot" data-v-c81a319a></span><span class="typing-dot" data-v-c81a319a></span><span class="typing-dot" data-v-c81a319a></span></div></div>',1))])])):(0,e.createCommentVNode)("v-if",!0)],512),(0,e.createCommentVNode)(" Function Bar "),le.value&&p.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",zC,[(0,e.createElementVNode)("div",{
+			class:(0,e.normalizeClass)(["function-item",{
+				active:!1 
+			}]),onClick:Q[34]||(Q[34]=be=>Ee("reroll")) 
+		},[...Q[35]||(Q[35]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-redo-alt" 
+		},null,-1),(0,e.createElementVNode)("span",null,"\u91CDroll\u6700\u540E\u56DE\u590D",-1)])],2),(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["function-item",{
 				active:P.value==="sticker" 
 			}]),onClick:Q[0]||(Q[0]=be=>Ee("sticker")) 
