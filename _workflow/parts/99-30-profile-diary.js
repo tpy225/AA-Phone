@@ -598,7 +598,30 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 	class:"bottom-tab-icon","aria-hidden":"true" 
 },Ou={
 	key:0,class:"bottom-tab-badge" 
-},Xu=(0,e.defineComponent)({
+},EcPenBtn=(0,e.defineComponent)({
+	props:{label:{type:String,default:""},isGroup:{type:Boolean,default:!1}},
+	setup(a){
+		return()=>(0,e.createElementVNode)("button",{
+			class:"card-edit-btn",type:"button",title:"\u7F16\u8F91\u8D44\u6599",
+			onClick:(0,e.withModifiers)(()=>{
+				a.isGroup?pe.__settingsSelectGroupName=a.label:pe.__settingsSelectCharacterName=a.label,pe.settingsTargetView="characters",pe.activeApp="settings"
+			},["stop"])
+		},[(0,e.createElementVNode)("i",{class:"fas fa-pen"},null,-1)])
+	}
+}),EcTabBadge=(0,e.defineComponent)({
+	props:{count:{type:Number,default:0}},
+	setup(a){
+		return()=>a.count>0?(0,e.createElementVNode)("span",Ou,(0,e.toDisplayString)(a.count),1):(0,e.createCommentVNode)("v-if",!0)
+	}
+}),EcFriendBtns=(0,e.defineComponent)({
+	props:{item:{type:Object,default:()=>({})},onAccept:{type:Function,default:()=>{}},onRemove:{type:Function,default:()=>{}},onSuggest:{type:Function,default:()=>{}}},
+	setup(a){
+		return()=>a.item.inPool?[
+			(0,e.createElementVNode)("button",{class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(()=>a.onAccept(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-plus"},null,-1),(0,e.createTextVNode)(" \u52A0\u597D\u53CB ",-1)]),
+			(0,e.createElementVNode)("button",{class:"add-friend-btn add-friend-btn-danger",type:"button",title:"\u5F7B\u5E95\u79FB\u9664",onClick:(0,e.withModifiers)(()=>a.onRemove(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-minus"},null,-1)])
+		]:[(0,e.createElementVNode)("button",{class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(()=>a.onSuggest(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-plus"},null,-1),(0,e.createTextVNode)(" \u6DFB\u52A0 ",-1)])]
+	}
+}),Xu=(0,e.defineComponent)({
 	__name:"index",setup(a){
 		const r=(0,e.computed)(()=>{
 			try{
@@ -654,7 +677,7 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 		});function y(T,N,P){
 			if(!Array.isArray(T)||T.length===0)return"";const U=String(N||"").split("").reduce((h,d)=>h+d.charCodeAt(0),0)+997*P;return T[Math.abs(U)%T.length]||"" 
 		}
-		const M=async T=>{
+		const ecAccept=async P=>{try{await(globalThis.__phoneAcceptFriend?globalThis.__phoneAcceptFriend(P.name,"new_friends_tab"):Promise.reject()),toastr.success(`已添加好友 ${P.name}`),A.value=await(0,Ue.Ns)(),pt()}catch(h){toastr.error("添加好友失败（请查看控制台）")}},ecRemove=async P=>{try{const h=await(globalThis.__phoneLoadData?globalThis.__phoneLoadData():null),d=Array.isArray(h?.characters)?h.characters.findIndex(v=>String(v?.name||"").trim()===P.name):-1;d>=0&&globalThis.__phoneDeleteContact&&await globalThis.__phoneDeleteContact("character",d,"new_friends_tab"),toastr.info(`已移除 ${P.name}`),A.value=await(0,Ue.Ns)(),pt()}catch(h){toastr.error("移除失败")}},ecSuggest=P=>{se.value=P,H.value=!0},M=async T=>{
 			const N=String(T?.name||"").trim(),P=String(T?.nickname||"").trim(),U=String(T?.onlineStyle||"").trim();
 			if(!(N&&P))return void(H.value=!1);
 			try{
@@ -714,44 +737,13 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			})(P) 
 		},[(0,e.createElementVNode)("img",{
 			src:P.avatar,class:"chat-avatar" 
-		},null,8,pu),(0,e.createElementVNode)("div",Cu,[(0,e.createElementVNode)("div",mu,[(0,e.createElementVNode)("span",gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",fu,[(0,e.createElementVNode)("button",{
-			class:"card-edit-btn",type:"button",title:"\u7F16\u8F91\u8D44\u6599",onClick:(0,e.withModifiers)(U=>{P.type==="group"?pe.__settingsSelectGroupName=P.name:pe.__settingsSelectCharacterName=P.name,pe.settingsTargetView="characters",pe.activeApp="settings"},["stop"])
-		},[(0,e.createElementVNode)("i",{
-			class:"fas fa-pen" 
-		},null,-1)]),(0,e.createElementVNode)("span",bu,(0,e.toDisplayString)(P.time),1),P.unread>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",vu,(0,e.toDisplayString)(P.unread),1)):(0,e.createCommentVNode)("v-if",!0)])],8,du))),128))],64)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,8,pu),(0,e.createElementVNode)("div",Cu,[(0,e.createElementVNode)("div",mu,[(0,e.createElementVNode)("span",gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",fu,[(0,e.createVNode)(EcPenBtn,{label:P.name,isGroup:P.type==="group"}),(0,e.createElementVNode)("span",bu,(0,e.toDisplayString)(P.time),1),P.unread>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",vu,(0,e.toDisplayString)(P.unread),1)):(0,e.createCommentVNode)("v-if",!0)])],8,du))),128))],64)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
 			key:1 
 		},[K.value.length?((0,e.openBlock)(),(0,e.createElementBlock)("div",Iu,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(K.value,P=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
 			key:P.id,class:"chat-list-item chat-list-item-static" 
 		},[(0,e.createElementVNode)("img",{
 			src:P.avatar,class:"chat-avatar" 
-		},null,8,Tu),(0,e.createElementVNode)("div",ju,[(0,e.createElementVNode)("div",Yu,[(0,e.createElementVNode)("span",Gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Wu,[(0,e.createElementVNode)("span",Pu,(0,e.toDisplayString)(P.time),1),P.inPool?[(0,e.createElementVNode)("button",{
-			class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(U=>(async h=>{
-				try{
-					await(globalThis.__phoneAcceptFriend?globalThis.__phoneAcceptFriend(h.name,"new_friends_tab"):Promise.reject()),toastr.success(`\u5DF2\u6DFB\u52A0\u597D\u53CB ${h.name}`),A.value=await(0,Ue.Ns)(),pt()
-				}catch(d){
-					toastr.error("\u6DFB\u52A0\u597D\u53CB\u5931\u8D25\uFF08\u8BF7\u67E5\u770B\u63A7\u5236\u53F0\uFF09")
-				}
-			})(P),["stop"])
-		},[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-plus" 
-		},null,-1),(0,e.createTextVNode)(" \u52A0\u597D\u53CB ",-1)],8,qu),(0,e.createElementVNode)("button",{
-			class:"add-friend-btn add-friend-btn-danger",type:"button",title:"\u5F7B\u5E95\u79FB\u9664",onClick:(0,e.withModifiers)(U=>(async h=>{
-				try{
-					const d=await(globalThis.__phoneLoadData?globalThis.__phoneLoadData():null),b=Array.isArray(d?.characters)?d.characters.findIndex(v=>String(v?.name||"").trim()===h.name):-1;b>=0&&globalThis.__phoneDeleteContact&&await globalThis.__phoneDeleteContact("character",b,"new_friends_tab");
-					toastr.info(`\u5DF2\u79FB\u9664 ${h.name}`),A.value=await(0,Ue.Ns)(),pt()
-				}catch(d){
-					toastr.error("\u79FB\u9664\u5931\u8D25")
-				}
-			})(P),["stop"])
-		},[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-minus"
-		})])]:
-			(0,e.createElementVNode)("button",{	class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(U=>(h=>{
-				se.value=h,H.value=!0
-			})(P),["stop"])
-		},[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-plus" 
-		},null,-1),(0,e.createTextVNode)(" \u6DFB\u52A0 ",-1)],8,qu)])]))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
+		},null,8,Tu),(0,e.createElementVNode)("div",ju,[(0,e.createElementVNode)("div",Yu,[(0,e.createElementVNode)("span",Gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Wu,[(0,e.createElementVNode)("span",Pu,(0,e.toDisplayString)(P.time),1),(0,e.createVNode)(EcFriendBtns,{item:P,onAccept:ecAccept,onRemove:ecRemove,onSuggest:ecSuggest})])]))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-title" 
 		},"\u6682\u65E0\u65B0\u670B\u53CB",-1),(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-desc" 
@@ -771,7 +763,7 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			}]),type:"button",role:"tab","aria-selected":o.value==="newFriends",onClick:N[1]||(N[1]=P=>s("newFriends")) 
 		},[(0,e.createElementVNode)("span",Ru,[N[9]||(N[9]=(0,e.createElementVNode)("i",{
 			class:"fas fa-user-plus" 
-		},null,-1)),K.value.length?((0,e.openBlock)(),(0,e.createElementBlock)("span",Ou,(0,e.toDisplayString)(K.value.length),1)):(0,e.createCommentVNode)("v-if",!0)]),(0,e.createElementVNode)("span",{
+		},null,-1)),(0,e.createVNode)(EcTabBadge,{count:K.value.length})]),(0,e.createElementVNode)("span",{
 			class:"bottom-tab-label" 
 		},"\u65B0\u670B\u53CB",-1)],10,Lu)]),(0,e.createVNode)(ou,{
 			visible:H.value,"onUpdate:visible":N[2]||(N[2]=P=>H.value=P),"default-name":se.value?.name||"","fallback-avatar":R.value,"avatar-pool":p.value,onConfirm:M 
