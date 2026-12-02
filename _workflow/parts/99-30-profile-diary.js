@@ -688,11 +688,7 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			}]),title:"\u5077\u770B",onClick:O 
 		},[...N[4]||(N[4]=[(0,e.createElementVNode)("i",{
 			class:"fa-solid fa-eye" 
-		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0),(o.value==="newFriends"?((0,e.openBlock)(),(0,e.createElementBlock)("button",{key:1,class:"nav-btn",title:"\u6DFB\u52A0\u89D2\u8272",onClick:P=>(se.value=null,H.value=!0)},[(0,e.createElementVNode)("i",{class:"fas fa-plus"},null,-1)])):(0,e.createCommentVNode)("v-if",!0))("button",{
-			class:"nav-btn",title:"\u65B0\u589E\u7FA4\u804A",onClick:()=>{pe.settingsTargetView="characters",pe.__settingsAutoAddGroup=!0,pe.activeApp="settings"}
-		},[...N[5]||(N[5]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-plus"
-		},null,-1)])])])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0),(o.value==="newFriends"?((0,e.openBlock)(),(0,e.createElementBlock)("button",{key:1,class:"nav-btn",title:"\u6DFB\u52A0\u89D2\u8272",onClick:P=>(se.value=null,H.value=!0)},[(0,e.createElementVNode)("i",{class:"fas fa-plus"},null,-1)])):(0,e.createCommentVNode)("v-if",!0))])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
 			key:0 
 		},[i.value?((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,{
 			key:1 
