@@ -1120,11 +1120,11 @@ ${Mn}
 			class:"header-icon",onClick:Pe 
 		},[...de[22]||(de[22]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-user" 
-		},null,-1)])]),de[23]||(de[23]=(0,e.createElementVNode)("div",{
-			class:"header-icon" 
+		},null,-1)])]),(0,e.createElementVNode)("div",{
+			class:"header-icon",onClick:De=>{const nm=A.value&&A.value.name;nm&&globalThis.__phoneEditContact?globalThis.__phoneEditContact(nm):toastr.error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")}
 		},[(0,e.createElementVNode)("i",{
 			class:"fas fa-ellipsis-v" 
-		})],-1))])]),(0,e.createCommentVNode)(" Profile Modal "),oe.value&&I.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		})])])]),(0,e.createCommentVNode)(" Profile Modal "),oe.value&&I.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
 			key:0,class:"profile-modal-overlay",onClick:de[2]||(de[2]=(0,e.withModifiers)(De=>oe.value=!1,["self"])) 
 		},[(0,e.createElementVNode)("div",ud,[(0,e.createElementVNode)("div",fd,[(0,e.createElementVNode)("div",{
 			class:"profile-avatar",style:(0,e.normalizeStyle)({
@@ -1925,7 +1925,17 @@ ${ue}
 			src:A.value.avatar,class:"header-avatar",style:{
 				width:"36px",height:"36px","border-radius":"50%","object-fit":"cover" 
 			} 
-		},null,8,kC),(0,e.createElementVNode)("div",EC,[(0,e.createElementVNode)("h2",null,(0,e.toDisplayString)(A.value.name),1),(0,e.createElementVNode)("div",wC,[(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(A.value.members)+" \u4F4D\u91CD\u8981\u6210\u5458",1)])])])):(0,e.createCommentVNode)("v-if",!0)]),Q[11]||(Q[11]=(0,e.createStaticVNode)('<div class="header-icons" data-v-c81a319a><div class="header-icon" data-v-c81a319a><i class="fas fa-users" data-v-c81a319a></i></div><div class="header-icon" data-v-c81a319a><i class="fas fa-ellipsis-v" data-v-c81a319a></i></div></div>',1))]),(0,e.createCommentVNode)(" Messages "),(0,e.createElementVNode)("div",{
+		},null,8,kC),(0,e.createElementVNode)("div",EC,[(0,e.createElementVNode)("h2",null,(0,e.toDisplayString)(A.value.name),1),(0,e.createElementVNode)("div",wC,[(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(A.value.members)+" \u4F4D\u91CD\u8981\u6210\u5458",1)])])])):(0,e.createCommentVNode)("v-if",!0)]),(0,e.createElementVNode)("div",{
+			class:"header-icons" 
+		},[(0,e.createElementVNode)("div",{
+			class:"header-icon" 
+		},[(0,e.createElementVNode)("i",{
+			class:"fas fa-users" 
+		},null,-1)]),(0,e.createElementVNode)("div",{
+			class:"header-icon",onClick:be=>{const nm=A.value&&A.value.name;nm&&globalThis.__phoneEditGroup?globalThis.__phoneEditGroup(nm):toastr.error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")}
+		},[(0,e.createElementVNode)("i",{
+			class:"fas fa-ellipsis-v" 
+		},null,-1)])])]),(0,e.createCommentVNode)(" Messages "),(0,e.createElementVNode)("div",{
 			ref_key:"messagesContainer",ref:X,class:"chat-messages" 
 		},[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(C.value,be=>((0,e.openBlock)(),(0,e.createBlock)(la,{
 			key:be.id,msg:be,"user-avatar":i.value,onRecall:j,onEdit:Le,onPrepareQuote:Z,onGenerateImage:f,onShowFileDetail:J,onImageVersion:__oVSetG 

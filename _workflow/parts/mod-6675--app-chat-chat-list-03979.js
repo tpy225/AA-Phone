@@ -672,6 +672,32 @@ const handleProfileBack = () => {
   transform: scale(0.96);
 }
 
+.card-edit-btn {
+  appearance: none;
+  border: none;
+  background: rgba(143, 184, 237, 0.18);
+  color: #7AA8E0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.card-edit-btn:hover {
+  background: rgba(143, 184, 237, 0.32);
+}
+
+.card-edit-btn:active {
+  transform: scale(0.9);
+}
+
 .new-friends-empty {
   padding: 28px 16px;
   text-align: center;

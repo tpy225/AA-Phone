@@ -205,17 +205,7 @@ const Gw=(0,Ye.A)(Yw,[["__scopeId","data-v-4c531d11"]]),Uw={
 			class:"module-card",onClick:n[12]||(n[12]=o=>t.$emit("navigate","preset")) 
 		},[...n[39]||(n[39]=[(0,e.createStaticVNode)('<div class="module-icon preset-icon" data-v-5262ba3a><i class="fas fa-sliders-h" data-v-5262ba3a></i></div><div class="module-info" data-v-5262ba3a><div class="module-title" data-v-5262ba3a>\u9884\u8BBE\u914D\u7F6E</div><div class="module-desc" data-v-5262ba3a>\u7BA1\u7406\u9884\u586B\u5145\u63D0\u793A\u8BCD</div></div><i class="fas fa-chevron-right module-arrow" data-v-5262ba3a></i>',3)])]),(0,e.createCommentVNode)(" \u7528\u6237\u6570\u636E "),(0,e.createElementVNode)("div",{
 			class:"module-card",onClick:n[3]||(n[3]=o=>t.$emit("navigate","user")) 
-		},[...n[22]||(n[22]=[(0,e.createStaticVNode)('<div class="module-icon user-icon" data-v-5262ba3a><i class="fas fa-user" data-v-5262ba3a></i></div><div class="module-info" data-v-5262ba3a><div class="module-title" data-v-5262ba3a>\u7528\u6237\u6570\u636E</div><div class="module-desc" data-v-5262ba3a>\u67E5\u770B\u5F53\u524D\u7528\u6237\u7684\u4E2A\u4EBA\u4FE1\u606F</div></div><i class="fas fa-chevron-right module-arrow" data-v-5262ba3a></i>',3)])]),(0,e.createCommentVNode)(" \u89D2\u8272\u6570\u636E "),(0,e.createElementVNode)("div",{
-			class:"module-card",onClick:n[4]||(n[4]=o=>t.$emit("navigate","characters")) 
-		},[n[24]||(n[24]=(0,e.createElementVNode)("div",{
-			class:"module-icon character-icon" 
-		},[(0,e.createElementVNode)("i",{
-			class:"fas fa-users" 
-		})],-1)),(0,e.createElementVNode)("div",_w,[n[23]||(n[23]=(0,e.createElementVNode)("div",{
-			class:"module-title" 
-		},"\u89D2\u8272\u6570\u636E",-1)),(0,e.createElementVNode)("div",$w,"\u5171 "+(0,e.toDisplayString)(a.characterCount)+" \u4E2A\u89D2\u8272",1)]),n[25]||(n[25]=(0,e.createElementVNode)("i",{
-			class:"fas fa-chevron-right module-arrow" 
-		},null,-1))]),(0,e.createCommentVNode)(" \u5934\u50CF\u80CC\u666F\u5E93 "),(0,e.createElementVNode)("div",{
+		},[...n[22]||(n[22]=[(0,e.createStaticVNode)('<div class="module-icon user-icon" data-v-5262ba3a><i class="fas fa-user" data-v-5262ba3a></i></div><div class="module-info" data-v-5262ba3a><div class="module-title" data-v-5262ba3a>\u7528\u6237\u6570\u636E</div><div class="module-desc" data-v-5262ba3a>\u67E5\u770B\u5F53\u524D\u7528\u6237\u7684\u4E2A\u4EBA\u4FE1\u606F</div></div><i class="fas fa-chevron-right module-arrow" data-v-5262ba3a></i>',3)])]),(0,e.createCommentVNode)(" \u89D2\u8272\u6570\u636E\u9875\u5DF2\u79FB\u9664\uFF1A\u7F16\u8F91\u5165\u53E3\u6539\u4E3A\u4FE1\u606F\u5217\u8868/\u65B0\u670B\u53CB/\u4F1A\u8BDD\u9875\u5F39\u7A97 "),(0,e.createCommentVNode)(" \u5934\u50CF\u80CC\u666F\u5E93 "),(0,e.createElementVNode)("div",{
 			class:"module-card",onClick:n[5]||(n[5]=o=>t.$emit("navigate","avatars")) 
 		},[n[27]||(n[27]=(0,e.createElementVNode)("div",{
 			class:"module-icon avatar-icon" 

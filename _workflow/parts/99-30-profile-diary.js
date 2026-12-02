@@ -612,9 +612,7 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			}
 			return{} 
 		}),t=()=>{
-			pe.activeApp="home" 
-		},n=()=>{
-			pe.settingsTargetView="characters",pe.activeApp="settings" 
+			pe.activeApp="home"
 		},o=(0,e.ref)("messages"),s=T=>{
 			o.value=T,T!=="messages"&&(i.value=!1,c.value=null),T==="newFriends"&&$() 
 		},i=(0,e.ref)(!1),l=(0,e.ref)([]),c=(0,e.ref)(null),A=(0,e.ref)([]),p=(0,e.computed)(()=>(0,Ue.U_)()),C=Te().throttle(()=>{
@@ -657,15 +655,23 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			if(!Array.isArray(T)||T.length===0)return"";const U=String(N||"").split("").reduce((h,d)=>h+d.charCodeAt(0),0)+997*P;return T[Math.abs(U)%T.length]||"" 
 		}
 		const M=async T=>{
-			const N=String(T?.name||"").trim(),P=String(T?.nickname||"").trim(),U=String(T?.onlineStyle||"").trim();if(N&&P)try{
+			const N=String(T?.name||"").trim(),P=String(T?.nickname||"").trim(),U=String(T?.onlineStyle||"").trim();
+			if(!(N&&P))return void(H.value=!1);
+			try{
 				// 唯一添加入口：写聊天级候选池（isFriend:false），确认好友后进信息列表
-				const h=await(globalThis.__phoneAddContact?globalThis.__phoneAddContact({
-					name:N,nickname:P,avatarUrl:String(T?.avatarUrl||"").trim(),onlineStyle:U,email:String(T?.email||"").trim(),bio:String(T?.bio||"").trim(),state:String(T?.state||"").trim(),chatBg:String(T?.chatBg||"").trim(),dynamicBg:String(T?.dynamicBg||"").trim() 
-				},"new_friends_modal"):Promise.reject(new Error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")));
-				h&&h.updated?toastr.info(`${N} \u5DF2\u5728\u8054\u7CFB\u4EBA\u4E2D\uFF0C\u5DF2\u56DE\u5230\u65B0\u670B\u53CB\u5019\u9009\u6C60`):toastr.success(`\u5DF2\u6DFB\u52A0 ${N} \u5230\u65B0\u670B\u53CB`),H.value=!1,$(),pt() 
+				const h=await Promise.race([
+					globalThis.__phoneAddContact?globalThis.__phoneAddContact({
+						name:N,nickname:P,avatarUrl:String(T?.avatarUrl||"").trim(),onlineStyle:U,email:String(T?.email||"").trim(),bio:String(T?.bio||"").trim(),state:String(T?.state||"").trim(),chatBg:String(T?.chatBg||"").trim(),dynamicBg:String(T?.dynamicBg||"").trim()
+					},"new_friends_modal"):Promise.reject(new Error("数据层未就绪")),
+					new Promise((re,je)=>setTimeout(()=>je(new Error("写入超时")),8000))
+				]);
+				h&&h.updated?toastr.info(`${N} 已在联系人中，已回到新朋友候选池`):toastr.success(`已添加 ${N} 到新朋友`);
 			}catch(h){
-				console.error("[Chat] add friend failed:",h),toastr.error("\u6DFB\u52A0\u5931\u8D25\uFF1A\u5199\u5165\u804A\u5929\u53D8\u91CF\u5931\u8D25\uFF08\u8BF7\u67E5\u770B\u63A7\u5236\u53F0\uFF09") 
-			} 
+				console.error("[Chat] add friend failed:",h),toastr.error("添加失败："+(h&&h.message||"写入聊天变量失败（请查看控制台）"));
+			}finally{
+				// 防卡死保险丝：无论成功/失败/超时都强制关弹窗（恢复手机可关闭/可点击）
+				H.value=!1,$(),pt()
+			}
 		},B=()=>{
 			pe.chat.showProfile=!1,console.info("[Chat] Profile closed") 
 		};return(T,N)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",iu,[(0,e.withDirectives)((0,e.createElementVNode)("div",{
@@ -683,9 +689,9 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 		},[...N[4]||(N[4]=[(0,e.createElementVNode)("i",{
 			class:"fa-solid fa-eye" 
 		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0),(o.value==="newFriends"?((0,e.openBlock)(),(0,e.createElementBlock)("button",{key:1,class:"nav-btn",title:"\u6DFB\u52A0\u89D2\u8272",onClick:P=>(se.value=null,H.value=!0)},[(0,e.createElementVNode)("i",{class:"fas fa-plus"},null,-1)])):(0,e.createCommentVNode)("v-if",!0)),(0,e.createElementVNode)("button",{
-			class:"nav-btn",title:"\u89D2\u8272\u6570\u636E",onClick:n 
+			class:"nav-btn",title:"\u65B0\u589E\u7FA4\u804A",onClick:()=>{globalThis.__phoneAddGroup?globalThis.__phoneAddGroup():toastr.error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")}
 		},[...N[5]||(N[5]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-ellipsis-h" 
+			class:"fas fa-users"
 		},null,-1)])])])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
 			key:0 
 		},[i.value?((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,{
@@ -708,7 +714,11 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			})(P) 
 		},[(0,e.createElementVNode)("img",{
 			src:P.avatar,class:"chat-avatar" 
-		},null,8,pu),(0,e.createElementVNode)("div",Cu,[(0,e.createElementVNode)("div",mu,[(0,e.createElementVNode)("span",gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",fu,[(0,e.createElementVNode)("span",bu,(0,e.toDisplayString)(P.time),1),P.unread>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",vu,(0,e.toDisplayString)(P.unread),1)):(0,e.createCommentVNode)("v-if",!0)])],8,du))),128))],64)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,8,pu),(0,e.createElementVNode)("div",Cu,[(0,e.createElementVNode)("div",mu,[(0,e.createElementVNode)("span",gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",fu,[(0,e.createElementVNode)("button",{
+			class:"card-edit-btn",type:"button",title:"\u7F16\u8F91\u8D44\u6599",onClick:(0,e.withModifiers)(U=>{P.type==="group"?globalThis.__phoneEditGroup&&globalThis.__phoneEditGroup(P.name):globalThis.__phoneEditContact&&globalThis.__phoneEditContact(P.name)},["stop"])
+		},[(0,e.createElementVNode)("i",{
+			class:"fas fa-pen" 
+		},null,-1)]),(0,e.createElementVNode)("span",bu,(0,e.toDisplayString)(P.time),1),P.unread>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",vu,(0,e.toDisplayString)(P.unread),1)):(0,e.createCommentVNode)("v-if",!0)])],8,du))),128))],64)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
 			key:1 
 		},[K.value.length?((0,e.openBlock)(),(0,e.createElementBlock)("div",Iu,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(K.value,P=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
 			key:P.id,class:"chat-list-item chat-list-item-static" 
