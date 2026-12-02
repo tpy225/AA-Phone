@@ -2881,13 +2881,14 @@ try{
                 return out;
         }
         // basic_info 只增不减合并：prev(旧条目)∪cur(ez()新生成)，角色/群组并集按旧在前；用户信息段取 cur 最新
-        function __phoneMergeBasicInfo(prevText,curText){
+        function __phoneMergeBasicInfo(prevText,curText,tombNames){
                 try{
+                        const tomb=new Set((Array.isArray(tombNames)?tombNames:[]).map(s=>String(s||"").trim()).filter(Boolean));
                         const prev=__phoneParseBasicInfo(prevText),cur=__phoneParseBasicInfo(curText);
-                        const roles=[...prev.roles];const seen=new Set(roles.map(r=>r.name));
-                        for(const r of cur.roles){if(!seen.has(r.name)){seen.add(r.name);roles.push(r)}}
-                        const groups=[...prev.groups];const gseen=new Set(groups.map(g=>g.name));
-                        for(const g of cur.groups){if(!gseen.has(g.name)){gseen.add(g.name);groups.push(g)}}
+                        const roles=[...prev.roles].filter(r=>!tomb.has(r.name));const seen=new Set(roles.map(r=>r.name));
+                        for(const r of cur.roles){if(tomb.has(r.name)||seen.has(r.name))continue;seen.add(r.name);roles.push(r)}
+                        const groups=[...prev.groups].filter(g=>!tomb.has(g.name));const gseen=new Set(groups.map(g=>g.name));
+                        for(const g of cur.groups){if(tomb.has(g.name)||gseen.has(g.name))continue;gseen.add(g.name);groups.push(g)}
                         const lines=[];
                         if(roles.length>0){lines.push("角色列表:");for(const r of roles)lines.push(r.nickname?`  - ${r.name} (网名: ${r.nickname})`:`  - ${r.name}`);lines.push("")}
                         if(groups.length>0){lines.push("群聊列表:");for(const g of groups)lines.push(`  - ${g.name}`);lines.push("")}
@@ -2904,15 +2905,19 @@ try{
         }
         globalThis.__phoneParseBasicInfo=__phoneParseBasicInfo;
         globalThis.__phoneMergeBasicInfo=__phoneMergeBasicInfo;
-        // 从酒馆当前 user 人设构建手机用户卡：name=name1、bio=persona 描述（avatar/昵称/邮箱等留给手机自定义）
+        // 从酒馆当前 user 人设构建手机用户卡：name=name1、bio=persona 描述；avatar/昵称/邮箱等留给手机自定义
+        // guard：拿不到 persona 描述且 name1 兜底无效时仅返回骨架（differentiates TT 环境无 persona 数据）
         function __phoneBuildUserFromPersona(){
-                let persona="";
+                let persona="",rawName="";
                 try{
+                        const ctx=(typeof ST!=="undefined"&&ST.getContext&&ST.getContext())||{};
+                        rawName=String(ctx.name1||"").trim();
                         const pu=(typeof ST!=="undefined"&&ST.powerUserSettings)||{};
                         persona=String(pu.persona_description||"").trim();
                         if(!persona&&pu.persona_descriptions&&pu.default_persona){const pd2=pu.persona_descriptions[pu.default_persona];persona=String(pd2&&pd2.description||"").trim()}
                 }catch(e){}
-                return {id:"user",name:String((typeof ST!=="undefined"&&ST.name1)||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:persona,state:"在线"};
+                const hasPersona=!!(persona||rawName);
+                return {id:"user",name:rawName||String((typeof ST!=="undefined"&&ST.name1)||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:persona,state:"在线",_hasPersona:hasPersona};
         }
         globalThis.__phoneBuildUserFromPersona=__phoneBuildUserFromPersona;
         // phone_data 并集合并（保存防覆盖）：base=变量现值（含回填数据），overlay=设置页副本；同角色 overlay 优先，base 独有保留，overlay 新增追加
@@ -2920,10 +2925,20 @@ try{
                 const b=base&&typeof base==="object"?base:{};
                 const o=overlay&&typeof overlay==="object"?overlay:{};
                 const norm=s=>String(s==null?"":s).trim();
+                // 墓碑：base.deleted 保留；删除推断=overlay 是正常编辑副本且 base 有而 overlay 无的名字
+                const tomb=new Set(Array.isArray(b.deleted)?b.deleted.map(norm).filter(Boolean):[]);
+                const oc=Array.isArray(o.characters)?o.characters:[],og=Array.isArray(o.groups)?o.groups:[];
+                const oNames=new Set(oc.flatMap(c=>[norm(c&&c.name),norm(c&&c.nickname)]).filter(Boolean));
+                const oGroupNames=new Set(og.map(g=>norm(g&&g.name)).filter(Boolean));
+                if(oc.length>0||og.length>0){
+                        (Array.isArray(b.characters)?b.characters:[]).forEach(c=>{const n=norm(c&&c.name),k=norm(c&&c.nickname);if((n||k)&&!oNames.has(n)&&!oNames.has(k))tomb.add(n||k)});
+                        (Array.isArray(b.groups)?b.groups:[]).forEach(g=>{const n=norm(g&&g.name);if(n&&!oGroupNames.has(n))tomb.add(n)});
+                }
                 const chars=[];const idx=new Map();
                 const put=(c,replace)=>{
                         const n=norm(c&&c.name),k=norm(c&&c.nickname);
                         if(!n&&!k)return;
+                        if(tomb.has(n)||tomb.has(k))return;
                         let at=n&&idx.has(n)?idx.get(n):(k&&idx.has(k)?idx.get(k):-1);
                         if(at>=0){if(replace)chars[at]=c}
                         else{at=chars.length;chars.push(c);if(n)idx.set(n,at);if(k&&!idx.has(k))idx.set(k,at)}
@@ -2933,12 +2948,13 @@ try{
                 const groups=[];const gidx=new Map();
                 const putg=(g,replace)=>{
                         const n=norm(g&&g.name);if(!n)return;
+                        if(tomb.has(n))return;
                         if(gidx.has(n)){if(replace)groups[gidx.get(n)]=g}
                         else{gidx.set(n,groups.length);groups.push(g)}
                 };
                 (Array.isArray(b.groups)?b.groups:[]).forEach(g=>putg(g,!1));
                 (Array.isArray(o.groups)?o.groups:[]).forEach(g=>putg(g,!0));
-                return {...b,...o,characters:chars,groups:groups,user:o.user&&typeof o.user==="object"?o.user:(b.user&&typeof b.user==="object"?b.user:__phoneBuildUserFromPersona())};
+                return {...b,...o,characters:chars,groups:groups,deleted:[...tomb],user:o.user&&typeof o.user==="object"?o.user:(b.user&&typeof b.user==="object"?b.user:__phoneBuildUserFromPersona())};
         }
         globalThis.__phoneMergePhoneData=__phoneMergePhoneData;
         // 孤儿回填：回填源=楼层 chat_history target ∪ 世界书 basic_info 条目；phone_data 缺失的联系人/群聊种回角色变量
@@ -2948,21 +2964,36 @@ try{
                         const want={private:new Map,group:new Map}; // name -> nickname(可空)
                         for(const name of targets.private)want.private.set(name,"");
                         for(const name of targets.group)want.group.set(name,"");
+                        let wbHasEntry=!1;
+                        const wbNames=new Set;
                         try{
-                                const wb=getCharWorldbookNames&&getCharWorldbookNames("current")?.primary;
+                                const wb=globalThis.getCharWorldbookNames&&getCharWorldbookNames("current")?.primary;
                                 if(wb){
                                         const entries=await getWorldbook(wb);
                                         const bi=entries&&entries.find(x=>x.name===__BI_ENTRY_NAME);
                                         if(bi&&bi.content){
+                                                wbHasEntry=!0;
                                                 const p=__phoneParseBasicInfo(bi.content);
                                                 for(const r of p.roles){if(!want.private.has(r.name))want.private.set(r.name,r.nickname||"")}
                                                 for(const g of p.groups){if(!want.group.has(g.name))want.group.set(g.name,"")}
+                                                for(const r of p.roles)wbNames.add(r.name);
+                                                for(const g of p.groups)wbNames.add(g.name);
                                         }
                                 }
                         }catch(e){console.warn("[Sync] 读取 basic_info 回填源失败(忽略):",e)}
+                        if(wbHasEntry){
+                                // 世界书白名单：条目存在时，楼层里的名字必须在世界书名单中才回填（世界书删除=剥夺资格，不复活）
+                                for(const name of [...want.private.keys()])if(!wbNames.has(name))want.private.delete(name);
+                                for(const name of [...want.group.keys()])if(!wbNames.has(name))want.group.delete(name);
+                        }
                         if(want.private.size===0&&want.group.size===0)return{added:0};
                         const vars=getVariables({type:"character"})||{};
                         const pd=vars.phone_data&&typeof vars.phone_data==="object"?vars.phone_data:null;
+                        // 墓碑：设置页删除过的名字不再回填
+                        const tomb=new Set(Array.isArray(pd&&pd.deleted)?pd.deleted.map(s=>String(s||"").trim()).filter(Boolean):[]);
+                        for(const name of [...want.private.keys()])if(tomb.has(name))want.private.delete(name);
+                        for(const name of [...want.group.keys()])if(tomb.has(name))want.group.delete(name);
+                        if(want.private.size===0&&want.group.size===0)return{added:0};
                         const chars=Array.isArray(pd&&pd.characters)?pd.characters:[];
                         const groups=Array.isArray(pd&&pd.groups)?pd.groups:[];
                         const known=new Set();
@@ -2984,10 +3015,10 @@ try{
                                 added++;
                         }
                         const needRepair=pd&&!(pd.user&&typeof pd.user==="object");
-                        // persona 跟随：name/bio 与酒馆当前 persona 不一致也算需修复（avatar/昵称等保留手机自定义）
+                        // persona 跟随（仅在拿得到真实 persona/name1 时）：name/bio 同步，avatar/昵称等保留手机自定义
                         const personaUser0=__phoneBuildUserFromPersona();
                         let personaDrift=!1;
-                        if(pd&&pd.user&&typeof pd.user==="object"){
+                        if(pd&&pd.user&&typeof pd.user==="object"&&personaUser0._hasPersona){
                                 if(pd.user.name!==personaUser0.name){pd.user.name=personaUser0.name;personaDrift=!0}
                                 if(personaUser0.bio&&pd.user.bio!==personaUser0.bio){pd.user.bio=personaUser0.bio;personaDrift=!0}
                         }
