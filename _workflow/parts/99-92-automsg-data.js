@@ -650,7 +650,12 @@ onlineStyle: \u63CF\u8FF0\u8BE5\u89D2\u8272\u5728\u7F51\u7EDC\u793E\u4EA4\u4E2D\
 					// 外部入口（新朋友页/会话页/信息列表）复用原版设置视图：自动建群 / 直选群详情 / 直选角色详情
 					if(pe.__settingsAutoAddGroup){
 						if(pe.__settingsAutoAddGroup=!1,u.value)return void re();
-						v(),x(),re();
+						v();
+						// 修复：autoAddGroup 入口数据层可能未就绪，v() 回退可能拿到空骨架
+						if(!ie.value||(!ie.value.characters?.length&&!ie.value.groups?.length)){
+							try{const _nld=globalThis.__phoneLoadData&&globalThis.__phoneLoadData();if(_nld&&(_nld.characters?.length||_nld.groups?.length))ie.value=_nld}catch(_e){console.warn("[Settings] autoAddGroup 重试失败:",_e)}
+						}
+						x(),re();
 					}
 					const gn=pe.__settingsSelectGroupName;
 					if(gn&&(delete pe.__settingsSelectGroupName,u.value)){
