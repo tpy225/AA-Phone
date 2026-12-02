@@ -165,12 +165,14 @@
     if(t==='character'){
       try{
         const ch=c.characters&&c.characters[Number(c.characterId)];
-        if(!ch)return{};
-        const d=ch.data;
-        if(d&&d.extensions&&d.extensions.tavern_helper&&d.extensions.tavern_helper.variables)return d.extensions.tavern_helper.variables;
-        // 正常 ST 懒加载：data.extensions 未展开时，从 json_data 完整 JSON 恢复
-        if(ch.json_data){try{const jd=JSON.parse(ch.json_data);const v=jd&&jd.data&&jd.data.extensions&&jd.data.extensions.tavern_helper&&jd.data.extensions.tavern_helper.variables;if(v)return v;}catch{}}
-        return{};
+        if(ch){
+          const d=ch.data;
+          if(d&&d.extensions&&d.extensions.tavern_helper&&d.extensions.tavern_helper.variables)return d.extensions.tavern_helper.variables;
+          // 正常 ST 懒加载：data.extensions 未展开时，从 json_data 完整 JSON 恢复
+          if(ch.json_data){try{const jd=JSON.parse(ch.json_data);const v=jd&&jd.data&&jd.data.extensions&&jd.data.extensions.tavern_helper&&jd.data.extensions.tavern_helper.variables;if(v)return v;}catch{}}
+        }
+        // 群聊/无角色（ST 群聊无 characterId）：回落聊天级变量，手机数据随聊天走
+        return (c.chatMetadata&&c.chatMetadata.variables)||{};
       }catch{return{}}
     }
     if(t==='global'){
@@ -183,7 +185,11 @@
     if(t==='character'){
       const idx=Number(c.characterId);
       const ch=c.characters&&c.characters[idx];
-      if(!ch){console.warn('[AA] character vars write: no character at index',idx);return;}
+      if(!ch){
+        // 群聊/无角色（ST 群聊无 characterId）：回落写聊天级变量（原为静默丢弃 → 群聊手机数据永远存不上）
+        try{if(c.chatMetadata){c.chatMetadata.variables=v;__aaSaveMeta();return;}}catch(e){}
+        console.warn('[AA] character vars write: no character at index',idx);return;
+      }
       try{
         ch.data=ch.data||{};ch.data.extensions=ch.data.extensions||{};
         ch.data.extensions.tavern_helper=ch.data.extensions.tavern_helper||{};
