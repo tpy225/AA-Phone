@@ -504,10 +504,15 @@
       return __AA_LOCAL_ASSETS.indexOf(n)>=0?"/scripts/extensions/third-party/AA-Phone/assets/defaults/"+n+".jpg":"";
     }catch(e){return ""}
   };
-  // 递归本地化：仅替换内置默认图 URL，其它字符串原样保留
+  // 递归本地化：内置默认图 → 本地资源；写死回环 host 的存量图 → 当前站点地址；其它字符串原样保留
   globalThis.__aaLocalizeData=function(o){
     try{
-      if(typeof o==="string")return globalThis.__aaLocalAsset(o)||o;
+      if(typeof o==="string"){
+        var la=globalThis.__aaLocalAsset(o);
+        if(la)return la;
+        if(globalThis.__phoneAbsUrl&&/^(?:https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?\/|\/(?!\/)|\.\/)/i.test(o))return globalThis.__phoneAbsUrl(o);
+        return o;
+      }
       if(Array.isArray(o)){for(var i=0;i<o.length;i++)o[i]=globalThis.__aaLocalizeData(o[i]);return o}
       if(o&&typeof o==="object"){for(var k in o)o[k]=globalThis.__aaLocalizeData(o[k]);return o}
     }catch(e){}

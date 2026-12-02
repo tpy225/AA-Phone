@@ -486,7 +486,7 @@ ${Qe().stringify({phone_data:f}).trim()}
 				a.editableData&&(a.editableData.user.avatar=b) 
 			})) 
 		},[(0,e.createElementVNode)("img",{
-			src:a.editableData.user.avatar,alt:"avatar" 
+			src:(typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(a.editableData.user.avatar||""):a.editableData.user.avatar)||"/scripts/extensions/third-party/AA-Phone/assets/defaults/wd52xn.jpg",alt:"avatar" 
 		},null,8,r4)]),(0,e.createElementVNode)("div",o4,[h[26]||(h[26]=(0,e.createElementVNode)("div",{
 			class:"info-label",style:{
 				"text-align":"center" 
@@ -532,7 +532,7 @@ ${Qe().stringify({phone_data:f}).trim()}
 				a.editableData&&(a.editableData.user.phoneBg=b) 
 			})) 
 		},[(0,e.createElementVNode)("img",{
-			src:a.editableData.user.phoneBg,alt:"\u624B\u673A\u5C4F\u5E55\u80CC\u666F" 
+			src:(typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(a.editableData.user.phoneBg||""):a.editableData.user.phoneBg)||"/scripts/extensions/third-party/AA-Phone/assets/defaults/c3qnwf.jpg",alt:"\u624B\u673A\u5C4F\u5E55\u80CC\u666F" 
 		},null,8,C4)])]),(0,e.createCommentVNode)(" \u804A\u5929\u5217\u8868\u80CC\u666F "),(0,e.createElementVNode)("div",m4,[h[34]||(h[34]=(0,e.createElementVNode)("div",{
 			class:"bg-title" 
 		},"\u804A\u5929\u5217\u8868\u80CC\u666F",-1)),(0,e.createElementVNode)("div",{
@@ -540,7 +540,7 @@ ${Qe().stringify({phone_data:f}).trim()}
 				a.editableData&&(a.editableData.user.chatListBg=b) 
 			})) 
 		},[a.editableData.user.chatListBg?((0,e.openBlock)(),(0,e.createElementBlock)("img",{
-			key:0,src:a.editableData.user.chatListBg,alt:"\u804A\u5929\u5217\u8868\u80CC\u666F" 
+			key:0,src:(typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(a.editableData.user.chatListBg||""):a.editableData.user.chatListBg),alt:"\u804A\u5929\u5217\u8868\u80CC\u666F" 
 		},null,8,g4)):((0,e.openBlock)(),(0,e.createElementBlock)("div",u4,[...h[33]||(h[33]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-image" 
 		},null,-1),(0,e.createElementVNode)("span",null,"\u70B9\u51FB\u8BBE\u7F6E\u80CC\u666F",-1)])]))])]),(0,e.createCommentVNode)(" \u5B57\u4F53\u8BBE\u7F6E "),(0,e.createElementVNode)("div",f4,[(0,e.createElementVNode)("div",{
