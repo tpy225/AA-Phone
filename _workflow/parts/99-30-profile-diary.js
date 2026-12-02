@@ -732,9 +732,9 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 					toastr.error("\u6DFB\u52A0\u597D\u53CB\u5931\u8D25\uFF08\u8BF7\u67E5\u770B\u63A7\u5236\u53F0\uFF09")
 				}
 			})(P),["stop"])
-		},[...N[7]||(N[7]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-plus"
-		},null,-1),(0,e.createTextVNode)(" \u52A0\u597D\u53CB ",-1)])],8,qu),(0,e.createElementVNode)("button",{
+		},[(0,e.createElementVNode)("i",{
+			class:"fas fa-user-plus" 
+		},null,-1),(0,e.createTextVNode)(" \u52A0\u597D\u53CB ",-1)],8,qu),(0,e.createElementVNode)("button",{
 			class:"add-friend-btn add-friend-btn-danger",type:"button",title:"\u5F7B\u5E95\u79FB\u9664",onClick:(0,e.withModifiers)(U=>(async h=>{
 				try{
 					const d=await(globalThis.__phoneLoadData?globalThis.__phoneLoadData():null),b=Array.isArray(d?.characters)?d.characters.findIndex(v=>String(v?.name||"").trim()===h.name):-1;b>=0&&globalThis.__phoneDeleteContact&&await globalThis.__phoneDeleteContact("character",b,"new_friends_tab");
@@ -749,9 +749,9 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			(0,e.createElementVNode)("button",{	class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(U=>(h=>{
 				se.value=h,H.value=!0
 			})(P),["stop"])
-		},[...N[11]||(N[11]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-plus"
-		},null,-1),(0,e.createTextVNode)(" \u6DFB\u52A0 ",-1)])],8,qu)])]))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
+		},[(0,e.createElementVNode)("i",{
+			class:"fas fa-user-plus" 
+		},null,-1),(0,e.createTextVNode)(" \u6DFB\u52A0 ",-1)],8,qu)])]))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-title" 
 		},"\u6682\u65E0\u65B0\u670B\u53CB",-1),(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-desc" 
