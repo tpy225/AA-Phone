@@ -644,32 +644,30 @@ const handleProfileBack = () => {
   background: transparent;
 }
 
-.add-friend-btn {
-  appearance: none;
-  border: 1px solid rgba(143, 184, 237, 0.3);
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(8px);
-  color: #8FB8ED;
-  font-size: 12px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  user-select: none;
-  box-shadow: 0 4px 12px rgba(143, 184, 237, 0.2);
-  transition: all 0.2s;
+.friend-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.add-friend-btn i {
-  margin-right: 6px;
+.add-friend-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #8FB8ED;
+  font-size: 14px;
+  padding: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s, transform 0.2s;
 }
 
 .add-friend-btn:hover {
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 6px 16px rgba(143, 184, 237, 0.3);
+  color: #5E8FD0;
 }
 
 .add-friend-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.9);
 }
 
 .card-edit-btn {
