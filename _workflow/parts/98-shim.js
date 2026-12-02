@@ -504,6 +504,15 @@
       return __AA_LOCAL_ASSETS.indexOf(n)>=0?"/scripts/extensions/third-party/AA-Phone/assets/defaults/"+n+".jpg":"";
     }catch(e){return ""}
   };
+  // 递归本地化：仅替换内置默认图 URL，其它字符串原样保留
+  globalThis.__aaLocalizeData=function(o){
+    try{
+      if(typeof o==="string")return globalThis.__aaLocalAsset(o)||o;
+      if(Array.isArray(o)){for(var i=0;i<o.length;i++)o[i]=globalThis.__aaLocalizeData(o[i]);return o}
+      if(o&&typeof o==="object"){for(var k in o)o[k]=globalThis.__aaLocalizeData(o[k]);return o}
+    }catch(e){}
+    return o;
+  };
   // 存量图片地址归一化：把写死本机回环 host 的绝对 URL（http://127.0.0.1:8000/...）剥成相对路径，换设备访问不再 404
   globalThis.__aaNormalizePhoneUrls=async function(){
     /* v1.0.24 存量地址统一迁移为 ST 服务器绝对 URL：
