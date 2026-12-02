@@ -606,10 +606,11 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 }),EcFriendBtns=(0,e.defineComponent)({
 	props:{item:{type:Object,default:()=>({})},onAccept:{type:Function,default:()=>{}},onRemove:{type:Function,default:()=>{}},onSuggest:{type:Function,default:()=>{}}},
 	setup(a){
-		return()=>a.item.inPool?(0,e.createElementVNode)("div",{class:"friend-actions"},[
-			(0,e.createElementVNode)("button",{class:"add-friend-btn",type:"button",title:"\u52A0\u597D\u53CB",onClick:(0,e.withModifiers)(()=>a.onAccept(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-plus"},null,-1)]),
-			(0,e.createElementVNode)("button",{class:"add-friend-btn add-friend-btn-danger",type:"button",title:"\u5F7B\u5E95\u79FB\u9664",onClick:(0,e.withModifiers)(()=>a.onRemove(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-minus"},null,-1)])
-		]):(0,e.createElementVNode)("button",{class:"add-friend-btn",type:"button",title:"\u6DFB\u52A0",onClick:(0,e.withModifiers)(()=>a.onSuggest(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-plus"},null,-1)])
+		const _bs="appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#8FB8ED;font-size:14px;padding:6px;cursor:pointer;line-height:1;outline:none;box-shadow:none",_rs="display:flex;align-items:center;gap:4px";
+		return()=>a.item.inPool?(0,e.createElementVNode)("div",{class:"friend-actions",style:_rs},[
+			(0,e.createElementVNode)("button",{class:"add-friend-btn",style:_bs,type:"button",title:"\u52A0\u597D\u53CB",onClick:(0,e.withModifiers)(()=>a.onAccept(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-plus"},null,-1)]),
+			(0,e.createElementVNode)("button",{class:"add-friend-btn add-friend-btn-danger",style:_bs,type:"button",title:"\u5F7B\u5E95\u79FB\u9664",onClick:(0,e.withModifiers)(()=>a.onRemove(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-minus"},null,-1)])
+		]):(0,e.createElementVNode)("button",{class:"add-friend-btn",style:_bs,type:"button",title:"\u6DFB\u52A0",onClick:(0,e.withModifiers)(()=>a.onSuggest(a.item),["stop"])},[(0,e.createElementVNode)("i",{class:"fas fa-user-plus"},null,-1)])
 	}
 }),Xu=(0,e.defineComponent)({
 	__name:"index",setup(a){
