@@ -6,17 +6,17 @@ Object.assign(globalThis.__wkMods,{2213(a,r,t){
 	function p(){
 		try{
 			const m=getVariables({
-				type:"character" 
+				type:"chat"
 			})||{},u=i().get(m,"phone_data");
 			if(u&&Array.isArray(u.characters))return{
-				characters:u.characters,randomAvatars:u.randomAvatars||[] 
-			} 
+				characters:u.characters,randomAvatars:u.randomAvatars||[]
+			}
 		}catch(m){
-			console.warn("[Data] \u65E0\u6CD5\u4ECE\u89D2\u8272\u53D8\u91CF\u8BFB\u53D6\u57FA\u672C\u4FE1\u606F:",m) 
+			console.warn("[Data] \u65E0\u6CD5\u4ECE\u804A\u5929\u53D8\u91CF\u8BFB\u53D6\u57FA\u672C\u4FE1\u606F:",m)
 		}
-		return console.info("[Data] \u4F7F\u7528\u793A\u4F8B\u6570\u636E"),{
-			characters:c.hg||[],randomAvatars:c.I1||[] 
-		} 
+		return console.info("[Data] \u804A\u5929\u53D8\u91CF\u65E0\u624B\u673A\u6570\u636E"),{
+			characters:[],randomAvatars:c.I1||[]
+		}
 	}
 	function C(){
 		return p().randomAvatars||[] 
@@ -40,9 +40,9 @@ Object.assign(globalThis.__wkMods,{2213(a,r,t){
 	function w(m){
 		try{
 			const u=getVariables({
-				type:"character" 
+				type:"chat"
 			})||{},G=i().get(u,"phone_data.user");
-			if(G&&(G.name===m||G.nickname===m))return G 
+			if(G&&(G.name===m||G.nickname===m))return G
 		}catch(u){
 			console.warn("[Data] \u65E0\u6CD5\u8BFB\u53D6\u7528\u6237\u4FE1\u606F:",u) 
 		} 
@@ -257,35 +257,43 @@ Object.assign(globalThis.__wkMods,{2213(a,r,t){
 		}
 		return m 
 	}
-	function B(){
+	async function B(){
 		const m=[];
 		try{
 			const u=M();
-			if(u.size===0)return m;
 			let G=-1;
 			for(const x of u.values())x.messageId>G&&(G=x.messageId);
-			const q=p().characters||[],v=new Set;
-			for(const x of q)x?.name&&v.add(String(x.name).trim()),x?.nickname&&v.add(String(x.nickname).trim());
-			try{
-				const x=getVariables({
-					type:"character" 
-				})||{},f=i().get(x,"phone_data.user");
-				f?.name&&v.add(String(f.name).trim()),f?.nickname&&v.add(String(f.nickname).trim()) 
-			}catch{}
-			for(const x of u.values()){
-				if(x.type!=="private")continue;
-				const f=String(x.target||"").trim();
-				if(!f||v.has(f)||!Array.isArray(x.messages)||x.messages.length===0||!x.messages.some(g=>!g?.me))continue;
-				const D=x.messages[x.messages.length-1],Y=H(D),j=String(D?.time||"").trim()||"00:00";
-				m.push({
-					id:`nf_${f}`,name:f,avatar:E(f),preview:Y,time:j,unread:x.messageId===G,messageId:x.messageId 
-				}) 
+			// 候选池（聊天级 phone_data.characters 中 isFriend===false）+ 楼层私聊建议（未在联系人中的）
+			const q=globalThis.__phoneLoadData?await globalThis.__phoneLoadData():null,v=new Set;
+			if(q&&Array.isArray(q.characters))for(const x of q.characters){
+				const f=String(x?.name||"").trim();
+				if(f)v.add(f),x?.nickname&&v.add(String(x.nickname).trim())
 			}
-			m.sort((x,f)=>x.unread&&!f.unread?-1:!x.unread&&f.unread?1:x.messageId!==f.messageId?f.messageId-x.messageId:f.time.localeCompare(x.time)) 
+			q&&q.user&&typeof q.user==="object"&&(q.user.name&&v.add(String(q.user.name).trim()),q.user.nickname&&v.add(String(q.user.nickname).trim()));
+			for(const x of q&&Array.isArray(q.characters)?q.characters:[]){
+				if(!x||x.isFriend!==false)continue;
+				const f=String(x.name||"").trim();
+				if(!f)continue;
+				m.push({
+					id:x.id||`nf_${f}`,name:f,avatar:x.avatar||E(f),preview:"\u5019\u9009\u8054\u7CFB\u4EBA",time:"",unread:!1,messageId:-1,inPool:!0
+				})
+			}
+			if(u.size>0){
+				for(const x of u.values()){
+					if(x.type!=="private")continue;
+					const f=String(x.target||"").trim();
+					if(!f||v.has(f)||!Array.isArray(x.messages)||x.messages.length===0||!x.messages.some(g=>!g?.me))continue;
+					const D=x.messages[x.messages.length-1],Y=H(D),j=String(D?.time||"").trim()||"00:00";
+					m.push({
+						id:`nf_${f}`,name:f,avatar:E(f),preview:Y,time:j,unread:x.messageId===G,messageId:x.messageId,inPool:!1
+					})
+				}
+				m.sort((x,f)=>(f.messageId||0)-(x.messageId||0))
+			}
 		}catch(u){
-			console.error("[Data] \u8BFB\u53D6\u65B0\u670B\u53CB\u5217\u8868\u5931\u8D25:",u) 
+			console.error("[Data] \u8BFB\u53D6\u65B0\u670B\u53CB\u5217\u8868\u5931\u8D25:",u)
 		}
-		return m 
+		return m
 	}
 	function T(){
 		const m=[];
@@ -366,19 +374,21 @@ Object.assign(globalThis.__wkMods,{2213(a,r,t){
 		return q 
 	}
 	function P(){
-		const m=[],u=p().characters||[],G=M();
+		const m=[],G=M();
 		let q=-1;
 		for(const D of G.values())D.messageId>q&&(q=D.messageId);
-		let v={};
+		// 唯一真源=聊天级 phone_data；信息列表只显示 isFriend!==false 的好友（候选池联系人不出现在这里）
+		let u=[],v={};
 		try{
 			v=getVariables({
-				type:"character" 
-			})||{} 
+				type:"chat"
+			})||{}
 		}catch(D){
-			console.warn("[Data] \u65E0\u6CD5\u8BFB\u53D6\u89D2\u8272\u53D8\u91CF:",D) 
+			console.warn("[Data] \u65E0\u6CD5\u8BFB\u53D6\u804A\u5929\u53D8\u91CF:",D)
 		}
+		if(Array.isArray(v.phone_data?.characters))u=v.phone_data.characters.filter(D=>D&&D.isFriend!==false);
 		let x=[];
-		u.length>0&&(x=u.map(D=>D.name)),console.info("[Data] privateChats \u6765\u6E90: phone_data.characters, \u6570\u91CF:",x.length);
+		u.length>0&&(x=u.map(D=>D.name)),console.info("[Data] privateChats \u6765\u6E90: \u804A\u5929\u7EA7 phone_data.characters(isFriend), \u6570\u91CF:",x.length);
 		let f=[];
 		Array.isArray(v.phone_group_chats)?f=v.phone_group_chats:v.phone_data?.groups&&(f=v.phone_data.groups),console.info("[Data] \u804A\u5929\u5217\u8868\u914D\u7F6E:",{
 			privateChats:x,groupChats:f,tavernHistoryKeys:Array.from(G.keys()),latestMessageId:q 
@@ -449,7 +459,7 @@ Object.assign(globalThis.__wkMods,{2213(a,r,t){
 			let v="",x=0;
 			try{
 				const J=getVariables({
-					type:"character" 
+					type:"chat"
 				})||{},re=Array.isArray(J.phone_group_chats)?J.phone_group_chats:i().get(J,"phone_data.groups");
 				if(Array.isArray(re)){
 					const Ce=re.find(fe=>String(fe?.name||"").trim()===m);

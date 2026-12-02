@@ -709,12 +709,8 @@ const Q4=(0,Ye.A)(X4,[["__scopeId","data-v-02906d27"]]),Z4={
 		},[...l[3]||(l[3]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-plus" 
 		},null,-1)])]),n.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",e8,[(0,e.createElementVNode)("div",{
-			class:"dropdown-item",onClick:o 
-		},[...l[4]||(l[4]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-user" 
-		},null,-1),(0,e.createElementVNode)("span",null,"\u6DFB\u52A0\u89D2\u8272",-1)])]),(0,e.createElementVNode)("div",{
 			class:"dropdown-item",onClick:s 
-		},[...l[5]||(l[5]=[(0,e.createElementVNode)("i",{
+		},[...l[4]||(l[4]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-users" 
 		},null,-1),(0,e.createElementVNode)("span",null,"\u6DFB\u52A0\u7FA4\u804A",-1)])])])):(0,e.createCommentVNode)("v-if",!0)])]),a.editableData?((0,e.openBlock)(),(0,e.createElementBlock)("div",n8,[(0,e.createCommentVNode)(" \u89D2\u8272\u5217\u8868 "),(0,e.createElementVNode)("div",t8,[l[7]||(l[7]=(0,e.createElementVNode)("i",{
 			class:"fas fa-user" 

@@ -625,10 +625,10 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			pe.activeApp==="chat"&&(pe.chat.activeConversationId||pe.chat.showProfile||c.value||i.value&&o.value==="messages"&&(l.value=(0,Ue.uk)())) 
 		},500,{
 			trailing:!0 
-		}),$=Te().throttle(()=>{
-			pe.activeApp==="chat"&&(pe.chat.activeConversationId||pe.chat.showProfile||c.value||(A.value=(0,Ue.Ns)())) 
+		}),$=Te().throttle(async()=>{
+			pe.activeApp==="chat"&&!pe.chat.activeConversationId&&!pe.chat.showProfile&&!c.value&&(A.value=await(0,Ue.Ns)())
 		},500,{
-			trailing:!0 
+			trailing:!0
 		}),O=()=>{
 			i.value=!i.value,i.value&&(l.value=(0,Ue.uk)()) 
 		},w=()=>{
@@ -637,8 +637,8 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			const N=String(T||"").split(",").map(P=>P.trim()).filter(Boolean);return[N[0]||"",N[1]||""] 
 		},Z=T=>{
 			const N=String(T||"").trim();return N?(0,Ue.wH)(N):"" 
-		};(0,e.onMounted)(()=>{
-			pt(),console.info("[Chat] Mounted, chat list count:",pe.chat.chatList.length),l.value=(0,Ue.uk)(),A.value=(0,Ue.Ns)(),eventOn(tavern_events.GENERATION_ENDED,()=>{
+		};(0,e.onMounted)(async()=>{
+			pt(),console.info("[Chat] Mounted, chat list count:",pe.chat.chatList.length),l.value=(0,Ue.uk)(),A.value=await(0,Ue.Ns)(),eventOn(tavern_events.GENERATION_ENDED,()=>{
 				C(),E(),$() 
 			}) 
 		}),(0,e.watch)(()=>pe.activeApp,(T,N)=>{
@@ -658,19 +658,13 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 		}
 		const M=async T=>{
 			const N=String(T?.name||"").trim(),P=String(T?.nickname||"").trim(),U=String(T?.onlineStyle||"").trim();if(N&&P)try{
-				const h=getVariables({
-					type:"character" 
-				})||{},d=Te().get(h,"phone_data")||{},b=Array.isArray(d.characters)?d.characters.slice():[];if(b.some(q=>{
-					const v=String(q?.name||"").trim(),x=String(q?.nickname||"").trim();return N&&(v===N||x===N)||P&&(v===P||x===P) 
-				}))return toastr.warning("\u8BE5\u89D2\u8272\u5DF2\u5728\u8054\u7CFB\u4EBA\u4E2D"),H.value=!1,$(),void pt();const m=Array.isArray(d.backgrounds)?d.backgrounds:[],u=String(T?.avatarUrl||"").trim()||(0,Ue.ev)(N),G=`char_${Date.now().toString(16)}_${Math.random().toString(16).slice(2,8)}`;b.push({
-					id:G,name:N,nickname:P,avatar:u,chatBg:y(m,N,0),dynamicBg:y(m,N,1),onlineStyle:U 
-				}),Te().set(h,"phone_data",{
-					...d,characters:b 
-				}),await replaceVariables(h,{
-					type:"character" 
-				}),toastr.success(`\u5DF2\u6DFB\u52A0 ${N}`),H.value=!1,$(),pt() 
+				// 唯一添加入口：写聊天级候选池（isFriend:false），确认好友后进信息列表
+				const h=await(globalThis.__phoneAddContact?globalThis.__phoneAddContact({
+					name:N,nickname:P,avatarUrl:String(T?.avatarUrl||"").trim(),onlineStyle:U 
+				},"new_friends_modal"):Promise.reject(new Error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")));
+				h&&h.updated?toastr.info(`${N} \u5DF2\u5728\u8054\u7CFB\u4EBA\u4E2D\uFF0C\u5DF2\u56DE\u5230\u65B0\u670B\u53CB\u5019\u9009\u6C60`):toastr.success(`\u5DF2\u6DFB\u52A0 ${N} \u5230\u65B0\u670B\u53CB`),H.value=!1,$(),pt() 
 			}catch(h){
-				console.error("[Chat] add friend failed:",h),toastr.error("\u6DFB\u52A0\u5931\u8D25\uFF1A\u5199\u5165\u89D2\u8272\u53D8\u91CF\u5931\u8D25\uFF08\u8BF7\u67E5\u770B\u63A7\u5236\u53F0\uFF09") 
+				console.error("[Chat] add friend failed:",h),toastr.error("\u6DFB\u52A0\u5931\u8D25\uFF1A\u5199\u5165\u804A\u5929\u53D8\u91CF\u5931\u8D25\uFF08\u8BF7\u67E5\u770B\u63A7\u5236\u53F0\uFF09") 
 			} 
 		},B=()=>{
 			pe.chat.showProfile=!1,console.info("[Chat] Profile closed") 
@@ -720,13 +714,34 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			key:P.id,class:"chat-list-item chat-list-item-static" 
 		},[(0,e.createElementVNode)("img",{
 			src:P.avatar,class:"chat-avatar" 
-		},null,8,Tu),(0,e.createElementVNode)("div",ju,[(0,e.createElementVNode)("div",Yu,[(0,e.createElementVNode)("span",Gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Wu,[(0,e.createElementVNode)("span",Pu,(0,e.toDisplayString)(P.time),1),(0,e.createElementVNode)("button",{
-			class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(U=>(h=>{
-				se.value=h,H.value=!0 
-			})(P),["stop"]) 
+		},null,8,Tu),(0,e.createElementVNode)("div",ju,[(0,e.createElementVNode)("div",Yu,[(0,e.createElementVNode)("span",Gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Wu,[(0,e.createElementVNode)("span",Pu,(0,e.toDisplayString)(P.time),1),P.inPool?[(0,e.createElementVNode)("button",{
+			class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(U=>(async h=>{
+				try{
+					await(globalThis.__phoneAcceptFriend?globalThis.__phoneAcceptFriend(h.name,"new_friends_tab"):Promise.reject()),toastr.success(`\u5DF2\u6DFB\u52A0\u597D\u53CB ${h.name}`),A.value=await(0,Ue.Ns)(),pt()
+				}catch(d){
+					toastr.error("\u6DFB\u52A0\u597D\u53CB\u5931\u8D25\uFF08\u8BF7\u67E5\u770B\u63A7\u5236\u53F0\uFF09")
+				}
+			})(P),["stop"])
 		},[...N[7]||(N[7]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-plus" 
-		},null,-1),(0,e.createTextVNode)(" \u52A0\u597D\u53CB ",-1)])],8,qu)])]))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
+			class:"fas fa-user-plus"
+		},null,-1),(0,e.createTextVNode)(" \u52A0\u597D\u53CB ",-1)])],8,qu),(0,e.createElementVNode)("button",{
+			class:"add-friend-btn add-friend-btn-danger",type:"button",title:"\u5F7B\u5E95\u79FB\u9664",onClick:(0,e.withModifiers)(U=>(async h=>{
+				try{
+					const d=await(globalThis.__phoneLoadData?globalThis.__phoneLoadData():null),b=Array.isArray(d?.characters)?d.characters.findIndex(v=>String(v?.name||"").trim()===h.name):-1;b>=0&&globalThis.__phoneDeleteContact&&await globalThis.__phoneDeleteContact("character",b,"new_friends_tab");
+					toastr.info(`\u5DF2\u79FB\u9664 ${h.name}`),A.value=await(0,Ue.Ns)(),pt()
+				}catch(d){
+					toastr.error("\u79FB\u9664\u5931\u8D25")
+				}
+			})(P),["stop"])
+		},[(0,e.createElementVNode)("i",{
+			class:"fas fa-user-minus"
+		})])]:
+			(0,e.createElementVNode)("button",{	class:"add-friend-btn",type:"button",onClick:(0,e.withModifiers)(U=>(h=>{
+				se.value=h,H.value=!0
+			})(P),["stop"])
+		},[...N[9]||(N[9]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-user-plus"
+		},null,-1),(0,e.createTextVNode)(" \u6DFB\u52A0 ",-1)])],8,qu)])]))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-title" 
 		},"\u6682\u65E0\u65B0\u670B\u53CB",-1),(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-desc" 

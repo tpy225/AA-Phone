@@ -14,7 +14,7 @@ const __MIGRATED_FLAG="__ps_migrated_v1";
 const __STUB={
 	__psClassify(k){
 		if(k==="phone_camera_gallery"||k==="phone_character_live_images"||k==="phone_character_images"||k==="phone_sticker_library")return"chat";
-		if(k==="phone_data")return"character";
+		if(k==="phone_data")return"chat";
 		if(k.startsWith("phone_api_")||k.startsWith("phone_preset")||k.startsWith("phone_other_")||k.startsWith("phone_novelai_"))return"settings";
 		return"global"
 	},
@@ -201,14 +201,14 @@ const __STUB={
 					if(v!=null){try{shim.insertOrAssignVariables({[k]:v},{type:"chat"})}catch(e){}count++}
 				}
 			}
-			if(chid){
+			if(cid){
 				let cvars=null;
-				try{cvars=shim.getVariables({type:"character"})||{}}catch{}
+				try{cvars=shim.getVariables({type:"chat"})||{}}catch{}
 				if(!(cvars&&cvars.phone_data!=null)){
-					const bk="character."+chid+".phone_data";
+					const bk="chat."+cid+".phone_data";
 					if(!(existing&&!existing.has(bk))){
-						const v=await this.__psBlobRead("character",chid,"phone_data");
-						if(this.__psIdentity("character")===chid&&v!=null){try{shim.insertOrAssignVariables({phone_data:v},{type:"character"})}catch(e){}count++}
+						const v=await this.__psBlobRead("chat",cid,"phone_data");
+						if(this.__psIdentity("chat")===cid&&v!=null){try{shim.insertOrAssignVariables({phone_data:v},{type:"chat"})}catch(e){}count++}
 					}
 				}
 			}

@@ -69,7 +69,7 @@ echo "INDEX_OK"
 
 # 4) 产物断言：关键标记必须存在于 parts 源码（防「改了没进」）
 MISS=0
-for MARK in "__phoneAbsUrl" "__phoneAddToGallery" "IG.prepare" "IG.run" "buildPromptText" "loadNovelAiConfig" "globalThis.PF" "PF.gallery" "PF.csrf" "globalThis.CFG" "globalThis.PhoneStore"; do
+for MARK in "__phoneAbsUrl" "__phoneAddToGallery" "IG.prepare" "IG.run" "buildPromptText" "loadNovelAiConfig" "globalThis.PF" "PF.gallery" "PF.csrf" "globalThis.CFG" "globalThis.PhoneStore" "__phoneLoadData" "__phoneSaveData" "__phoneSyncSnapshot"; do
   if ! grep -rq "$MARK" "$PDIR" --include="*.js" --exclude="*.raw.js"; then
     echo "ASSERT_FAIL: 源码缺少标记 $MARK"
     MISS=1
