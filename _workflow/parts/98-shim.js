@@ -518,6 +518,13 @@
     }catch(e){}
     return o;
   };
+  // 内置图库（本地打包，网络受限也能选）：头像 6 张 + 背景 14 张
+  globalThis.__aaDefaultImages=(function(){
+    var pre="/scripts/extensions/third-party/AA-Phone/assets/defaults/";
+    var av=["arh2ub","7eb3q3","o5ana8","0ihdnf","8zru9e","n4uy3d"];
+    var bg=["r08d2g","c3qnwf","hx3w9g","8ro986","frcl2b","90nlol","0vj486","nytecs","c6x295","3l9m1t","99nn6m","vb4v46","cjkuqo","c2hsr6"];
+    return {avatars:av.map(function(n){return pre+n+".jpg"}),backgrounds:bg.map(function(n){return pre+n+".jpg"})};
+  })();
   // 存量图片地址归一化：把写死本机回环 host 的绝对 URL（http://127.0.0.1:8000/...）剥成相对路径，换设备访问不再 404
   globalThis.__aaNormalizePhoneUrls=async function(){
     /* v1.0.24 存量地址统一迁移为 ST 服务器绝对 URL：

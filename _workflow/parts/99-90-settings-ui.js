@@ -539,11 +539,9 @@ ${Qe().stringify({phone_data:f}).trim()}
 			class:"bg-preview editable-bg-preview",onClick:h[10]||(h[10]=d=>U.$emit("openImagePicker","background",b=>{
 				a.editableData&&(a.editableData.user.chatListBg=b) 
 			})) 
-		},[a.editableData.user.chatListBg?((0,e.openBlock)(),(0,e.createElementBlock)("img",{
-			key:0,src:(typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(a.editableData.user.chatListBg||""):a.editableData.user.chatListBg),alt:"\u804A\u5929\u5217\u8868\u80CC\u666F" 
-		},null,8,g4)):((0,e.openBlock)(),(0,e.createElementBlock)("div",u4,[...h[33]||(h[33]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-image" 
-		},null,-1),(0,e.createElementVNode)("span",null,"\u70B9\u51FB\u8BBE\u7F6E\u80CC\u666F",-1)])]))])]),(0,e.createCommentVNode)(" \u5B57\u4F53\u8BBE\u7F6E "),(0,e.createElementVNode)("div",f4,[(0,e.createElementVNode)("div",{
+		},[((0,e.openBlock)(),(0,e.createElementBlock)("img",{
+			key:0,src:(typeof globalThis.__phoneAbsUrl=="function"?globalThis.__phoneAbsUrl(a.editableData.user.chatListBg||""):a.editableData.user.chatListBg)||"/scripts/extensions/third-party/AA-Phone/assets/defaults/r08d2g.jpg",alt:"\u804A\u5929\u5217\u8868\u80CC\u666F" 
+		},null,8,g4))])]),(0,e.createCommentVNode)(" \u5B57\u4F53\u8BBE\u7F6E "),(0,e.createElementVNode)("div",f4,[(0,e.createElementVNode)("div",{
 			class:"font-header",onClick:h[11]||(h[11]=d=>o.value=!o.value) 
 		},[h[35]||(h[35]=(0,e.createElementVNode)("div",{
 			class:"font-title" 
