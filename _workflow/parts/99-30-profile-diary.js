@@ -710,12 +710,8 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 				active:i.value 
 			}]),title:"\u5077\u770B",onClick:O 
 		},[...N[4]||(N[4]=[(0,e.createElementVNode)("i",{
-			class:"fa-solid fa-eye" 
-		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0),(o.value==="newFriends"?((0,e.openBlock)(),(0,e.createElementBlock)("button",{key:1,class:"nav-btn",title:"\u6DFB\u52A0\u89D2\u8272",onClick:P=>(se.value=null,H.value=!0)},[(0,e.createElementVNode)("i",{class:"fas fa-plus"},null,-1)])):(0,e.createCommentVNode)("v-if",!0)),(0,e.createElementVNode)("button",{
-			class:"nav-btn",title:"\u65B0\u589E\u7FA4\u804A",onClick:()=>{pe.settingsTargetView="characters",pe.__settingsAutoAddGroup=!0,pe.activeApp="settings"}
-		},[...N[5]||(N[5]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-user-plus"
-		},null,-1)])])])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+			class:"fa-solid fa-eye"
+		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0)])])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
 			key:0 
 		},[i.value?((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,{
 			key:1 
@@ -767,8 +763,7 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			class:"bottom-tab-label" 
 		},"\u65B0\u670B\u53CB",-1)],10,Lu)]),(0,e.createVNode)(ou,{
 			visible:H.value,"onUpdate:visible":N[2]||(N[2]=P=>H.value=P),"default-name":se.value?.name||"","fallback-avatar":R.value,"avatar-pool":p.value,onConfirm:M 
-		},null,8,["visible","default-name","fallback-avatar","avatar-pool"])],4),[[e.vShow,!(0,e.unref)(pe).chat.activeConversationId&&!c.value]]),(0,e.createCommentVNode)(" \u6839\u636E\u804A\u5929\u7C7B\u578B\u663E\u793A\u4E0D\u540C\u8BE6\u60C5\u9875 "),(0,e.unref)(pe).chat.activeConversationId&&le.value==="single"&&!(0,e.unref)(pe).chat.showProfile?((0,e.openBlock)(),(0,e.createBlock)(Wp,{
-			key:0 
+		},null,8,["visible","default-name","fallback-avatar","avatar-pool"]),[[e.vShow,!(0,e.unref)(pe).chat.activeConversationId&&!c.value]]),(0,e.createCommentVNode)(" \u6839\u636E\u804A\u5929\u7C7B\u578B\u663E\u793A\u4E0D\u540C\u8BE6\u60C5\u9875 "),(0,e.unref)(pe).chat.activeConversationId&&le.value==="single"&&!(0,e.unref)(pe).chat.showProfile?((0,e.openBlock)(),(0,e.createBlock)(Wp,{			key:0 
 		})):(0,e.unref)(pe).chat.activeConversationId&&le.value==="group"&&!(0,e.unref)(pe).chat.showProfile?((0,e.openBlock)(),(0,e.createBlock)(um,{
 			key:1 
 		})):c.value?((0,e.openBlock)(),(0,e.createBlock)(jm,{
