@@ -2904,6 +2904,32 @@ try{
         }
         globalThis.__phoneParseBasicInfo=__phoneParseBasicInfo;
         globalThis.__phoneMergeBasicInfo=__phoneMergeBasicInfo;
+        // phone_data 并集合并（保存防覆盖）：base=变量现值（含回填数据），overlay=设置页副本；同角色 overlay 优先，base 独有保留，overlay 新增追加
+        function __phoneMergePhoneData(base,overlay){
+                const b=base&&typeof base==="object"?base:{};
+                const o=overlay&&typeof overlay==="object"?overlay:{};
+                const norm=s=>String(s==null?"":s).trim();
+                const chars=[];const idx=new Map();
+                const put=(c,replace)=>{
+                        const n=norm(c&&c.name),k=norm(c&&c.nickname);
+                        if(!n&&!k)return;
+                        let at=n&&idx.has(n)?idx.get(n):(k&&idx.has(k)?idx.get(k):-1);
+                        if(at>=0){if(replace)chars[at]=c}
+                        else{at=chars.length;chars.push(c);if(n)idx.set(n,at);if(k&&!idx.has(k))idx.set(k,at)}
+                };
+                (Array.isArray(b.characters)?b.characters:[]).forEach(c=>put(c,!1));
+                (Array.isArray(o.characters)?o.characters:[]).forEach(c=>put(c,!0));
+                const groups=[];const gidx=new Map();
+                const putg=(g,replace)=>{
+                        const n=norm(g&&g.name);if(!n)return;
+                        if(gidx.has(n)){if(replace)groups[gidx.get(n)]=g}
+                        else{gidx.set(n,groups.length);groups.push(g)}
+                };
+                (Array.isArray(b.groups)?b.groups:[]).forEach(g=>putg(g,!1));
+                (Array.isArray(o.groups)?o.groups:[]).forEach(g=>putg(g,!0));
+                return {...b,...o,characters:chars,groups:groups,user:o.user&&typeof o.user==="object"?o.user:(b.user&&typeof b.user==="object"?b.user:{id:"user",name:String(SillyTavern?.name1||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:"",state:"在线"})};
+        }
+        globalThis.__phoneMergePhoneData=__phoneMergePhoneData;
         // 孤儿回填：回填源=楼层 chat_history target ∪ 世界书 basic_info 条目；phone_data 缺失的联系人/群聊种回角色变量
         async function __phoneBackfillPhoneData(reason){
                 try{
@@ -2946,8 +2972,10 @@ try{
                                 newGroups.push({id:`group_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,avatar:"",mainMembers:[],otherMembers:"",description:"",chatBg:""});
                                 added++;
                         }
-                        if(added===0)return{added:0};
-                        const next=pd&&pd.user&&Array.isArray(pd.characters)?{...pd,characters:[...chars,...newChars],groups:[...groups,...newGroups]}:{user:{id:"user",name:String(SillyTavern?.name1||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:"",state:"在线"},characters:newChars,groups:newGroups,randomAvatars:[],backgrounds:[],map:{name:"",districts:[]}};
+                        const needRepair=pd&&!(pd.user&&typeof pd.user==="object");
+                        if(added===0&&!needRepair)return{added:0};
+                        const baseUser=pd&&pd.user&&typeof pd.user==="object"?pd.user:{id:"user",name:String(SillyTavern?.name1||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:"",state:"在线"};
+                        const next=pd?{...pd,user:baseUser,characters:[...chars,...newChars],groups:[...groups,...newGroups]}:{user:baseUser,characters:newChars,groups:newGroups,randomAvatars:[],backgrounds:[],map:{name:"",districts:[]}};
                         await updateVariablesWith(v=>({...v,phone_data:next}),{type:"character"});
                         console.info("[Sync] 孤儿联系人已回填到 phone_data:",reason||"auto","新增",added,[...newChars.map(c=>c.name),...newGroups.map(g=>g.name)].join(","));
                         try{await __phoneSyncAfterWrite(reason||"backfill")}catch(e){}
