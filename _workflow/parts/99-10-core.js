@@ -2794,11 +2794,76 @@ try{
                 }catch(e){console.warn("[Sync] 收集 chat_history target 失败:",e)}
                 return out;
         }
-        // 孤儿回填：phone_data.characters/groups 缺少楼层里出现过的 target 时种回角色变量
+        // 解析 basic_info 条目内容（兼容有无 <basic_info> 包裹、全/半角括号冒号），产出 {roles,groups}
+        const __BI_ENTRY_NAME="[basic_info]角色与群聊信息";
+        function __phoneParseBasicInfo(text){
+                const out={roles:[],groups:[]};
+                try{
+                        let t=String(text||"");
+                        const w=t.match(/<basic_info>\s*([\s\S]*?)\s*<\/basic_info>/i);
+                        if(w)t=w[1];
+                        let section=null;
+                        for(const raw of t.split(/\r?\n/)){
+                                const line=String(raw||"").trim();
+                                if(!line)continue;
+                                if(/^(角色列表|角色資料)\s*[:：]/.test(line)){section="roles";continue}
+                                if(/^群聊列表\s*[:：]/.test(line)){section="groups";continue}
+                                if(/^用户信息\s*[:：]/.test(line)){section=null;continue}
+                                if(!section)continue;
+                                const m=line.match(/^[-•*]\s*(.+?)(?:\s*[（(](?:网名|網名|nickname|昵称|暱稱)\s*[：:]\s*(.*?)[)）])?\s*$/i);
+                                if(!m)continue;
+                                const name=String(m[1]||"").trim();
+                                if(!name)continue;
+                                const nick=String(m[2]||"").trim();
+                                out[section].push(nick?{name,nickname:nick}:{name});
+                        }
+                }catch(e){console.warn("[Sync] basic_info 解析失败(忽略):",e)}
+                return out;
+        }
+        // basic_info 只增不减合并：prev(旧条目)∪cur(ez()新生成)，角色/群组并集按旧在前；用户信息段取 cur 最新
+        function __phoneMergeBasicInfo(prevText,curText){
+                try{
+                        const prev=__phoneParseBasicInfo(prevText),cur=__phoneParseBasicInfo(curText);
+                        const roles=[...prev.roles];const seen=new Set(roles.map(r=>r.name));
+                        for(const r of cur.roles){if(!seen.has(r.name)){seen.add(r.name);roles.push(r)}}
+                        const groups=[...prev.groups];const gseen=new Set(groups.map(g=>g.name));
+                        for(const g of cur.groups){if(!gseen.has(g.name)){gseen.add(g.name);groups.push(g)}}
+                        const lines=[];
+                        if(roles.length>0){lines.push("角色列表:");for(const r of roles)lines.push(r.nickname?`  - ${r.name} (网名: ${r.nickname})`:`  - ${r.name}`);lines.push("")}
+                        if(groups.length>0){lines.push("群聊列表:");for(const g of groups)lines.push(`  - ${g.name}`);lines.push("")}
+                        let cu=String(curText||"");
+                        const w=cu.match(/<basic_info>\s*([\s\S]*?)\s*<\/basic_info>/i);
+                        if(w)cu=w[1];
+                        const ui=cu.indexOf("用户信息:");
+                        if(ui>=0)lines.push(cu.slice(ui).replace(/\s+$/,""));
+                        return lines.join("\n");
+                }catch(e){
+                        console.warn("[Sync] basic_info 合并失败(忽略):",e);
+                        return String(curText||"");
+                }
+        }
+        globalThis.__phoneParseBasicInfo=__phoneParseBasicInfo;
+        globalThis.__phoneMergeBasicInfo=__phoneMergeBasicInfo;
+        // 孤儿回填：回填源=楼层 chat_history target ∪ 世界书 basic_info 条目；phone_data 缺失的联系人/群聊种回角色变量
         async function __phoneBackfillPhoneData(reason){
                 try{
                         const targets=__phoneCollectHistoryTargets();
-                        if(targets.private.size===0&&targets.group.size===0)return{added:0};
+                        const want={private:new Map,group:new Map}; // name -> nickname(可空)
+                        for(const name of targets.private)want.private.set(name,"");
+                        for(const name of targets.group)want.group.set(name,"");
+                        try{
+                                const wb=getCharWorldbookNames&&getCharWorldbookNames("current")?.primary;
+                                if(wb){
+                                        const entries=await getWorldbook(wb);
+                                        const bi=entries&&entries.find(x=>x.name===__BI_ENTRY_NAME);
+                                        if(bi&&bi.content){
+                                                const p=__phoneParseBasicInfo(bi.content);
+                                                for(const r of p.roles){if(!want.private.has(r.name))want.private.set(r.name,r.nickname||"")}
+                                                for(const g of p.groups){if(!want.group.has(g.name))want.group.set(g.name,"")}
+                                        }
+                                }
+                        }catch(e){console.warn("[Sync] 读取 basic_info 回填源失败(忽略):",e)}
+                        if(want.private.size===0&&want.group.size===0)return{added:0};
                         const vars=getVariables({type:"character"})||{};
                         const pd=vars.phone_data&&typeof vars.phone_data==="object"?vars.phone_data:null;
                         const chars=Array.isArray(pd&&pd.characters)?pd.characters:[];
@@ -2808,14 +2873,14 @@ try{
                         groups.forEach(g=>{const n=String(g&&g.name||"").trim();if(n)known.add(n)});
                         let added=0;
                         const newChars=[];
-                        for(const name of targets.private){
+                        for(const [name,nick] of want.private){
                                 if(known.has(name))continue;
                                 known.add(name);
-                                newChars.push({id:`char_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,nickname:"",avatar:"",chatBg:"",dynamicBg:"",onlineStyle:""});
+                                newChars.push({id:`char_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,nickname:nick,avatar:"",chatBg:"",dynamicBg:"",onlineStyle:""});
                                 added++;
                         }
                         const newGroups=[];
-                        for(const name of targets.group){
+                        for(const [name] of want.group){
                                 if(known.has(name))continue;
                                 known.add(name);
                                 newGroups.push({id:`group_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,avatar:"",mainMembers:[],otherMembers:"",description:"",chatBg:""});
@@ -2824,7 +2889,8 @@ try{
                         if(added===0)return{added:0};
                         const next=pd&&pd.user&&Array.isArray(pd.characters)?{...pd,characters:[...chars,...newChars],groups:[...groups,...newGroups]}:{user:{id:"user",name:String(SillyTavern?.name1||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:"",state:"在线"},characters:newChars,groups:newGroups,randomAvatars:[],backgrounds:[],map:{name:"",districts:[]}};
                         await updateVariablesWith(v=>({...v,phone_data:next}),{type:"character"});
-                        console.info("[Sync] 孤儿联系人已回填到 phone_data:",reason||"auto",Array.from(targets.private).filter(n=>!chars.some(c=>String(c&&c.name||"").trim()===n)).concat(Array.from(targets.group)),"新增",added);
+                        console.info("[Sync] 孤儿联系人已回填到 phone_data:",reason||"auto","新增",added,[...newChars.map(c=>c.name),...newGroups.map(g=>g.name)].join(","));
+                        try{await __phoneSyncAfterWrite(reason||"backfill")}catch(e){}
                         return{added,names:[...newChars.map(c=>c.name),...newGroups.map(g=>g.name)]};
                 }catch(e){
                         console.warn("[Sync] 孤儿回填失败(忽略):",e);
