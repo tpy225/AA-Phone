@@ -1121,7 +1121,7 @@ ${Mn}
 		},[...de[22]||(de[22]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-user" 
 		},null,-1)])]),(0,e.createElementVNode)("div",{
-			class:"header-icon",onClick:De=>{const nm=A.value&&A.value.name;nm&&globalThis.__phoneEditContact?globalThis.__phoneEditContact(nm):toastr.error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")}
+			class:"header-icon",onClick:De=>{const nm=A.value&&A.value.name;nm&&(pe.__settingsSelectCharacterName=nm,pe.settingsTargetView="characters",pe.activeApp="settings")}
 		},[(0,e.createElementVNode)("i",{
 			class:"fas fa-ellipsis-v" 
 		})])])]),(0,e.createCommentVNode)(" Profile Modal "),oe.value&&I.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
@@ -1932,7 +1932,7 @@ ${ue}
 		},[(0,e.createElementVNode)("i",{
 			class:"fas fa-users" 
 		},null,-1)]),(0,e.createElementVNode)("div",{
-			class:"header-icon",onClick:be=>{const nm=A.value&&A.value.name;nm&&globalThis.__phoneEditGroup?globalThis.__phoneEditGroup(nm):toastr.error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")}
+			class:"header-icon",onClick:be=>{const nm=A.value&&A.value.name;nm&&(pe.__settingsSelectGroupName=nm,pe.settingsTargetView="characters",pe.activeApp="settings")}
 		},[(0,e.createElementVNode)("i",{
 			class:"fas fa-ellipsis-v" 
 		},null,-1)])])]),(0,e.createCommentVNode)(" Messages "),(0,e.createElementVNode)("div",{

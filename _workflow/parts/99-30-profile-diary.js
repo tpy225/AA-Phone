@@ -689,9 +689,9 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 		},[...N[4]||(N[4]=[(0,e.createElementVNode)("i",{
 			class:"fa-solid fa-eye" 
 		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0),(o.value==="newFriends"?((0,e.openBlock)(),(0,e.createElementBlock)("button",{key:1,class:"nav-btn",title:"\u6DFB\u52A0\u89D2\u8272",onClick:P=>(se.value=null,H.value=!0)},[(0,e.createElementVNode)("i",{class:"fas fa-plus"},null,-1)])):(0,e.createCommentVNode)("v-if",!0)),(0,e.createElementVNode)("button",{
-			class:"nav-btn",title:"\u65B0\u589E\u7FA4\u804A",onClick:()=>{globalThis.__phoneAddGroup?globalThis.__phoneAddGroup():toastr.error("\u6570\u636E\u5C42\u672A\u5C31\u7EEA")}
+			class:"nav-btn",title:"\u65B0\u589E\u7FA4\u804A",onClick:()=>{pe.settingsTargetView="characters",pe.__settingsAutoAddGroup=!0,pe.activeApp="settings"}
 		},[...N[5]||(N[5]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-users"
+			class:"fas fa-user-plus"
 		},null,-1)])])])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
 			key:0 
 		},[i.value?((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,{
@@ -715,7 +715,7 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 		},[(0,e.createElementVNode)("img",{
 			src:P.avatar,class:"chat-avatar" 
 		},null,8,pu),(0,e.createElementVNode)("div",Cu,[(0,e.createElementVNode)("div",mu,[(0,e.createElementVNode)("span",gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",fu,[(0,e.createElementVNode)("button",{
-			class:"card-edit-btn",type:"button",title:"\u7F16\u8F91\u8D44\u6599",onClick:(0,e.withModifiers)(U=>{P.type==="group"?globalThis.__phoneEditGroup&&globalThis.__phoneEditGroup(P.name):globalThis.__phoneEditContact&&globalThis.__phoneEditContact(P.name)},["stop"])
+			class:"card-edit-btn",type:"button",title:"\u7F16\u8F91\u8D44\u6599",onClick:(0,e.withModifiers)(U=>{P.type==="group"?pe.__settingsSelectGroupName=P.name:pe.__settingsSelectCharacterName=P.name,pe.settingsTargetView="characters",pe.activeApp="settings"},["stop"])
 		},[(0,e.createElementVNode)("i",{
 			class:"fas fa-pen" 
 		},null,-1)]),(0,e.createElementVNode)("span",bu,(0,e.toDisplayString)(P.time),1),P.unread>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",vu,(0,e.toDisplayString)(P.unread),1)):(0,e.createCommentVNode)("v-if",!0)])],8,du))),128))],64)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
