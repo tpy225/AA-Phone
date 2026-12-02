@@ -213,7 +213,11 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 						imageUrl:J 
 					}=await(0,Fn.IG.run)(pre,{
 						uploadCharacterName:t.userName 
-					});x.imageUrl=J,globalThis.PF.gallery.add({
+					});{
+						/* 统一版本栈：重生成压栈，旧配图可翻回 */
+						const vs=globalThis.__phoneImgGen.pushVers(x.imageUrl,J,x.versions);vs.vers.length?x.versions=vs.vers:delete x.versions 
+					}
+					x.imageUrl=J,globalThis.PF.gallery.add({
 					url:J,content:String(x.content||"").slice(0,60),prompt:String(j||"") 
 				}),await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u672A\u627E\u5230 dynamicHome \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(F){
@@ -222,6 +226,8 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 					ce.value[v]=!1 
 				} 
 			}
+		},__pfFlip=async(v,g)=>{
+			const x=l.value.posts?.[v];if(!x)return;const J=globalThis.__phoneImgGen.flip(x.versions,x.imageUrl,g);if(!J)return;x.imageUrl=J,await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u914D\u56FE\u7248\u672C") 
 		},B=(0,e.ref)(null),T=(0,e.ref)("");let N=null;const P=v=>{
 			N&&clearTimeout(N),T.value=v,N=setTimeout(()=>{
 				T.value="" 
@@ -358,7 +364,19 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			key:2,src:y(f),class:"post-image-real",alt:"post image",onLoad:Y=>((j,g)=>{
 				const F=g.target;F&&F.naturalWidth&&F.naturalHeight&&(se.value[j]=`${F.naturalWidth} / ${F.naturalHeight}`) 
 			})(D,Y) 
-		},null,40,Ag)):((0,e.openBlock)(),(0,e.createElementBlock)("i",dg)),(0,e.createElementVNode)("div",pg,(0,e.toDisplayString)(f.image),1)],14,ig)):f.prompt?((0,e.openBlock)(),(0,e.createElementBlock)("div",Cg,[(0,e.createElementVNode)("button",{
+		},null,40,Ag)):((0,e.openBlock)(),(0,e.createElementBlock)("i",dg)),(0,e.createElementVNode)("div",pg,(0,e.toDisplayString)(f.image),1),Array.isArray(f.versions)&&f.versions.length>1?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+			key:3,class:"image-version-nav",onClick:x[40]||(x[40]=(0,e.withModifiers)(()=>{},["stop"])) 
+		},[(0,e.createElementVNode)("button",{
+			class:"image-version-btn",type:"button",onClick:(0,e.withModifiers)(Y=>__pfFlip(D,-1),["stop"]) 
+		},[...x[41]||(x[41]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-chevron-left" 
+		},null,-1)])]),(0,e.createElementVNode)("span",{
+			class:"image-version-ind" 
+		},(0,e.toDisplayString)(globalThis.__phoneImgGen.idxOf(f.versions,y(f))+1)+"/"+(0,e.toDisplayString)(f.versions.length),1),(0,e.createElementVNode)("button",{
+			class:"image-version-btn",type:"button",onClick:(0,e.withModifiers)(Y=>__pfFlip(D,1),["stop"]) 
+		},[...x[42]||(x[42]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-chevron-right" 
+		},null,-1)])])],2)):(0,e.createCommentVNode)("v-if",!0)],14,ig)):f.prompt?((0,e.openBlock)(),(0,e.createElementBlock)("div",Cg,[(0,e.createElementVNode)("button",{
 			class:"post-generate-btn",disabled:H(D),onClick:(0,e.withModifiers)(Y=>M(D),["stop"]) 
 		},[H(D)?((0,e.openBlock)(),(0,e.createElementBlock)("i",ug)):((0,e.openBlock)(),(0,e.createElementBlock)("i",gg)),(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(H(D)?"\u751F\u6210\u4E2D...":"\u751F\u6210\u914D\u56FE"),1)],8,mg)])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u52A8\u6001\u64CD\u4F5C "),(0,e.createElementVNode)("div",fg,[(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["action-item",{

@@ -203,7 +203,11 @@ const j0={
 						imageUrl:ie 
 					}=await(0,Fn.IG.run)(pre,{
 						uploadCharacterName:String(ve.name||"") 
-					});ve.imageUrl=ie,globalThis.PF.gallery.add({
+					});{
+						/* 统一版本栈：重生成压栈，旧配图可翻回 */
+						const vs=globalThis.__phoneImgGen.pushVers(ve.imageUrl,ie,ve.versions);vs.vers.length?ve.versions=vs.vers:delete ve.versions 
+					}
+					ve.imageUrl=ie,globalThis.PF.gallery.add({
 						url:ie,content:String(ve.content||"").slice(0,60),prompt:String(L||"") 
 					}),await dt("dynamic",ge)||console.warn("[Dynamic] \u672A\u627E\u5230 dynamic \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(ee){
@@ -212,6 +216,8 @@ const j0={
 					le.value[Be]=!1 
 				} 
 			}
+		},__dyFlip=async(Be,ge)=>{
+			const ve=Le.data?.posts?.[Be];if(!ve)return;const u=globalThis.__phoneImgGen.flip(ve.versions,ve.imageUrl,ge);if(!u)return;ve.imageUrl=u,await dt("dynamic",Le.data)||console.warn("[Dynamic] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u914D\u56FE\u7248\u672C") 
 		},x=(0,e.ref)(!1),f=(Be,ge)=>{
 			if(ge)return o.value.avatar;const ve=(0,Ue.wH)(Be);if(ve)return ve;if(te[Be])return te[Be];const Ve=Be.charCodeAt(0)%X.length;return X[Ve] 
 		},D=(Be,ge)=>ge?o.value.name||"\u6211":(0,Ue.FI)(Be),Y=()=>{
@@ -349,7 +355,19 @@ const j0={
 			key:2,src:q(ve),class:"post-image-real",alt:"post image",onLoad:ae=>((W,L)=>{
 				const k=L.target;k&&k.naturalWidth&&k.naturalHeight&&(ce.value[W]=`${k.naturalWidth} / ${k.naturalHeight}`) 
 			})(Ve,ae) 
-		},null,40,H0)):((0,e.openBlock)(),(0,e.createElementBlock)("i",J0)),(0,e.createElementVNode)("div",K0,(0,e.toDisplayString)(ve.image),1)],14,O0)):ve.prompt?((0,e.openBlock)(),(0,e.createElementBlock)("div",ef,[(0,e.createElementVNode)("button",{
+		},null,40,H0)):((0,e.openBlock)(),(0,e.createElementBlock)("i",J0)),(0,e.createElementVNode)("div",K0,(0,e.toDisplayString)(ve.image),1),Array.isArray(ve.versions)&&ve.versions.length>1?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+			key:3,class:"image-version-nav",onClick:ge[30]||(ge[30]=(0,e.withModifiers)(()=>{},["stop"])) 
+		},[(0,e.createElementVNode)("button",{
+			class:"image-version-btn",type:"button",onClick:(0,e.withModifiers)(ae=>__dyFlip(Ve,-1),["stop"]) 
+		},[...ge[33]||(ge[33]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-chevron-left" 
+		},null,-1)])]),(0,e.createElementVNode)("span",{
+			class:"image-version-ind" 
+		},(0,e.toDisplayString)(globalThis.__phoneImgGen.idxOf(ve.versions,q(ve))+1)+"/"+(0,e.toDisplayString)(ve.versions.length),1),(0,e.createElementVNode)("button",{
+			class:"image-version-btn",type:"button",onClick:(0,e.withModifiers)(ae=>__dyFlip(Ve,1),["stop"]) 
+		},[...ge[34]||(ge[34]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-chevron-right" 
+		},null,-1)])])],2)):(0,e.createCommentVNode)("v-if",!0)],14,O0)):ve.prompt?((0,e.openBlock)(),(0,e.createElementBlock)("div",ef,[(0,e.createElementVNode)("button",{
 			class:"post-generate-btn",disabled:se(Ve),onClick:(0,e.withModifiers)(ae=>v(Ve),["stop"]) 
 		},[se(Ve)?((0,e.openBlock)(),(0,e.createElementBlock)("i",af)):((0,e.openBlock)(),(0,e.createElementBlock)("i",tf)),(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(se(Ve)?"\u751F\u6210\u4E2D...":"\u751F\u6210\u914D\u56FE"),1)],8,nf)])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u4E92\u52A8\u6309\u94AE "),(0,e.createElementVNode)("div",rf,[(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["post-action",{

@@ -383,7 +383,12 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 					imgLoading.value[postIdx]=!0;
 					try{
 						const{imageUrl:du}=await Fn.IG.run(pre,{uploadCharacterName:"不夜城"});
-						post.imageUrl=du;
+					/* 统一版本栈：重生成压栈，旧图可翻回 */
+					{
+						const vs=globalThis.__phoneImgGen.pushVers(post.imageUrl,du,post.versions);
+						vs.vers.length?post.versions=vs.vers:delete post.versions;
+					}
+					post.imageUrl=du;
 					await saveNightPosts(posts.value,null);
 					// 收进共享图库（相机/相册），供百宝汇查看
 					try{
@@ -397,6 +402,15 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 				}finally{
 					imgLoading.value[postIdx]=!1;
 				}
+			}
+
+			/* 统一版本栈：翻阅历史生图版本 */
+			async function flipImage(post,delta){
+				const nu=globalThis.__phoneImgGen.flip(post.versions,post.imageUrl,delta);
+				if(!nu)return;
+				post.imageUrl=nu;
+				await saveNightPosts(posts.value,null);
+				toastr.success("已切换配图版本");
 			}
 
 			async function refresh(){
@@ -507,7 +521,22 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 									disabled:isImgLoading
 								},[
 									h("i",{class:isImgLoading?"fas fa-spinner fa-spin":"fas fa-rotate-right"})
-								])
+								]),
+								// 统一版本栈导航：‹ n/N ›
+								globalThis.__phoneImgGen.versOf(post.versions).length>1?h("div",{class:"image-version-nav"},[
+									h("button",{
+										class:{"image-version-btn":!0,off:!globalThis.__phoneImgGen.canPrev(post.versions,post.imageUrl)},
+										type:"button",
+										onClick:()=>flipImage(post,-1)
+									},[h("i",{class:"fas fa-chevron-left"})]),
+									h("span",{class:"image-version-ind"},
+										(globalThis.__phoneImgGen.idxOf(post.versions,post.imageUrl)+1)+"/"+globalThis.__phoneImgGen.versOf(post.versions).length),
+									h("button",{
+										class:{"image-version-btn":!0,off:!globalThis.__phoneImgGen.canNext(post.versions,post.imageUrl)},
+										type:"button",
+										onClick:()=>flipImage(post,1)
+									},[h("i",{class:"fas fa-chevron-right"})])
+								]):null
 							]):null,
 							!hasImg&&post.prompt?h("button",{
 								class:{"night-gen-img":!0,loading:isImgLoading},
@@ -550,6 +579,10 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 					.night-post-title{font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;}
 					.night-post-content{font-size:12px;line-height:1.6;color:#ccc;}
 					.night-post-image-wrap{position:relative;margin:8px 0;border-radius:8px;overflow:hidden;background:#16162a;}
+                                    .night-post-image-wrap .image-version-nav{position:absolute;left:10px;bottom:10px;z-index:5;display:flex;align-items:center;gap:3px;padding:2px 6px;border-radius:10px;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.16);}
+                                    .night-post-image-wrap .image-version-btn{width:20px;height:20px;border:none;border-radius:8px;background:transparent;color:rgba(255,255,255,0.85);font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+                                    .night-post-image-wrap .image-version-btn.off{opacity:0.35;cursor:default;}
+                                    .night-post-image-wrap .image-version-ind{font-size:10px;color:rgba(255,255,255,0.92);font-weight:700;min-width:24px;text-align:center;line-height:1;}
 					.night-post-image{width:100%;display:block;max-height:240px;object-fit:cover;border-radius:8px;}
 					.night-reroll{position:absolute;top:6px;right:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);border:none;border-radius:50%;color:#22d3ee;font-size:13px;cursor:pointer;backdrop-filter:blur(4px);transition:all 0.15s;}
 					.night-reroll:hover:not(:disabled){background:rgba(34,211,238,0.3);transform:scale(1.1);}

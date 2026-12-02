@@ -1282,24 +1282,11 @@ const nw=(0,Ye.A)(ew,[["__scopeId","data-v-04d4e2aa"]]),tw={
 },ow={
 	class:"url-input-actions" 
 },iw=["disabled"];
+/* 委托 mod-4660 上传单点：统一 png→jpg 转换 / tauri:// 归一化（characterName 兜底保持原 name2||"phone" 行为） */
 async function Cr(a){
-	const r=/^data:([^;]+);base64,(.*)$/.exec(a);
-	if(!r)throw new Error("\u56FE\u7247\u6570\u636E\u683C\u5F0F\u9519\u8BEF");
-	const t=r[1]||"image/png",n=r[2],o=t.includes("jpeg")||t.includes("jpg")?"jpg":t.includes("webp")?"webp":"png",s=String(globalThis.SillyTavern?.name2||"").trim()||"phone",i=new Date,l=($,O=2)=>String($).padStart(O,"0"),c=`${s}_${i.getFullYear()}-${l(i.getMonth()+1)}-${l(i.getDate())}@${l(i.getHours())}h${l(i.getMinutes())}m${l(i.getSeconds())}s${l(i.getMilliseconds(),3)}ms.${o}`,A=globalThis.SillyTavern?.getRequestHeaders?{
-		...globalThis.SillyTavern.getRequestHeaders(),"Content-Type":"application/json" 
-	}:{
-		"Content-Type":"application/json" 
-	},p=await fetch("/api/images/upload",{
-		method:"POST",headers:A,body:JSON.stringify({
-			image:n,format:o,ch_name:s,filename:c 
-		}) 
-	});
-	if(!p.ok)throw new Error(`\u4E0A\u4F20\u5931\u8D25 HTTP ${p.status}`);
-	const C=await p.json().catch(()=>null);
-	let E=String(C?.path||"");
-	if(!E)throw new Error("\u4E0A\u4F20\u5931\u8D25\uFF1A\u672A\u8FD4\u56DE\u8DEF\u5F84");
-	E=(globalThis.__phoneAbsUrl||(q=>q))(E);
-	return E 
+	const s=String(globalThis.SillyTavern?.name2||"").trim()||"phone";
+	if(typeof globalThis.__phoneUploadImage!=="function")throw new Error("上传组件未就绪");
+	return await globalThis.__phoneUploadImage(a,{characterName:s})
 }
 const sw=(0,e.defineComponent)({
 	__name:"UrlInputModal",props:{

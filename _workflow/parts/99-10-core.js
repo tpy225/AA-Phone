@@ -1452,7 +1452,7 @@ const vs={
 	class:"camera-shutter-area" 
 },nl=["aria-label","aria-pressed"],ta="phone_camera_gallery",tl=(0,e.defineComponent)({
 	__name:"index",emits:["back"],setup(a){
-		const r=(0,e.ref)(!1),t=(0,e.ref)(""),n=(0,e.ref)(null),o=(0,e.ref)(!1),s=(0,e.ref)(!1),i=(0,e.ref)(!1),l=(0,e.ref)(!1),c=(0,e.ref)(!1),A=(0,e.ref)(null),p=(0,e.ref)(""),C=(0,e.computed)(()=>String(A.value?.image??"").trim()),E=(0,e.computed)(()=>G(A.value?.prompt)),$=(0,e.ref)(B()),O=(0,e.ref)([]),w=(0,e.ref)(!1),S=(0,e.ref)(h()),Z=(0,e.computed)(()=>{
+		const r=(0,e.ref)(!1),t=(0,e.ref)(""),n=(0,e.ref)(null),o=(0,e.ref)(!1),s=(0,e.ref)(!1),i=(0,e.ref)(!1),l=(0,e.ref)(!1),c=(0,e.ref)(!1),A=(0,e.ref)(null),p=(0,e.ref)(""),pe=(0,e.ref)([]),C=(0,e.computed)(()=>String(A.value?.image??"").trim()),E=(0,e.computed)(()=>G(A.value?.prompt)),$=(0,e.ref)(B()),O=(0,e.ref)([]),w=(0,e.ref)(!1),S=(0,e.ref)(h()),Z=(0,e.computed)(()=>{
 			const v=String(p.value||"").trim();return!!v&&S.value.some(x=>String(x?.url||"").trim()===v) 
 		}),te=((0,e.computed)(()=>{
 			const v=String(S.value?.[0]?.url||"").trim();return v?{
@@ -1575,13 +1575,19 @@ const vs={
 						imageUrl:Ee 
 					}=await igF.run(pre,{
 						uploadCharacterName:"" 
-					});p.value=Ee 
+					});{
+						/* 统一版本栈：重拍压栈，左下角可翻回旧图（仅预览态，保存入图库取当前版本） */
+						const vs=globalThis.__phoneImgGen.pushVers(p.value,Ee,pe.value);pe.value=vs.vers,p.value=Ee 
+					} 
 				}catch(x){
 					console.error("[Camera] \u751F\u56FE\u5931\u8D25:",x),n.value=x instanceof Error?`\u751F\u56FE\u5931\u8D25: ${x.message}`:"\u751F\u56FE\u5931\u8D25: \u672A\u77E5\u9519\u8BEF" 
 				}finally{
 					s.value=!1 
 				} 
 			}else n.value="\u8BE5\u7ED3\u679C\u6CA1\u6709 prompt\uFF0C\u65E0\u6CD5\u751F\u56FE" 
+		}
+		function __cvFlip(d){
+			const u=globalThis.__phoneImgGen.flip(pe.value,p.value,d);u&&(p.value=u) 
 		}
 		return(v,x)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
 			class:"camera-app",onClick:se 
@@ -1703,7 +1709,23 @@ const vs={
 			class:"fas fa-image camera-placeholder-icon" 
 		},null,-1),(0,e.createElementVNode)("div",{
 			class:"camera-placeholder-text" 
-		},"\u76F8\u673A\u9884\u89C8\u533A",-1)])])),C.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},"\u76F8\u673A\u9884\u89C8\u533A",-1)])])),pe.value.length>1?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+			key:2,class:"image-version-nav camera-version-nav",onClick:x[30]||(x[30]=(0,e.withModifiers)(()=>{},["stop"])) 
+		},[(0,e.createElementVNode)("button",{
+			class:(0,e.normalizeClass)(["image-version-btn",{
+				off:!globalThis.__phoneImgGen.canPrev(pe.value,p.value) 
+			}]),type:"button","aria-label":"\u4E0A\u4E00\u5F20",onClick:x[31]||(x[31]=(0,e.withModifiers)(()=>__cvFlip(-1),["stop"])) 
+		},[...x[33]||(x[33]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-chevron-left" 
+		},null,-1)])]),(0,e.createElementVNode)("span",{
+			class:"image-version-ind" 
+		},(0,e.toDisplayString)(globalThis.__phoneImgGen.idxOf(pe.value,p.value)+1)+"/"+(0,e.toDisplayString)(pe.value.length),1),(0,e.createElementVNode)("button",{
+			class:(0,e.normalizeClass)(["image-version-btn",{
+				off:!globalThis.__phoneImgGen.canNext(pe.value,p.value) 
+			}]),type:"button","aria-label":"\u4E0B\u4E00\u5F20",onClick:x[32]||(x[32]=(0,e.withModifiers)(()=>__cvFlip(1),["stop"])) 
+		},[...x[34]||(x[34]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-chevron-right" 
+		},null,-1)])])],2)):(0,e.createCommentVNode)("v-if",!0),C.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
 			key:3,class:(0,e.normalizeClass)(["camera-caption",{
 				expanded:l.value 
 			}]),role:"button",tabindex:"0",onClick:(0,e.withModifiers)(M,["stop"]) 
@@ -2557,6 +2579,30 @@ globalThis.__phoneMsgToYaml=__phoneMsgToYaml;
 globalThis.__phoneMsgPromptText=__phoneMsgPromptText;
 globalThis.__phoneMsgNorm=__phoneMsgNorm;
 globalThis.__phoneMsgQuotePrev=__phoneMsgQuotePrev;
+// ===== 图片版本栈统一约定：聊天内所有 AI 生图/重roll 入口（现有+未来新增）必须经 __phoneImgVersNext 维护版本，
+//       YAML 侧统一写 vers 数组（>1 条才落盘），本地侧统一写 versions；禁止各入口自写内联版本逻辑 =====
+function __phoneImgVersNext(prevUrl,nextUrl,existing){
+	const vers=(Array.isArray(existing)?existing:[]).filter(q=>typeof q==="string"&&q);
+	const prev=String(prevUrl||"").trim(),next=String(nextUrl||"").trim();
+	if(!next)return{
+		vers:[],current:"" 
+	};
+	if(prev&&!vers.includes(prev))vers.push(prev);
+	vers.includes(next)||vers.push(next);
+	return{
+		vers:vers.length>1?vers:[],current:next 
+	} 
+}
+globalThis.__phoneImgVersNext=__phoneImgVersNext;
+// 统一版本栈读取接口：所有入口一律经此操作版本（参数=版本数组, 当前URL），未来加减功能只改这里
+globalThis.__phoneImgGen={
+	pushVers:__phoneImgVersNext,
+	versOf(v){return Array.isArray(v)?v.filter(q=>typeof q=="string"&&q):[]},
+	idxOf(v,cur){const a=this.versOf(v),i=a.indexOf(cur);return i>=0?i:a.length-1},
+	flip(v,cur,delta){const a=this.versOf(v);if(a.length<2)return null;const i=this.idxOf(v,cur)+delta;return i<0||i>=a.length?null:a[i]},
+	canPrev(v,cur){return this.versOf(v).length>1&&this.idxOf(v,cur)>0},
+	canNext(v,cur){const a=this.versOf(v);return a.length>1&&this.idxOf(v,cur)<a.length-1}
+};
 // ===== S0-1 平台门面：环境差异（宿主文档/窗口、绝对URL、CSRF、安全落盘、图库）单出口 =====
 // 挂 globalThis（词法名 PF 已被 settings 组件占用，不可重复声明）
 globalThis.PF={

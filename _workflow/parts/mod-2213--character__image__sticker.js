@@ -127,7 +127,7 @@ Object.assign(globalThis.__wkMods,{2213(a,r,t){
 				...G,type:"text",content:m.c 
 			};
 			case"image":return{
-				...G,type:"image",content:m.c,description:m.desc,prompt:m.prompt??null 
+				...G,type:"image",content:m.c,description:m.desc,prompt:m.prompt??null,versions:Array.isArray(m.vers)?m.vers.filter(q=>typeof q=="string"&&q):[] 
 			};
 			case"sticker":return{
 				...G,type:"sticker",content:m.c 

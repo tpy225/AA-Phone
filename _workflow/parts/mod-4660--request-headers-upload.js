@@ -7,14 +7,42 @@ Object.assign(globalThis.__wkMods,{4660(a,r,t){
 			"Content-Type":"application/json" 
 		} 
 	}
+	/* png→jpg 上传转换：png 体积大，上传前用 canvas 转成 jpeg（白底压平透明通道，质量 0.85）。
+	   可通过设置键 phone_other_img_jpg=false 关闭；jpg/webp/gif 不转（gif 有动画），失败回退原图。 */
+	async function __pngToJpg(dataUrl){
+		return await new Promise(res=>{
+			try{
+				const img=new Image();
+				img.onload=()=>{try{
+					const cv=document.createElement("canvas");
+					cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+					const ctx=cv.getContext("2d");
+					ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+					ctx.drawImage(img,0,0);
+					res(cv.toDataURL("image/jpeg",.85))
+				}catch(e){res(dataUrl)}};
+				img.onerror=()=>res(dataUrl);
+				img.src=dataUrl
+			}catch(e){res(dataUrl)}
+		})
+	}
+	function __jpgEnabled(){
+		try{
+			const g=globalThis.PhoneStore,v=g&&typeof g.get=="function"?g.get("phone_other_img_jpg"):localStorage.getItem("phone_other_img_jpg");
+			if(v===!1||v==="false")return!1
+		}catch(e){}
+		return!0
+	}
 	async function o(s,i){
+		let __src=String(s??"");
+		if(__jpgEnabled()&&/^data:image\/png;/i.test(__src))__src=await __pngToJpg(__src);
 		const{
 			mime:l,base64:c 
 		}=(function(w){
 			const S=String(w??"").match(/^data:([^;]+);base64,(.*)$/);if(!S)throw new Error("\u56FE\u7247\u6570\u636E\u683C\u5F0F\u9519\u8BEF\uFF08\u4E0D\u662F data:*;base64,\uFF09");return{
 				mime:S[1]||"image/png",base64:S[2]||"" 
 			} 
-		})(s);
+		})(__src);
 		if(!c)throw new Error("\u56FE\u7247\u6570\u636E\u4E3A\u7A7A");
 		const A=(function(w){
 			const S=String(w??"").toLowerCase();return S.includes("image/jpeg")||S.includes("image/jpg")?"jpg":S.includes("image/webp")?"webp":(S.includes("image/png"),"png") 
@@ -41,5 +69,6 @@ Object.assign(globalThis.__wkMods,{4660(a,r,t){
 	}
 	t.r(r),t.d(r,{
 		uploadImageDataUrlToSillyTavern:()=>o 
-	}) 
+	});
+	try{globalThis.__phoneUploadImage=o}catch(e){} 
 }});
