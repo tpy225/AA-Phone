@@ -299,11 +299,11 @@ const Cc={
 				sent:a.msg.isMe,received:!a.msg.isMe,"group-message":a.isGroup&&!a.msg.isMe,"recalled-message":a.msg.type==="recalled" 
 			}]) 
 		},[(0,e.createCommentVNode)(" \u64A4\u56DE\u6309\u94AE - \u672A\u6301\u4E45\u5316\u4EC5\u672C\u6B21\u53EF\u64A4\uFF0C\u5DF2\u6301\u4E45\u5316\u53CC\u65B9\u5747\u53EF\u7F16\u8F91/\u5220\u9664 "),((a.msg.isMe&&a.msg.isNewMessage)||a.msg.tavern)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
-			key:0,class:(0,e.normalizeClass)(["recall-btn",a.msg.isMe?"":"recall-btn--r"]),title:"\u64A4\u56DE",onClick:i 
+			key:0,class:"recall-btn",title:"\u64A4\u56DE",onClick:i
 		},[...u[16]||(u[16]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-undo-alt" 
+			class:"fas fa-pen"
 		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),(a.msg.tavern&&(a.msg.type==="text"||a.msg.type==="quote"))?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
-			key:18,class:(0,e.normalizeClass)(["edit-btn",a.msg.isMe?"edit-btn--l":""]),title:"\u7F16\u8F91",onClick:(0,e.withModifiers)(__oE,["stop"]) 
+			key:18,class:"edit-btn",title:"\u7F16\u8F91",onClick:(0,e.withModifiers)(__oE,["stop"]) 
 		},[...u[56]||(u[56]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-pen" 
 		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),a.msg.isMe?(0,e.createCommentVNode)("v-if",!0):((0,e.openBlock)(),(0,e.createElementBlock)("div",{
@@ -1153,9 +1153,9 @@ ${Mn}
 		},[(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["function-item",{
 				active:!1 
-			}]),onClick:de[52]||(de[52]=De=>J("reroll")) 
-		},[...de[53]||(de[53]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-dice" 
+			}]),onClick:de[69]||(de[69]=De=>J("reroll"))
+		},[...de[70]||(de[70]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-redo-alt"
 		},null,-1),(0,e.createElementVNode)("span",null,"\u91CDroll\u6700\u540E\u56DE\u590D",-1)])],2),(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["function-item",{
 				active:G.value==="sticker" 
@@ -1501,11 +1501,11 @@ const Wp=(0,Ye.A)(Up,[["__scopeId","data-v-12bb407c"]]),Pp={
 				sent:a.msg.isMe,received:!a.msg.isMe,"recalled-message":a.msg.type==="recalled" 
 			}]) 
 		},[(0,e.createCommentVNode)(" \u64A4\u56DE\u6309\u94AE - \u672A\u6301\u4E45\u5316\u4EC5\u672C\u6B21\u53EF\u64A4\uFF0C\u5DF2\u6301\u4E45\u5316\u53CC\u65B9\u5747\u53EF\u7F16\u8F91/\u5220\u9664 "),((a.msg.isMe&&a.msg.isNewMessage)||a.msg.tavern)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
-			key:0,class:(0,e.normalizeClass)(["recall-btn",a.msg.isMe?"":"recall-btn--r"]),title:"\u64A4\u56DE",onClick:s 
+			key:0,class:"recall-btn",title:"\u64A4\u56DE",onClick:s
 		},[...le[1]||(le[1]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-undo-alt" 
+			class:"fas fa-pen"
 		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),(a.msg.tavern&&(a.msg.type==="text"||a.msg.type==="quote"))?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
-			key:18,class:(0,e.normalizeClass)(["edit-btn",a.msg.isMe?"edit-btn--l":""]),title:"\u7F16\u8F91",onClick:(0,e.withModifiers)(le[7]||(le[7]=()=>a.msg.id&&t("edit",a.msg.id)),["stop"]) 
+			key:18,class:"edit-btn",title:"\u7F16\u8F91",onClick:(0,e.withModifiers)(le[7]||(le[7]=()=>a.msg.id&&t("edit",a.msg.id)),["stop"]) 
 		},[...le[8]||(le[8]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-pen" 
 		},null,-1)])])):(0,e.createCommentVNode)("v-if",!0),a.msg.isMe?(0,e.createCommentVNode)("v-if",!0):((0,e.openBlock)(),(0,e.createElementBlock)("div",_p,[(0,e.createElementVNode)("img",{
@@ -1926,9 +1926,9 @@ ${ue}
 		},null,8,VC)]),(0,e.createElementVNode)("div",DC,[oe.value?.name?((0,e.openBlock)(),(0,e.createElementBlock)("div",SC,(0,e.toDisplayString)(oe.value.name),1)):(0,e.createCommentVNode)("v-if",!0),Q[12]||(Q[12]=(0,e.createStaticVNode)('<div class="message-content typing-content" data-v-c81a319a><div class="typing-indicator" data-v-c81a319a><span class="typing-dot" data-v-c81a319a></span><span class="typing-dot" data-v-c81a319a></span><span class="typing-dot" data-v-c81a319a></span></div></div>',1))])])):(0,e.createCommentVNode)("v-if",!0)],512),(0,e.createCommentVNode)(" Function Bar "),le.value&&p.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",zC,[(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["function-item",{
 				active:!1 
-			}]),onClick:Q[34]||(Q[34]=be=>Ee("reroll")) 
-		},[...Q[35]||(Q[35]=[(0,e.createElementVNode)("i",{
-			class:"fas fa-dice" 
+			}]),onClick:Q[36]||(Q[36]=be=>Ee("reroll"))
+		},[...Q[37]||(Q[37]=[(0,e.createElementVNode)("i",{
+			class:"fas fa-redo-alt"
 		},null,-1),(0,e.createElementVNode)("span",null,"\u91CDroll\u6700\u540E\u56DE\u590D",-1)])],2),(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["function-item",{
 				active:P.value==="sticker" 
