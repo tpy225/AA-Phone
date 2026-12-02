@@ -651,9 +651,22 @@ onlineStyle: \u63CF\u8FF0\u8BE5\u89D2\u8272\u5728\u7F51\u7EDC\u793E\u4EA4\u4E2D\
 					if(pe.__settingsAutoAddGroup){
 						if(pe.__settingsAutoAddGroup=!1,u.value)return void re();
 						v();
-						// 修复：autoAddGroup 入口数据层可能未就绪，v() 回退可能拿到空骨架
+						// 修复：autoAddGroup 入口必须确保 ie.value 有真实数据
+						// initPhoneData 的 k() 同步从 chat 读 phone_data，可能是空骨架
+						// __phoneLoadData 是 async 不能同步调 —— 直接照搬它的同步核心逻辑
 						if(!ie.value||(!ie.value.characters?.length&&!ie.value.groups?.length)){
-							try{const _nld=globalThis.__phoneLoadData&&globalThis.__phoneLoadData();if(_nld&&(_nld.characters?.length||_nld.groups?.length))ie.value=_nld}catch(_e){console.warn("[Settings] autoAddGroup 重试失败:",_e)}
+							try{
+								const _cv=getVariables({type:"character"})||{},_legacy=_cv.phone_data&&typeof _cv.phone_data==="object"?_cv.phone_data:null;
+								if(_legacy&&(_legacy.characters?.length||_legacy.groups?.length)){
+									const _pd=JSON.parse(JSON.stringify(_legacy));
+									!_pd.user&&(_pd.user={id:"user",name:"用户"});
+									if(!Array.isArray(_pd.characters))_pd.characters=[];
+									if(!Array.isArray(_pd.groups))_pd.groups=[];
+									_pd.characters.forEach(c=>{if(c&&typeof c.isFriend==="undefined")c.isFriend=true});
+									ie.value=_pd;
+									console.info("[Settings] autoAddGroup: 已从角色级变量迁移手机数据")
+								}
+							}catch(_e){console.warn("[Settings] autoAddGroup 同步迁移失败:",_e)}
 						}
 						x(),re();
 					}
