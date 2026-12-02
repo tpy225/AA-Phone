@@ -2733,8 +2733,8 @@ try{
 			pe.refreshTick=(pe.refreshTick||0)+1;
 			pe.chat.activeConversationId=null;
 			pe.chat.showProfile=false;
-			pe.activeApp="home";
 			try{So()}catch(e){}
+			try{window.dispatchEvent(new Event("aa-phone-refresh"))}catch(e){}
 			console.info("[Refresh] 手机数据已刷新:",reason||"manual","tick="+pe.refreshTick);
 		}catch(e){
 			console.warn("[Refresh] 手机刷新失败:",e)

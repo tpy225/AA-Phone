@@ -795,10 +795,10 @@ const Ad={
 						},je.push(un) 
 					});p.value=je,console.info("[ChatDetail] Loaded",De.length,"floors,",je.length,"messages for",de) 
 				}else p.value=[],le.value=null,console.info("[ChatDetail] No messages found for",de);pe.pendingShareMessage&&(p.value.push(pe.pendingShareMessage),console.info("[ChatDetail] Added pending share message:",pe.pendingShareMessage),pe.pendingShareMessage=null) 
-			}else p.value=[],le.value=null;Q() 
+			}else p.value=[],le.value=null;Q()
 		},{
-			immediate:!0 
-		});const be=()=>{
+			immediate:!0
+		});try{let __swT=0;eventOn(tavern_events.MESSAGE_SWIPED,()=>{const now=Date.now();if(now-__swT<300)return;__swT=now;const id=pe.chat.activeConversationId;if(!id||!A.value||A.value.type!=="single")return;const cur=id;pe.chat.activeConversationId=null,(0,e.nextTick)(()=>{pe.chat.activeConversationId=cur})})}catch(__e){}const be=()=>{
 			if(!C.value.trim())return;const he=n();E.value?(p.value.push({
 				id:Date.now().toString(),content:C.value,time:he,isMe:!0,type:"quote",quote:{
 					name:E.value.name,type:E.value.type,content:E.value.content 
@@ -1723,10 +1723,10 @@ const la=(0,Ye.A)(hC,[["__scopeId","data-v-284ecdaf"]]),BC={
 						},Se.push(ae) 
 					});C.value=Se,console.info("[GroupChatDetail] Loaded",be.length,"floors,",Se.length,"messages for",Q) 
 				}else C.value=[],console.info("[GroupChatDetail] No messages found for",Q) 
-			}else C.value=[];m() 
+			}else C.value=[];m()
 		},{
-			immediate:!0 
-		});const u=()=>{
+			immediate:!0
+		});try{let __swTg=0;eventOn(tavern_events.MESSAGE_SWIPED,()=>{const now=Date.now();if(now-__swTg<300)return;__swTg=now;const id=pe.chat.activeConversationId;if(!id||!A.value||A.value.type!=="group")return;const cur=id;pe.chat.activeConversationId=null,(0,e.nextTick)(()=>{pe.chat.activeConversationId=cur})})}catch(__e){}const u=()=>{
 			if(!p.value)return void toastr.warning("\u4F60\u4E0D\u5728\u8BE5\u7FA4\u804A\u4E2D\uFF0C\u65E0\u6CD5\u53D1\u8A00");if(!E.value.trim())return;const I=n();$.value?(C.value.push({
 				id:Date.now().toString(),content:E.value,time:I,isMe:!0,type:"quote",quote:{
 					name:$.value.name,type:$.value.type,content:$.value.content 
