@@ -493,6 +493,17 @@
       return true;
     }catch(e){console.warn('[AA] legacy migrate failed:',e);return false;}
   };
+  // 内置默认图本地化：默认头像/壁纸/背景库原先用 catbox 外链，受限网络直接加载失败。
+  // 这些图已随扩展打包在 assets/defaults/，按文件名精确映射；只认内置图，用户自传/其它外链不受影响。
+  var __AA_LOCAL_ASSETS=["wd52xn","c3qnwf","r08d2g","arh2ub","7eb3q3","o5ana8","0ihdnf","8zru9e","n4uy3d","hx3w9g","8ro986","frcl2b","90nlol","0vj486","nytecs","c6x295","3l9m1t","99nn6m","vb4v46","cjkuqo","c2hsr6"];
+  globalThis.__aaLocalAsset=function(u){
+    try{
+      var m=/^https?:\/\/files\.catbox\.moe\/([a-z0-9]+)\.(?:jpe?g|png|webp|gif)$/i.exec(String(u==null?"":u));
+      if(!m)return "";
+      var n=m[1].toLowerCase();
+      return __AA_LOCAL_ASSETS.indexOf(n)>=0?"/scripts/extensions/third-party/AA-Phone/assets/defaults/"+n+".jpg":"";
+    }catch(e){return ""}
+  };
   // 存量图片地址归一化：把写死本机回环 host 的绝对 URL（http://127.0.0.1:8000/...）剥成相对路径，换设备访问不再 404
   globalThis.__aaNormalizePhoneUrls=async function(){
     /* v1.0.24 存量地址统一迁移为 ST 服务器绝对 URL：
@@ -507,7 +518,7 @@
       const cur=__varsRead({type:'character'})||{};
       const pd=cur.phone_data;
       if(!pd||typeof pd!=='object')return false;
-      if(pd._urlAbs25)return false;
+      if(pd._urlLocal26)return false;
       let changed=!1;
       const __tauri=/^(tauri|asset|file):\/\/[^/]+\/?/i;
       /* 旧设备上传的图片是写死本机 host 的绝对地址（http://127.0.0.1:8000 / http://localhost:PORT），换设备必 404 */
@@ -516,13 +527,15 @@
         if(Array.isArray(o))return o.map(walk);
         if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=walk(o[k]);return r;}
         if(typeof o==='string'){
+          var __la=globalThis.__aaLocalAsset&&globalThis.__aaLocalAsset(o);
+          if(__la){changed=!0;return __origin+__la;}
           if(__tauri.test(o)){changed=!0;return __origin+"/"+o.replace(__tauri,"");}
           if(__local.test(o)){changed=!0;return o.replace(__local,__origin);}
           if(/^\/(?!\/)/.test(o)){changed=!0;return __origin+o;}
         }
         return o;
       };
-      const npd=walk(pd);npd._urlAbs25=!0;
+      const npd=walk(pd);npd._urlAbs25=!0;npd._urlLocal26=!0;
       const next=Object.assign({},cur,{phone_data:npd});
       const li=cur.phone_character_live_images;
       if(li&&typeof li==='object')next.phone_character_live_images=walk(li);

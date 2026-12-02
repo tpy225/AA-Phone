@@ -2832,6 +2832,13 @@ try{
         function __phoneSkeleton(){
                 return {user:__phoneSkeletonUser(),characters:[],groups:[],randomAvatars:[],backgrounds:[],map:{name:"",districts:[]}};
         }
+        // 内置默认图本地化：catbox 默认头像/壁纸/背景库 → 扩展内 assets（受限网络也能显示）
+        function __phoneLocalizeDefaults(o){
+                if(typeof o==="string")return (globalThis.__aaLocalAsset&&globalThis.__aaLocalAsset(o))||o;
+                if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=__phoneLocalizeDefaults(o[i]);return o}
+                if(o&&typeof o==="object"){for(const k in o)o[k]=__phoneLocalizeDefaults(o[k]);return o}
+                return o;
+        }
         // 归一化：补默认字段；isFriend 缺省视为好友（兼容迁移的旧数据）；墓碑字段丢弃
         function __phoneNormalize(pd){
                 const p=pd&&typeof pd==="object"?pd:{};
@@ -2844,6 +2851,7 @@ try{
                 p.characters.forEach(c=>{if(c&&typeof c==="object"&&typeof c.isFriend==="undefined")c.isFriend=true});
                 p.groups.forEach(g=>{if(g&&typeof g==="object"&&typeof g.isFriend==="undefined")g.isFriend=true});
                 delete p.deleted;
+                __phoneLocalizeDefaults(p);
                 return p;
         }
         // 唯一真源读取：聊天级；空则一次性从角色级迁移（幂等，角色级数据保留不删）
