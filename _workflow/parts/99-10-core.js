@@ -2904,6 +2904,17 @@ try{
         }
         globalThis.__phoneParseBasicInfo=__phoneParseBasicInfo;
         globalThis.__phoneMergeBasicInfo=__phoneMergeBasicInfo;
+        // 从酒馆当前 user 人设构建手机用户卡：name=name1、bio=persona 描述（avatar/昵称/邮箱等留给手机自定义）
+        function __phoneBuildUserFromPersona(){
+                let persona="";
+                try{
+                        const pu=(typeof ST!=="undefined"&&ST.powerUserSettings)||{};
+                        persona=String(pu.persona_description||"").trim();
+                        if(!persona&&pu.persona_descriptions&&pu.default_persona){const pd2=pu.persona_descriptions[pu.default_persona];persona=String(pd2&&pd2.description||"").trim()}
+                }catch(e){}
+                return {id:"user",name:String((typeof ST!=="undefined"&&ST.name1)||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:persona,state:"在线"};
+        }
+        globalThis.__phoneBuildUserFromPersona=__phoneBuildUserFromPersona;
         // phone_data 并集合并（保存防覆盖）：base=变量现值（含回填数据），overlay=设置页副本；同角色 overlay 优先，base 独有保留，overlay 新增追加
         function __phoneMergePhoneData(base,overlay){
                 const b=base&&typeof base==="object"?base:{};
@@ -2927,7 +2938,7 @@ try{
                 };
                 (Array.isArray(b.groups)?b.groups:[]).forEach(g=>putg(g,!1));
                 (Array.isArray(o.groups)?o.groups:[]).forEach(g=>putg(g,!0));
-                return {...b,...o,characters:chars,groups:groups,user:o.user&&typeof o.user==="object"?o.user:(b.user&&typeof b.user==="object"?b.user:{id:"user",name:String(SillyTavern?.name1||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:"",state:"在线"})};
+                return {...b,...o,characters:chars,groups:groups,user:o.user&&typeof o.user==="object"?o.user:(b.user&&typeof b.user==="object"?b.user:__phoneBuildUserFromPersona())};
         }
         globalThis.__phoneMergePhoneData=__phoneMergePhoneData;
         // 孤儿回填：回填源=楼层 chat_history target ∪ 世界书 basic_info 条目；phone_data 缺失的联系人/群聊种回角色变量
@@ -2973,8 +2984,16 @@ try{
                                 added++;
                         }
                         const needRepair=pd&&!(pd.user&&typeof pd.user==="object");
-                        if(added===0&&!needRepair)return{added:0};
-                        const baseUser=pd&&pd.user&&typeof pd.user==="object"?pd.user:{id:"user",name:String(SillyTavern?.name1||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:"",state:"在线"};
+                        // persona 跟随：name/bio 与酒馆当前 persona 不一致也算需修复（avatar/昵称等保留手机自定义）
+                        const personaUser0=__phoneBuildUserFromPersona();
+                        let personaDrift=!1;
+                        if(pd&&pd.user&&typeof pd.user==="object"){
+                                if(pd.user.name!==personaUser0.name){pd.user.name=personaUser0.name;personaDrift=!0}
+                                if(personaUser0.bio&&pd.user.bio!==personaUser0.bio){pd.user.bio=personaUser0.bio;personaDrift=!0}
+                        }
+                        if(added===0&&!needRepair&&!personaDrift)return{added:0};
+                        const personaUser=personaUser0;
+                        const baseUser=pd&&pd.user&&typeof pd.user==="object"?pd.user:personaUser;
                         const next=pd?{...pd,user:baseUser,characters:[...chars,...newChars],groups:[...groups,...newGroups]}:{user:baseUser,characters:newChars,groups:newGroups,randomAvatars:[],backgrounds:[],map:{name:"",districts:[]}};
                         await updateVariablesWith(v=>({...v,phone_data:next}),{type:"character"});
                         console.info("[Sync] 孤儿联系人已回填到 phone_data:",reason||"auto","新增",added,[...newChars.map(c=>c.name),...newGroups.map(g=>g.name)].join(","));
