@@ -771,9 +771,9 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			}]),type:"button",role:"tab","aria-selected":o.value==="newFriends",onClick:N[1]||(N[1]=P=>s("newFriends")) 
 		},[(0,e.createElementVNode)("span",Ru,[N[9]||(N[9]=(0,e.createElementVNode)("i",{
 			class:"fas fa-user-plus" 
-		},null,-1)),K.value.length?((0,e.openBlock)(),(0,e.createElementBlock)("span",Ou,(0,e.toDisplayString)(K.value.length),1)):(0,e.createCommentVNode)("v-if",!0)]),N[10]||(N[10]=(0,e.createElementVNode)("span",{
+		},null,-1)),K.value.length?((0,e.openBlock)(),(0,e.createElementBlock)("span",Ou,(0,e.toDisplayString)(K.value.length),1)):(0,e.createCommentVNode)("v-if",!0)]),(0,e.createElementVNode)("span",{
 			class:"bottom-tab-label" 
-		},"\u65B0\u670B\u53CB",-1))],10,Lu)]),(0,e.createVNode)(ou,{
+		},"\u65B0\u670B\u53CB",-1)],10,Lu)]),(0,e.createVNode)(ou,{
 			visible:H.value,"onUpdate:visible":N[2]||(N[2]=P=>H.value=P),"default-name":se.value?.name||"","fallback-avatar":R.value,"avatar-pool":p.value,onConfirm:M 
 		},null,8,["visible","default-name","fallback-avatar","avatar-pool"])],4),[[e.vShow,!(0,e.unref)(pe).chat.activeConversationId&&!c.value]]),(0,e.createCommentVNode)(" \u6839\u636E\u804A\u5929\u7C7B\u578B\u663E\u793A\u4E0D\u540C\u8BE6\u60C5\u9875 "),(0,e.unref)(pe).chat.activeConversationId&&le.value==="single"&&!(0,e.unref)(pe).chat.showProfile?((0,e.openBlock)(),(0,e.createBlock)(Wp,{
 			key:0 
