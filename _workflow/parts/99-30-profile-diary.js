@@ -248,10 +248,10 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			const x=y(v);var f;x?q(x):(f=v.id,B.value===f?B.value=null:B.value=f) 
 		},q=v=>{
 			Ft(v) 
-		};return(v,x)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",Ym,[(0,e.createCommentVNode)(" \u52A0\u8F7D\u72B6\u6001\u906E\u7F69 "),(0,e.createVNode)(e.Transition,{
+		};return(v,x)=>((0,e.createElementBlock)("div",Ym,[(0,e.createCommentVNode)(" \u52A0\u8F7D\u72B6\u6001\u906E\u7F69 "),(0,e.createVNode)(e.Transition,{
 			name:"fade" 
 		},{
-			default:(0,e.withCtx)(()=>[s.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",Gm,[(0,e.createElementVNode)("div",{
+			default:(0,e.withCtx)(()=>[s.value?((0,e.createElementBlock)("div",Gm,[(0,e.createElementVNode)("div",{
 				class:"loading-spinner" 
 			},[x[11]||(x[11]=(0,e.createElementVNode)("i",{
 				class:"fas fa-spinner fa-spin" 
@@ -263,7 +263,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 		}),(0,e.createCommentVNode)(" \u9519\u8BEF\u63D0\u793A "),(0,e.createVNode)(e.Transition,{
 			name:"slide-down" 
 		},{
-			default:(0,e.withCtx)(()=>[i.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+			default:(0,e.withCtx)(()=>[i.value?((0,e.createElementBlock)("div",{
 				key:0,class:"error-toast",onClick:x[0]||(x[0]=f=>i.value=null) 
 			},[x[13]||(x[13]=(0,e.createElementVNode)("i",{
 				class:"fas fa-exclamation-triangle" 
@@ -326,13 +326,13 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			class:"stat-item",onClick:x[4]||(x[4]=f=>P("\u67E5\u770B\u83B7\u8D5E")) 
 		},[(0,e.createElementVNode)("span",Qm,(0,e.toDisplayString)(w(O.value.likes)),1),x[24]||(x[24]=(0,e.createElementVNode)("span",{
 			class:"stat-label" 
-		},"\u83B7\u8D5E",-1))])])])]),(0,e.createCommentVNode)(" \u6807\u7B7E\u5207\u6362 "),(0,e.createElementVNode)("div",Zm,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(S.value,f=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},"\u83B7\u8D5E",-1))])])])]),(0,e.createCommentVNode)(" \u6807\u7B7E\u5207\u6362 "),(0,e.createElementVNode)("div",Zm,[((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(S.value,f=>((0,e.createElementBlock)("div",{
 			key:f.key,class:(0,e.normalizeClass)(["tab-item",{
 				active:Z.value===f.key 
 			}]),onClick:D=>Z.value=f.key 
 		},[(0,e.createElementVNode)("i",{
 			class:(0,e.normalizeClass)(f.icon) 
-		},null,2),(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(f.label),1)],10,Hm))),128))]),(0,e.createCommentVNode)(" \u52A8\u6001\u65F6\u95F4\u7EBF "),(0,e.createElementVNode)("div",Jm,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(le.value,(f,D)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},null,2),(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(f.label),1)],10,Hm))),128))]),(0,e.createCommentVNode)(" \u52A8\u6001\u65F6\u95F4\u7EBF "),(0,e.createElementVNode)("div",Jm,[((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(le.value,(f,D)=>((0,e.createElementBlock)("div",{
 			key:f.id,class:"post-card",style:(0,e.normalizeStyle)({
 				animationDelay:.08*D+"s" 
 			}) 
@@ -344,15 +344,15 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			class:"post-more",onClick:x[5]||(x[5]=Y=>P("\u66F4\u591A\u64CD\u4F5C")) 
 		},[...x[28]||(x[28]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-ellipsis-h" 
-		},null,-1)])])]),(0,e.createCommentVNode)(" \u52A8\u6001\u5185\u5BB9 "),(0,e.createElementVNode)("div",og,(0,e.toDisplayString)(f.content),1),(0,e.createCommentVNode)(" \u52A8\u6001\u914D\u56FE - \u906E\u7F69\u6A21\u5F0F\uFF08\u4E0E\u52A8\u6001\u5217\u8868\u4E00\u81F4\uFF09 "),f.image||f.imageUrl?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},null,-1)])])]),(0,e.createCommentVNode)(" \u52A8\u6001\u5185\u5BB9 "),(0,e.createElementVNode)("div",og,(0,e.toDisplayString)(f.content),1),(0,e.createCommentVNode)(" \u52A8\u6001\u914D\u56FE - \u906E\u7F69\u6A21\u5F0F\uFF08\u4E0E\u52A8\u6001\u5217\u8868\u4E00\u81F4\uFF09 "),f.image||f.imageUrl?((0,e.createElementBlock)("div",{
 			key:0,class:(0,e.normalizeClass)(["post-image",{
 				"show-caption":B.value===f.id,"has-real-image":!!y(f) 
 			}]),style:(0,e.normalizeStyle)(R(D)),onClick:Y=>G(f) 
-		},[f.prompt?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+		},[f.prompt?((0,e.createElementBlock)("button",{
 			key:0,class:"post-image-generate-btn",disabled:H(D),title:y(f)?"\u91CD\u65B0\u751F\u6210\u914D\u56FE":"\u751F\u6210\u914D\u56FE",onClick:(0,e.withModifiers)(Y=>M(D),["stop"]) 
-		},[H(D)?((0,e.openBlock)(),(0,e.createElementBlock)("i",lg)):((0,e.openBlock)(),(0,e.createElementBlock)("i",{
+		},[H(D)?((0,e.createElementBlock)("i",lg)):((0,e.createElementBlock)("i",{
 			key:0,class:(0,e.normalizeClass)(y(f)?"fas fa-redo":"fas fa-magic") 
-		},null,2))],8,sg)):(0,e.createCommentVNode)("v-if",!0),y(f)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+		},null,2))],8,sg)):(0,e.createCommentVNode)("v-if",!0),y(f)?((0,e.createElementBlock)("button",{
 			key:1,class:"post-image-save-btn",title:"\u4FDD\u5B58\u5230\u56FE\u5E93",onClick:(0,e.withModifiers)(Y=>(j=>{
 				const g=y(j);if(!g)return void toastr.warning("\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const F=globalThis.PF.gallery.add({
 					url:g,content:String(j?.image??"").trim() 
@@ -360,11 +360,11 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			})(f),["stop"]) 
 		},[...x[29]||(x[29]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-bookmark" 
-		},null,-1)])],8,cg)):(0,e.createCommentVNode)("v-if",!0),y(f)?((0,e.openBlock)(),(0,e.createElementBlock)("img",{
+		},null,-1)])],8,cg)):(0,e.createCommentVNode)("v-if",!0),y(f)?((0,e.createElementBlock)("img",{
 			key:2,src:y(f),class:"post-image-real",alt:"post image",onLoad:Y=>((j,g)=>{
 				const F=g.target;F&&F.naturalWidth&&F.naturalHeight&&(se.value[j]=`${F.naturalWidth} / ${F.naturalHeight}`) 
 			})(D,Y) 
-		},null,40,Ag)):((0,e.openBlock)(),(0,e.createElementBlock)("i",dg)),(0,e.createElementVNode)("div",pg,(0,e.toDisplayString)(f.image),1),Array.isArray(f.versions)&&f.versions.length>1?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},null,40,Ag)):((0,e.createElementBlock)("i",dg)),(0,e.createElementVNode)("div",pg,(0,e.toDisplayString)(f.image),1),Array.isArray(f.versions)&&f.versions.length>1?((0,e.createElementBlock)("div",{
 			key:3,class:"image-version-nav",onClick:x[40]||(x[40]=(0,e.withModifiers)(()=>{},["stop"])) 
 		},[(0,e.createElementVNode)("button",{
 			class:"image-version-btn",type:"button",onClick:(0,e.withModifiers)(Y=>__pfFlip(D,-1),["stop"]) 
@@ -376,9 +376,9 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			class:"image-version-btn",type:"button",onClick:(0,e.withModifiers)(Y=>__pfFlip(D,1),["stop"]) 
 		},[...x[42]||(x[42]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-chevron-right" 
-		},null,-1)])])],2)):(0,e.createCommentVNode)("v-if",!0)],14,ig)):f.prompt?((0,e.openBlock)(),(0,e.createElementBlock)("div",Cg,[(0,e.createElementVNode)("button",{
+		},null,-1)])])],2)):(0,e.createCommentVNode)("v-if",!0)],14,ig)):f.prompt?((0,e.createElementBlock)("div",Cg,[(0,e.createElementVNode)("button",{
 			class:"post-generate-btn",disabled:H(D),onClick:(0,e.withModifiers)(Y=>M(D),["stop"]) 
-		},[H(D)?((0,e.openBlock)(),(0,e.createElementBlock)("i",ug)):((0,e.openBlock)(),(0,e.createElementBlock)("i",gg)),(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(H(D)?"\u751F\u6210\u4E2D...":"\u751F\u6210\u914D\u56FE"),1)],8,mg)])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u52A8\u6001\u64CD\u4F5C "),(0,e.createElementVNode)("div",fg,[(0,e.createElementVNode)("div",{
+		},[H(D)?((0,e.createElementBlock)("i",ug)):((0,e.createElementBlock)("i",gg)),(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(H(D)?"\u751F\u6210\u4E2D...":"\u751F\u6210\u914D\u56FE"),1)],8,mg)])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u52A8\u6001\u64CD\u4F5C "),(0,e.createElementVNode)("div",fg,[(0,e.createElementVNode)("div",{
 			class:(0,e.normalizeClass)(["action-item",{
 				active:f.liked 
 			}]),onClick:Y=>(j=>{
@@ -410,7 +410,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			class:"action-item",onClick:x[7]||(x[7]=Y=>P("\u5DF2\u6536\u85CF")) 
 		},[...x[33]||(x[33]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-bookmark" 
-		},null,-1)])])]),(0,e.createCommentVNode)(" \u8BC4\u8BBA\u533A "),f.commentList&&f.commentList.length>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",yg,[(0,e.createElementVNode)("div",kg,[x[34]||(x[34]=(0,e.createElementVNode)("span",null,"\u70ED\u95E8\u8BC4\u8BBA",-1)),(0,e.createElementVNode)("span",Eg,"\u5171 "+(0,e.toDisplayString)(f.comments)+" \u6761",1)]),((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(f.commentList,(Y,j)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},null,-1)])])]),(0,e.createCommentVNode)(" \u8BC4\u8BBA\u533A "),f.commentList&&f.commentList.length>0?((0,e.createElementBlock)("div",yg,[(0,e.createElementVNode)("div",kg,[x[34]||(x[34]=(0,e.createElementVNode)("span",null,"\u70ED\u95E8\u8BC4\u8BBA",-1)),(0,e.createElementVNode)("span",Eg,"\u5171 "+(0,e.toDisplayString)(f.comments)+" \u6761",1)]),((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(f.commentList,(Y,j)=>((0,e.createElementBlock)("div",{
 			key:`${Y?.author||""}_${j}`,class:"comment-item" 
 		},[(0,e.createElementVNode)("div",wg,[(0,e.createElementVNode)("img",{
 			src:(0,e.unref)(Ue.wH)(Y.author),class:"comment-avatar",alt:"Commenter" 
@@ -424,7 +424,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			class:"comment-action",onClick:x[9]||(x[9]=(0,e.withModifiers)(g=>P("\u70B9\u8D5E\u8BC4\u8BBA"),["stop"])) 
 		},[...x[36]||(x[36]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-heart" 
-		},null,-1),(0,e.createTextVNode)(" \u8D5E ",-1)])])])])]))),128))])):(0,e.createCommentVNode)("v-if",!0)],4))),128))]),(0,e.createCommentVNode)(" \u5E95\u90E8\u5BFC\u822A "),(0,e.createElementVNode)("div",Mg,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(te.value,f=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},null,-1),(0,e.createTextVNode)(" \u8D5E ",-1)])])])])]))),128))])):(0,e.createCommentVNode)("v-if",!0)],4))),128))]),(0,e.createCommentVNode)(" \u5E95\u90E8\u5BFC\u822A "),(0,e.createElementVNode)("div",Mg,[((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(te.value,f=>((0,e.createElementBlock)("div",{
 			key:f.key,class:(0,e.normalizeClass)(["nav-item",{
 				active:X.value===f.key 
 			}]),onClick:D=>(Y=>{
@@ -432,10 +432,10 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 			})(f.key) 
 		},[(0,e.createElementVNode)("div",Tg,[(0,e.createElementVNode)("i",{
 			class:(0,e.normalizeClass)(f.icon) 
-		},null,2)]),(0,e.createElementVNode)("span",jg,(0,e.toDisplayString)(f.label),1),f.key==="notification"?((0,e.openBlock)(),(0,e.createElementBlock)("div",Yg,"3")):(0,e.createCommentVNode)("v-if",!0)],10,Ig))),128))]),(0,e.createCommentVNode)(" Toast \u63D0\u793A "),(0,e.createVNode)(e.Transition,{
+		},null,2)]),(0,e.createElementVNode)("span",jg,(0,e.toDisplayString)(f.label),1),f.key==="notification"?((0,e.createElementBlock)("div",Yg,"3")):(0,e.createCommentVNode)("v-if",!0)],10,Ig))),128))]),(0,e.createCommentVNode)(" Toast \u63D0\u793A "),(0,e.createVNode)(e.Transition,{
 			name:"toast" 
 		},{
-			default:(0,e.withCtx)(()=>[T.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",Gg,[(0,e.createElementVNode)("div",Ug,[x[37]||(x[37]=(0,e.createElementVNode)("i",{
+			default:(0,e.withCtx)(()=>[T.value?((0,e.createElementBlock)("div",Gg,[(0,e.createElementVNode)("div",Ug,[x[37]||(x[37]=(0,e.createElementVNode)("i",{
 				class:"fas fa-check-circle toast-icon" 
 			},null,-1)),(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(T.value),1)])])):(0,e.createCommentVNode)("v-if",!0)]),_:1 
 		})])) 
@@ -486,7 +486,7 @@ const sr=(0,Ye.A)(Wg,[["__scopeId","data-v-601069f2"]]),Pg={
 			A.value&&n("confirm",{
 				name:String(o.value||"").trim(),nickname:String(s.value||"").trim(),onlineStyle:String(i.value||"").trim(),avatarUrl:String(l.value||"").trim(),email:String(E1.value||"").trim(),bio:String(B1.value||"").trim(),state:String(X1.value||"").trim(),chatBg:String(D1.value||"").trim(),dynamicBg:String(V1.value||"").trim() 
 			}) 
-		};return(O,w)=>a.visible?((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		};return(O,w)=>a.visible?((0,e.createElementBlock)("div",{
 			key:0,class:"nf-overlay",onClick:(0,e.withModifiers)(p,["self"]) 
 		},[(0,e.createElementVNode)("div",Pg,[(0,e.createElementVNode)("div",{
 			class:"nf-header" 
@@ -512,11 +512,11 @@ const sr=(0,Ye.A)(Wg,[["__scopeId","data-v-601069f2"]]),Pg={
 			class:"nf-btn",type:"button",onClick:E 
 		},"\u4F7F\u7528")])]),(0,e.createElementVNode)("div",Xg,[w[8]||(w[8]=(0,e.createElementVNode)("div",{
 			class:"nf-avatars-title" 
-		},"\u5934\u50CF\u5E93",-1)),a.avatarPool.length?((0,e.openBlock)(),(0,e.createElementBlock)("div",Zg,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(a.avatarPool,(S,Z)=>((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+		},"\u5934\u50CF\u5E93",-1)),a.avatarPool.length?((0,e.createElementBlock)("div",Zg,[((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(a.avatarPool,(S,Z)=>((0,e.createElementBlock)("button",{
 			key:Z,class:"nf-avatars-item",type:"button",title:S,onClick:te=>C(S) 
 		},[(0,e.createElementVNode)("img",{
 			src:S,alt:"avatar",loading:"lazy",decoding:"async" 
-		},null,8,Jg)],8,Hg))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Qg,"\u5934\u50CF\u5E93\u4E3A\u7A7A"))]),(0,e.createElementVNode)("div",Kg,[w[9]||(w[9]=(0,e.createElementVNode)("label",{
+		},null,8,Jg)],8,Hg))),128))])):((0,e.createElementBlock)("div",Qg,"\u5934\u50CF\u5E93\u4E3A\u7A7A"))]),(0,e.createElementVNode)("div",Kg,[w[9]||(w[9]=(0,e.createElementVNode)("label",{
 			class:"nf-label" 
 		},"\u59D3\u540D",-1)),(0,e.withDirectives)((0,e.createElementVNode)("input",{
 			"onUpdate:modelValue":w[1]||(w[1]=S=>o.value=S),class:"nf-input",type:"text",placeholder:"\u81EA\u52A8\u586B\u5145",autocomplete:"off" 
@@ -697,7 +697,7 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			}
 		},B=()=>{
 			pe.chat.showProfile=!1,console.info("[Chat] Profile closed") 
-		};return(T,N)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",iu,[(0,e.withDirectives)((0,e.createElementVNode)("div",{
+		};return(T,N)=>((0,e.createElementBlock)("div",iu,[(0,e.withDirectives)((0,e.createElementVNode)("div",{
 			class:"chat-list-view",style:(0,e.normalizeStyle)(r.value) 
 		},[(0,e.createElementVNode)("div",su,[(0,e.createElementVNode)("div",{
 			class:"nav-left" 
@@ -705,41 +705,41 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			class:"nav-back",title:"\u8FD4\u56DE",onClick:t 
 		},[...N[3]||(N[3]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-chevron-left" 
-		},null,-1)])])]),(0,e.createElementVNode)("span",lu,(0,e.toDisplayString)(oe.value),1),(0,e.createElementVNode)("div",cu,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+		},null,-1)])])]),(0,e.createElementVNode)("span",lu,(0,e.toDisplayString)(oe.value),1),(0,e.createElementVNode)("div",cu,[o.value==="messages"?((0,e.createElementBlock)("button",{
 			key:0,class:(0,e.normalizeClass)(["nav-btn",{
 				active:i.value 
 			}]),title:"\u5077\u770B",onClick:O 
 		},[...N[4]||(N[4]=[(0,e.createElementVNode)("i",{
 			class:"fa-solid fa-eye"
-		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0)])])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,-1)])],2)):(0,e.createCommentVNode)("v-if",!0)])])]),(0,e.createElementVNode)("div",Au,[o.value==="messages"?((0,e.createElementBlock)(e.Fragment,{
 			key:0 
-		},[i.value?((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,{
+		},[i.value?((0,e.createElementBlock)(e.Fragment,{
 			key:1 
-		},(0,e.renderList)(X.value,P=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},(0,e.renderList)(X.value,P=>((0,e.createElementBlock)("div",{
 			key:P.id,class:"chat-list-item",onClick:U=>(h=>{
 				c.value=h 
 			})(P) 
-		},[(0,e.createElementVNode)("div",hu,[P.kind==="private"?((0,e.openBlock)(),(0,e.createElementBlock)("div",Bu,[(0,e.createElementVNode)("img",{
+		},[(0,e.createElementVNode)("div",hu,[P.kind==="private"?((0,e.createElementBlock)("div",Bu,[(0,e.createElementVNode)("img",{
 			src:Z(S(P.target)[0]),class:"peek-avatar peek-avatar-back" 
 		},null,8,yu),(0,e.createElementVNode)("img",{
 			src:Z(S(P.target)[1]),class:"peek-avatar peek-avatar-front" 
-		},null,8,ku)])):((0,e.openBlock)(),(0,e.createElementBlock)("img",{
+		},null,8,ku)])):((0,e.createElementBlock)("img",{
 			key:1,src:P.avatar,class:"chat-avatar" 
-		},null,8,Eu))]),(0,e.createElementVNode)("div",wu,[(0,e.createElementVNode)("div",Fu,[(0,e.createElementVNode)("span",Nu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Vu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Du,[(0,e.createElementVNode)("span",Su,(0,e.toDisplayString)(P.time),1),P.unread?((0,e.openBlock)(),(0,e.createElementBlock)("div",zu)):(0,e.createCommentVNode)("v-if",!0)])],8,xu))),128)):((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,{
+		},null,8,Eu))]),(0,e.createElementVNode)("div",wu,[(0,e.createElementVNode)("div",Fu,[(0,e.createElementVNode)("span",Nu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Vu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Du,[(0,e.createElementVNode)("span",Su,(0,e.toDisplayString)(P.time),1),P.unread?((0,e.createElementBlock)("div",zu)):(0,e.createCommentVNode)("v-if",!0)])],8,xu))),128)):((0,e.createElementBlock)(e.Fragment,{
 			key:0 
-		},(0,e.renderList)(te.value,P=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},(0,e.renderList)(te.value,P=>((0,e.createElementBlock)("div",{
 			key:P.id,class:"chat-list-item",onClick:U=>(h=>{
 				console.info("[Chat] Open chat:",h.name,h.id),pe.chat.activeConversationId=h.id 
 			})(P) 
 		},[(0,e.createElementVNode)("img",{
 			src:P.avatar,class:"chat-avatar" 
-		},null,8,pu),(0,e.createElementVNode)("div",Cu,[(0,e.createElementVNode)("div",mu,[(0,e.createElementVNode)("span",gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",fu,[(0,e.createVNode)(EcPenBtn,{label:P.name,isGroup:P.type==="group"}),(0,e.createElementVNode)("span",bu,(0,e.toDisplayString)(P.time),1),P.unread>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",vu,(0,e.toDisplayString)(P.unread),1)):(0,e.createCommentVNode)("v-if",!0)])],8,du))),128))],64)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,8,pu),(0,e.createElementVNode)("div",Cu,[(0,e.createElementVNode)("div",mu,[(0,e.createElementVNode)("span",gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",fu,[(0,e.createVNode)(EcPenBtn,{label:P.name,isGroup:P.type==="group"}),(0,e.createElementVNode)("span",bu,(0,e.toDisplayString)(P.time),1),P.unread>0?((0,e.createElementBlock)("div",vu,(0,e.toDisplayString)(P.unread),1)):(0,e.createCommentVNode)("v-if",!0)])],8,du))),128))],64)):((0,e.createElementBlock)(e.Fragment,{
 			key:1 
-		},[K.value.length?((0,e.openBlock)(),(0,e.createElementBlock)("div",Iu,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(K.value,P=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},[K.value.length?((0,e.createElementBlock)("div",Iu,[((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(K.value,P=>((0,e.createElementBlock)("div",{
 			key:P.id,class:"chat-list-item chat-list-item-static" 
 		},[(0,e.createElementVNode)("img",{
 			src:P.avatar,class:"chat-avatar" 
-		},null,8,Tu),(0,e.createElementVNode)("div",ju,[(0,e.createElementVNode)("div",Yu,[(0,e.createElementVNode)("span",Gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Wu,[(0,e.createElementVNode)("span",Pu,(0,e.toDisplayString)(P.time),1),(0,e.createVNode)(EcFriendBtns,{item:P,onAccept:ecAccept,onRemove:ecRemove,onSuggest:ecSuggest})])]))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
+		},null,8,Tu),(0,e.createElementVNode)("div",ju,[(0,e.createElementVNode)("div",Yu,[(0,e.createElementVNode)("span",Gu,(0,e.toDisplayString)(P.name),1)]),(0,e.createElementVNode)("div",Uu,(0,e.toDisplayString)(P.preview),1)]),(0,e.createElementVNode)("div",Wu,[(0,e.createElementVNode)("span",Pu,(0,e.toDisplayString)(P.time),1),(0,e.createVNode)(EcFriendBtns,{item:P,onAccept:ecAccept,onRemove:ecRemove,onSuggest:ecSuggest})])]))),128))])):((0,e.createElementBlock)("div",Mu,[...N[6]||(N[6]=[(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-title" 
 		},"\u6682\u65E0\u65B0\u670B\u53CB",-1),(0,e.createElementVNode)("div",{
 			class:"new-friends-empty-desc" 
@@ -763,12 +763,12 @@ const ou=(0,Ye.A)(ru,[["__scopeId","data-v-74f170fc"]]),iu={
 			class:"bottom-tab-label" 
 		},"\u65B0\u670B\u53CB",-1)],10,Lu)]),(0,e.createVNode)(ou,{
 			visible:H.value,"onUpdate:visible":N[2]||(N[2]=P=>H.value=P),"default-name":se.value?.name||"","fallback-avatar":R.value,"avatar-pool":p.value,onConfirm:M 
-		},null,8,["visible","default-name","fallback-avatar","avatar-pool"]),[[e.vShow,!(0,e.unref)(pe).chat.activeConversationId&&!c.value]]),(0,e.createCommentVNode)(" \u6839\u636E\u804A\u5929\u7C7B\u578B\u663E\u793A\u4E0D\u540C\u8BE6\u60C5\u9875 "),(0,e.unref)(pe).chat.activeConversationId&&le.value==="single"&&!(0,e.unref)(pe).chat.showProfile?((0,e.openBlock)(),(0,e.createBlock)(Wp,{			key:0 
-		})):(0,e.unref)(pe).chat.activeConversationId&&le.value==="group"&&!(0,e.unref)(pe).chat.showProfile?((0,e.openBlock)(),(0,e.createBlock)(um,{
+		},null,8,["visible","default-name","fallback-avatar","avatar-pool"]),[[e.vShow,!(0,e.unref)(pe).chat.activeConversationId&&!c.value]]),(0,e.createCommentVNode)(" \u6839\u636E\u804A\u5929\u7C7B\u578B\u663E\u793A\u4E0D\u540C\u8BE6\u60C5\u9875 "),(0,e.unref)(pe).chat.activeConversationId&&le.value==="single"&&!(0,e.unref)(pe).chat.showProfile?((0,e.createBlock)(Wp,{			key:0 
+		})):(0,e.unref)(pe).chat.activeConversationId&&le.value==="group"&&!(0,e.unref)(pe).chat.showProfile?((0,e.createBlock)(um,{
 			key:1 
-		})):c.value?((0,e.openBlock)(),(0,e.createBlock)(jm,{
+		})):c.value?((0,e.createBlock)(jm,{
 			key:2,kind:c.value.kind,target:c.value.target,onBack:w 
-		},null,8,["kind","target"])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u4E2A\u4EBA\u4E3B\u9875 "),(0,e.unref)(pe).chat.showProfile&&ce.value?((0,e.openBlock)(),(0,e.createBlock)(sr,{
+		},null,8,["kind","target"])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u4E2A\u4EBA\u4E3B\u9875 "),(0,e.unref)(pe).chat.showProfile&&ce.value?((0,e.createBlock)(sr,{
 			key:3,"user-name":ce.value.name,"avatar-url":ce.value.avatar,onBack:B 
 		},null,8,["user-name","avatar-url"])):(0,e.createCommentVNode)("v-if",!0)])) 
 	} 
@@ -830,7 +830,7 @@ const Qu=(0,Ye.A)(Xu,[["__scopeId","data-v-03979619"]]),Zu={
 			c() 
 		}),(0,e.onUnmounted)(()=>{
 			A() 
-		}),(p,C)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",Zu,[(0,e.createCommentVNode)(" \u9876\u90E8\u5BFC\u822A\u680F "),(0,e.createElementVNode)("div",Hu,[(0,e.createElementVNode)("div",{
+		}),(p,C)=>((0,e.createElementBlock)("div",Zu,[(0,e.createCommentVNode)(" \u9876\u90E8\u5BFC\u822A\u680F "),(0,e.createElementVNode)("div",Hu,[(0,e.createElementVNode)("div",{
 			class:"nav-back",onClick:o 
 		},[...C[0]||(C[0]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-chevron-left" 
@@ -840,7 +840,7 @@ const Qu=(0,Ye.A)(Xu,[["__scopeId","data-v-03979619"]]),Zu={
 			class:"diary-divider" 
 		},null,-1)),(0,e.createCommentVNode)(" \u65E5\u8BB0\u6B63\u6587 "),(0,e.createElementVNode)("div",{
 			class:"diary-body",innerHTML:a.diary?.content 
-		},null,8,r0),(0,e.createCommentVNode)(" \u6536\u96C6\u54C1\u5C55\u793A "),a.diary?.collection?((0,e.openBlock)(),(0,e.createElementBlock)("div",o0,[C[4]||(C[4]=(0,e.createElementVNode)("div",{
+		},null,8,r0),(0,e.createCommentVNode)(" \u6536\u96C6\u54C1\u5C55\u793A "),a.diary?.collection?((0,e.createElementBlock)("div",o0,[C[4]||(C[4]=(0,e.createElementVNode)("div",{
 			class:"collection-divider" 
 		},null,-1)),(0,e.createElementVNode)("div",i0,[C[3]||(C[3]=(0,e.createElementVNode)("div",{
 			class:"collection-icon" 
@@ -992,9 +992,9 @@ ${h}</phone_module>`;if((0,Cn.Q)().appendToLastMessage){
 			const y=R.match(/(\d+)月/);return y?y[1]+"\u6708":"" 
 		},se=R=>{
 			const y=R.replace(/<[^>]+>/g,"");return y.length>40?y.substring(0,40)+"...":y 
-		};return(R,y)=>((0,e.openBlock)(),(0,e.createElementBlock)("div",p0,[(0,e.createCommentVNode)(" \u65E5\u8BB0\u8BE6\u60C5\u9875 "),o.value?((0,e.openBlock)(),(0,e.createBlock)(d0,{
+		};return(R,y)=>((0,e.createElementBlock)("div",p0,[(0,e.createCommentVNode)(" \u65E5\u8BB0\u8BE6\u60C5\u9875 "),o.value?((0,e.createBlock)(d0,{
 			key:0,diary:s.value,onBack:oe 
-		},null,8,["diary"])):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,8,["diary"])):((0,e.createElementBlock)(e.Fragment,{
 			key:1 
 		},[(0,e.createCommentVNode)(" \u4E3B\u9875\u9762 "),(0,e.createCommentVNode)(" \u9876\u90E8\u5BFC\u822A\u680F "),(0,e.createElementVNode)("div",{
 			class:"nav-bar" 
@@ -1006,9 +1006,9 @@ ${h}</phone_module>`;if((0,Cn.Q)().appendToLastMessage){
 			class:"nav-title" 
 		},"\u65E5\u8BB0",-1)),y[2]||(y[2]=(0,e.createElementVNode)("div",{
 			class:"nav-placeholder" 
-		},null,-1))]),(0,e.createCommentVNode)(" \u52A0\u8F7D\u72B6\u6001 "),i.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",C0,[...y[3]||(y[3]=[(0,e.createElementVNode)("i",{
+		},null,-1))]),(0,e.createCommentVNode)(" \u52A0\u8F7D\u72B6\u6001 "),i.value?((0,e.createElementBlock)("div",C0,[...y[3]||(y[3]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-spinner fa-spin" 
-		},null,-1),(0,e.createElementVNode)("span",null,"\u52A0\u8F7D\u4E2D...",-1)])])):r.value.length===0?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,-1),(0,e.createElementVNode)("span",null,"\u52A0\u8F7D\u4E2D...",-1)])])):r.value.length===0?((0,e.createElementBlock)(e.Fragment,{
 			key:1 
 		},[(0,e.createCommentVNode)(" \u7A7A\u72B6\u6001 - \u6CA1\u6709\u89D2\u8272 "),y[4]||(y[4]=(0,e.createElementVNode)("div",{
 			class:"empty-state" 
@@ -1018,7 +1018,7 @@ ${h}</phone_module>`;if((0,Cn.Q)().appendToLastMessage){
 			class:"empty-title" 
 		},"\u6682\u65E0\u89D2\u8272"),(0,e.createElementVNode)("div",{
 			class:"empty-desc" 
-		},"\u8BF7\u5148\u5728\u89D2\u8272\u5361\u4E2D\u6DFB\u52A0\u89D2\u8272")],-1))],2112)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},"\u8BF7\u5148\u5728\u89D2\u8272\u5361\u4E2D\u6DFB\u52A0\u89D2\u8272")],-1))],2112)):((0,e.createElementBlock)(e.Fragment,{
 			key:2 
 		},[(0,e.createCommentVNode)(" \u6B63\u5E38\u663E\u793A "),(0,e.createCommentVNode)(" \u89D2\u8272\u9009\u62E9\u533A "),(0,e.createElementVNode)("div",m0,[y[5]||(y[5]=(0,e.createElementVNode)("div",{
 			class:"section-title" 
@@ -1026,7 +1026,7 @@ ${h}</phone_module>`;if((0,Cn.Q)().appendToLastMessage){
 			ref_key:"characterListRef",ref:c,class:(0,e.normalizeClass)(["character-list",{
 				"is-dragging":A.value 
 			}]),onMousedown:S,onMousemove:Z,onMouseup:te,onMouseleave:te 
-		},[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(r.value,M=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},[((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(r.value,M=>((0,e.createElementBlock)("div",{
 			key:M.id,class:(0,e.normalizeClass)(["character-item",{
 				active:n.value?.id===M.id 
 			}]),onClick:B=>(T=>{
@@ -1036,19 +1036,19 @@ ${h}</phone_module>`;if((0,Cn.Q)().appendToLastMessage){
 			class:"character-avatar",style:(0,e.normalizeStyle)({
 				backgroundImage:`url(${M.avatar})` 
 			}) 
-		},null,4),w(M.name)>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",f0,(0,e.toDisplayString)(w(M.name)),1)):(0,e.createCommentVNode)("v-if",!0)]),(0,e.createElementVNode)("div",b0,(0,e.toDisplayString)(M.name),1)],10,g0))),128))],34)]),(0,e.createCommentVNode)(" \u65E5\u8BB0\u5217\u8868 "),n.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",v0,[(0,e.createElementVNode)("div",x0,[(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(n.value.name)+"\u7684\u65E5\u8BB0",1),(0,e.createElementVNode)("span",h0,"\u5171 "+(0,e.toDisplayString)(E.value.length)+" \u7BC7",1)]),E.value.length>0?((0,e.openBlock)(),(0,e.createElementBlock)("div",B0,[((0,e.openBlock)(!0),(0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(E.value,M=>((0,e.openBlock)(),(0,e.createElementBlock)("div",{
+		},null,4),w(M.name)>0?((0,e.createElementBlock)("div",f0,(0,e.toDisplayString)(w(M.name)),1)):(0,e.createCommentVNode)("v-if",!0)]),(0,e.createElementVNode)("div",b0,(0,e.toDisplayString)(M.name),1)],10,g0))),128))],34)]),(0,e.createCommentVNode)(" \u65E5\u8BB0\u5217\u8868 "),n.value?((0,e.createElementBlock)("div",v0,[(0,e.createElementVNode)("div",x0,[(0,e.createElementVNode)("span",null,(0,e.toDisplayString)(n.value.name)+"\u7684\u65E5\u8BB0",1),(0,e.createElementVNode)("span",h0,"\u5171 "+(0,e.toDisplayString)(E.value.length)+" \u7BC7",1)]),E.value.length>0?((0,e.createElementBlock)("div",B0,[((0,e.createElementBlock)(e.Fragment,null,(0,e.renderList)(E.value,M=>((0,e.createElementBlock)("div",{
 			key:M.id,class:"diary-item",onClick:B=>K(M) 
 		},[(0,e.createElementVNode)("div",k0,[(0,e.createElementVNode)("div",E0,(0,e.toDisplayString)(ce(M.date)),1),(0,e.createElementVNode)("div",w0,(0,e.toDisplayString)(H(M.date)),1)]),(0,e.createElementVNode)("div",F0,[(0,e.createElementVNode)("div",N0,(0,e.toDisplayString)(M.date),1),(0,e.createElementVNode)("div",V0,(0,e.toDisplayString)(M.weather),1),(0,e.createElementVNode)("div",D0,(0,e.toDisplayString)(se(M.content)),1)]),y[6]||(y[6]=(0,e.createElementVNode)("div",{
 			class:"diary-arrow" 
 		},[(0,e.createElementVNode)("i",{
 			class:"fas fa-chevron-right" 
-		})],-1))],8,y0))),128))])):((0,e.openBlock)(),(0,e.createElementBlock)("div",S0,[...y[7]||(y[7]=[(0,e.createElementVNode)("span",null,"\u8BE5\u89D2\u8272\u6682\u65E0\u65E5\u8BB0",-1)])]))])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u5E95\u90E8\u6309\u94AE "),n.value?((0,e.openBlock)(),(0,e.createElementBlock)("div",z0,[(0,e.createElementVNode)("button",{
+		})],-1))],8,y0))),128))])):((0,e.createElementBlock)("div",S0,[...y[7]||(y[7]=[(0,e.createElementVNode)("span",null,"\u8BE5\u89D2\u8272\u6682\u65E0\u65E5\u8BB0",-1)])]))])):(0,e.createCommentVNode)("v-if",!0),(0,e.createCommentVNode)(" \u5E95\u90E8\u6309\u94AE "),n.value?((0,e.createElementBlock)("div",z0,[(0,e.createElementVNode)("button",{
 			class:"view-latest-btn",onClick:le,disabled:l.value 
-		},[l.value?((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},[l.value?((0,e.createElementBlock)(e.Fragment,{
 			key:0 
 		},[y[8]||(y[8]=(0,e.createElementVNode)("i",{
 			class:"fas fa-spinner fa-spin" 
-		},null,-1)),y[9]||(y[9]=(0,e.createElementVNode)("span",null,"\u751F\u6210\u4E2D...",-1))],64)):((0,e.openBlock)(),(0,e.createElementBlock)(e.Fragment,{
+		},null,-1)),y[9]||(y[9]=(0,e.createElementVNode)("span",null,"\u751F\u6210\u4E2D...",-1))],64)):((0,e.createElementBlock)(e.Fragment,{
 			key:1 
 		},[y[10]||(y[10]=(0,e.createElementVNode)("i",{
 			class:"fas fa-magic" 
