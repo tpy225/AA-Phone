@@ -2714,7 +2714,6 @@ function __phoneMsgOpsOpen(opts) {
     sheet.textContent = "";
     sheet.appendChild(title);
     if (typeof o.onEdit === "function") { const b = mkRow("编辑", "#333"); b.onclick = showEditor; sheet.appendChild(b); }
-    if (typeof o.onReroll === "function") sheet.appendChild(confirmRow("重roll此回复", "#333", o.onReroll));
     if (typeof o.onDelete === "function") sheet.appendChild(confirmRow("删除", "#d9534f", o.onDelete));
     const cancel = mkRow("取消", "#999"); cancel.onclick = close; sheet.appendChild(cancel);
   };
