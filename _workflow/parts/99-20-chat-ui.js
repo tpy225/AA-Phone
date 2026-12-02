@@ -949,7 +949,7 @@ ${Mn}
 					uploadCharacterName:A.value.name 
 				});await gn(A.value.name,he.tavern,zn=>{
 					if(!zn||typeof zn!="object")throw new Error("chat_history \u5185\u5BB9\u4E3A\u7A7A\u6216\u683C\u5F0F\u9519\u8BEF");if(!Array.isArray(zn.messages))throw new Error("chat_history.messages \u4E0D\u662F\u6570\u7EC4");const Mn=zn.messages[he.tavern.messageIndex];if(!Mn||typeof Mn!="object")throw new Error("\u672A\u627E\u5230\u8981\u66F4\u65B0\u7684\u6D88\u606F");Mn.t="image",Mn.prompt=he.prompt??null,An&&(Mn.desc=An);const vr=globalThis.__phoneImgGen.pushVers(__oPrev,Dn,Mn.vers);vr.vers.length?Mn.vers=vr.vers:delete Mn.vers,Mn.c=Dn 
-				}),he.type="image",he.content=Dn,he.versions=globalThis.__phoneImgGen.pushVers(__oPrev,Dn,he.versions).vers,An&&(he.description=An),toastr.success(sn?"\u5DF2\u91CD\u65B0\u751F\u56FE":"\u751F\u56FE\u5B8C\u6210") 
+				}),he.type="image",he.content=Dn,he.versions=globalThis.__phoneImgGen.pushVers(__oPrev,Dn,he.versions).vers,An&&(he.description=An),p.value=[...p.value],toastr.success(sn?"\u5DF2\u91CD\u65B0\u751F\u56FE":"\u751F\u56FE\u5B8C\u6210") 
 			}catch(un){
 				console.error("[ChatDetail] \u751F\u56FE\u5931\u8D25:",un),toastr.error("\u751F\u56FE\u5931\u8D25: "+(un instanceof Error?un.message:"\u672A\u77E5\u9519\u8BEF")) 
 			}finally{
@@ -957,7 +957,7 @@ ${Mn}
 			} 
 		},__oVSet=async __oP=>{
 			const he=__oP&&__oP.msg,de=__oP&&__oP.url;if(!he||!de)return;if(!he.tavern)return void toastr.error("无法定位该消息所在楼层，不能切换版本");if(!A.value)return;try{
-				const De=__phoneMsgBlockApply(A.value.name,he.tavern,__oData=>{const je=__oData&&Array.isArray(__oData.messages)?__oData.messages[he.tavern.messageIndex]:null;if(!je||typeof je!=="object")throw new Error("未找到该消息");je.c=de;},"private");await setChatMessages([{message_id:he.tavern.messageId,message:De}]);he.content=de,toastr.success("已切换图片版本")
+				const De=__phoneMsgBlockApply(A.value.name,he.tavern,__oData=>{const je=__oData&&Array.isArray(__oData.messages)?__oData.messages[he.tavern.messageIndex]:null;if(!je||typeof je!=="object")throw new Error("未找到该消息");je.c=de;},"private");await setChatMessages([{message_id:he.tavern.messageId,message:De}]);he.content=de,p.value=[...p.value],toastr.success("已切换图片版本")
 			}catch(__oErr){console.error("[ChatDetail] 切换图片版本失败:",__oErr);toastr.error("切换失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
 		},Bn=he=>{
 			const de=p.value.findIndex(De=>De.id===he);if(de===-1)return;const De=p.value[de];
@@ -1806,7 +1806,7 @@ ${ue}
 					}]) 
 				})(A.value.name,I.tavern,L=>{
 					if(!L||typeof L!="object")throw new Error("chat_history \u5185\u5BB9\u4E3A\u7A7A\u6216\u683C\u5F0F\u9519\u8BEF");if(!Array.isArray(L.messages))throw new Error("chat_history.messages \u4E0D\u662F\u6570\u7EC4");const k=L.messages[I.tavern.messageIndex];if(!k||typeof k!="object")throw new Error("\u672A\u627E\u5230\u8981\u66F4\u65B0\u7684\u6D88\u606F");k.t="image",k.prompt=I.prompt??null,Ve&&(k.desc=Ve);const vr=globalThis.__phoneImgGen.pushVers(__oPrevG,W,k.vers);vr.vers.length?k.vers=vr.vers:delete k.vers,k.c=W 
-				}),I.type="image",I.content=W,I.versions=globalThis.__phoneImgGen.pushVers(__oPrevG,W,I.versions).vers,Ve&&(I.description=Ve),toastr.success(ve?"\u5DF2\u91CD\u65B0\u751F\u56FE":"\u751F\u56FE\u5B8C\u6210") 
+				}),I.type="image",I.content=W,I.versions=globalThis.__phoneImgGen.pushVers(__oPrevG,W,I.versions).vers,Ve&&(I.description=Ve),C.value=[...C.value],toastr.success(ve?"\u5DF2\u91CD\u65B0\u751F\u56FE":"\u751F\u56FE\u5B8C\u6210") 
 			}catch(ae){
 				console.error("[GroupChatDetail] \u751F\u56FE\u5931\u8D25:",ae),toastr.error("\u751F\u56FE\u5931\u8D25: "+(ae instanceof Error?ae.message:"\u672A\u77E5\u9519\u8BEF")) 
 			}finally{
@@ -1862,7 +1862,7 @@ ${ue}
 			})
 		},Le=I=>{const Q=C.value.find(be=>be.id===I);Q&&Q.tavern&&(Q.type==="text"||Q.type==="quote")&&j(I)},__oVSetG=async __oP=>{
 			const I=__oP&&__oP.msg,Q=__oP&&__oP.url;if(!I||!Q)return;if(!I.tavern)return void toastr.error("无法定位该消息所在楼层，不能切换版本");if(!A.value)return;try{
-				const be=__phoneMsgBlockApply(A.value.name,I.tavern,__oData=>{const Se=__oData&&Array.isArray(__oData.messages)?__oData.messages[I.tavern.messageIndex]:null;if(!Se||typeof Se!=="object")throw new Error("未找到该消息");Se.c=Q;},"group");await setChatMessages([{message_id:I.tavern.messageId,message:be}]);I.content=Q,toastr.success("已切换图片版本")
+				const be=__phoneMsgBlockApply(A.value.name,I.tavern,__oData=>{const Se=__oData&&Array.isArray(__oData.messages)?__oData.messages[I.tavern.messageIndex]:null;if(!Se||typeof Se!=="object")throw new Error("未找到该消息");Se.c=Q;},"group");await setChatMessages([{message_id:I.tavern.messageId,message:be}]);I.content=Q,C.value=[...C.value],toastr.success("已切换图片版本")
 			}catch(__oErr){console.error("[GroupChatDetail] 切换图片版本失败:",__oErr);toastr.error("切换失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
 		},__oRerollLastG=async()=>{
 			const __oAis=C.value.filter(__oM=>__oM.tavern&&!__oM.isMe&&(__oM.type==="text"||__oM.type==="quote"));

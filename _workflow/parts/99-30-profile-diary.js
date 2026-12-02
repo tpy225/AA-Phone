@@ -217,7 +217,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 						/* 统一版本栈：重生成压栈，旧配图可翻回 */
 						const vs=globalThis.__phoneImgGen.pushVers(x.imageUrl,J,x.versions);vs.vers.length?x.versions=vs.vers:delete x.versions 
 					}
-					x.imageUrl=J,globalThis.PF.gallery.add({
+					x.imageUrl=J,l.value.posts=[...l.value.posts],globalThis.PF.gallery.add({
 					url:J,content:String(x.content||"").slice(0,60),prompt:String(j||"") 
 				}),await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u672A\u627E\u5230 dynamicHome \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(F){
@@ -227,7 +227,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 				} 
 			}
 		},__pfFlip=async(v,g)=>{
-			const x=l.value.posts?.[v];if(!x)return;const J=globalThis.__phoneImgGen.flip(x.versions,x.imageUrl,g);if(!J)return;x.imageUrl=J,await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u914D\u56FE\u7248\u672C") 
+			const x=l.value.posts?.[v];if(!x)return;const J=globalThis.__phoneImgGen.flip(x.versions,x.imageUrl,g);if(!J)return;x.imageUrl=J,l.value.posts=[...l.value.posts],await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u914D\u56FE\u7248\u672C") 
 		},B=(0,e.ref)(null),T=(0,e.ref)("");let N=null;const P=v=>{
 			N&&clearTimeout(N),T.value=v,N=setTimeout(()=>{
 				T.value="" 

@@ -389,6 +389,7 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 						vs.vers.length?post.versions=vs.vers:delete post.versions;
 					}
 					post.imageUrl=du;
+					posts.value=[...posts.value];
 					await saveNightPosts(posts.value,null);
 					// 收进共享图库（相机/相册），供百宝汇查看
 					try{
@@ -409,6 +410,7 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 				const nu=globalThis.__phoneImgGen.flip(post.versions,post.imageUrl,delta);
 				if(!nu)return;
 				post.imageUrl=nu;
+				posts.value=[...posts.value];
 				await saveNightPosts(posts.value,null);
 				toastr.success("已切换配图版本");
 			}

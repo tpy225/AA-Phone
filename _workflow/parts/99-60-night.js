@@ -171,7 +171,7 @@ const ux=(0,Ye.A)(gx,[["__scopeId","data-v-7485b218"]]),fx={
 		},{
 			key:"chat",label:"\u804A\u5929" 
 		}]),c=(0,e.ref)("all"),A=(0,e.computed)(()=>c.value==="all"?i.value:c.value==="live"?i.value.filter(S=>S.status==="\u76F4\u64AD\u4E2D"):i.value),p=S=>S>=1e4?(S/1e4).toFixed(1)+"w":S>=1e3?(S/1e3).toFixed(1)+"k":S.toString(),C=(0,e.ref)({}),E=S=>`${S.name}::${S.title}`,$=S=>!!C.value[E(S)];async function __lvFlip(rm,d){
-			if(!rm)return;const u=globalThis.__phoneImgGen.flip(rm.versions,rm.image,d);if(!u)return;rm.image=u,await dt("liveList",dn.data)||console.warn("[LiveList] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u5C01\u9762\u7248\u672C") 
+			if(!rm)return;const u=globalThis.__phoneImgGen.flip(rm.versions,rm.image,d);if(!u)return;rm.image=u,dn.data&&(dn.data.rooms=[...dn.data.rooms]),await dt("liveList",dn.data)||console.warn("[LiveList] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u5C01\u9762\u7248\u672C") 
 		};async function O(){
 			dn.data=null,dn.loaded=!1,dn.error=null,o.value=!0,s.value=null;try{
 				await Qa(!0),dn.error&&(s.value=dn.error) 
@@ -256,7 +256,7 @@ const ux=(0,Ye.A)(gx,[["__scopeId","data-v-7485b218"]]),fx={
 							/* 统一版本栈：重生成压栈，旧封面可翻回 */
 							const vs=globalThis.__phoneImgGen.pushVers(ce.image,P,ce.versions);vs.vers.length?ce.versions=vs.vers:delete ce.versions 
 						}
-						ce.image=P,await dt("liveList",H)||console.warn("[LiveList] \u672A\u627E\u5230 liveList \u539F\u697C\u5C42\uFF0C\u5C01\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u5C01\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.PF&&globalThis.PF.gallery;if(typeof $t?.add==="function"&&P)$t.add({url:String(P),content:String(ce.title||ce.name||"").slice(0,60),prompt:String(M||"")})}catch($t){}
+						ce.image=P,H.rooms=[...H.rooms],await dt("liveList",H)||console.warn("[LiveList] \u672A\u627E\u5230 liveList \u539F\u697C\u5C42\uFF0C\u5C01\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u5C01\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.PF&&globalThis.PF.gallery;if(typeof $t?.add==="function"&&P)$t.add({url:String(P),content:String(ce.title||ce.name||"").slice(0,60),prompt:String(M||"")})}catch($t){}
 					}catch(N){
 						console.error("[LiveList] \u751F\u56FE\u5931\u8D25:",N),toastr.error("\u751F\u56FE\u5931\u8D25: "+(N instanceof Error?N.message:"\u672A\u77E5\u9519\u8BEF")) 
 					}finally{
@@ -481,7 +481,7 @@ const qx=(0,Ye.A)(Px,[["__scopeId","data-v-9aadda54"]]),_x={
 						/* 统一版本栈：重生成压栈，旧画面可翻回 */
 						const vs=globalThis.__phoneImgGen.pushVers(i.value.image,v,i.value.versions);vs.vers.length?i.value.versions=vs.vers:delete i.value.versions
 					}
-					i.value.image=v,await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u672A\u627E\u5230 live \u539F\u697C\u5C42\uFF0C\u753B\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u753B\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.PF&&globalThis.PF.gallery;if(typeof $t?.add==="function"&&v)$t.add({url:String(v),content:String(i.value.title||i.value.streamer||"").slice(0,60),prompt:String(u||"")})}catch($t){}
+					i.value={...i.value,image:v},await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u672A\u627E\u5230 live \u539F\u697C\u5C42\uFF0C\u753B\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u753B\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.PF&&globalThis.PF.gallery;if(typeof $t?.add==="function"&&v)$t.add({url:String(v),content:String(i.value.title||i.value.streamer||"").slice(0,60),prompt:String(u||"")})}catch($t){}
 				}catch(q){
 					console.error("[LiveRoom] \u751F\u56FE\u5931\u8D25:",q),toastr.error("\u751F\u56FE\u5931\u8D25: "+(q instanceof Error?q.message:"\u672A\u77E5\u9519\u8BEF")) 
 				}finally{
@@ -491,7 +491,7 @@ const qx=(0,Ye.A)(Px,[["__scopeId","data-v-9aadda54"]]),_x={
 		},R=()=>{
 			c.value=!c.value
 		},__lrFlip=async d=>{
-			if(!i.value)return;const v=globalThis.__phoneImgGen.flip(i.value.versions,i.value.image,d);if(!v)return;i.value.image=v,await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u753B\u9762\u7248\u672C")
+			if(!i.value)return;const v=globalThis.__phoneImgGen.flip(i.value.versions,i.value.image,d);if(!v)return;i.value={...i.value,image:v},await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u7248\u672C\u5207\u6362\u672A\u6301\u4E45\u5316"),toastr.success("\u5DF2\u5207\u6362\u753B\u9762\u7248\u672C")
 		},y=()=>{
 			A.value=!A.value,A.value?i.value.likes++:i.value.likes-- 
 		},M=(0,e.ref)(!1);async function B(h){

@@ -2770,6 +2770,78 @@ globalThis.__phoneMsgBlockApply = __phoneMsgBlockApply;
 globalThis.__phoneMsgDropNonMeInBlock = __phoneMsgDropNonMeInBlock;
 globalThis.__phoneMsgOps = { open: __phoneMsgOpsOpen };
 
+;/*O3 手机数据一致性（孤儿回填 + 写后同步）。basic_info 条目唯一写入方是 99-92 的 ha()/设置页逻辑，这里不重建避免格式冲突*/
+try{
+        // 从楼层 chat_history 块收集所有 target（联系人/群聊名），供孤儿回填与聊天列表展示
+        function __phoneCollectHistoryTargets(){
+                const out={private:new Set,group:new Set};
+                try{
+                        const last=getLastMessageId();
+                        if(typeof last!=="number"||last<0)return out;
+                        const rows=getChatMessages(`0-${last}`);
+                        if(!rows||rows.length===0)return out;
+                        const re=/<chat_history\s+target="([^"]+)"\s+type="(private|group)"[^>]*>/g;
+                        for(const row of rows){
+                                const text=String((row&&row.message)||"");
+                                if(!text)continue;
+                                let m;re.lastIndex=0;
+                                while((m=re.exec(text))!==null){
+                                        const name=String(m[1]||"").trim();
+                                        if(!name)continue;
+                                        out[m[2]==="group"?"group":"private"].add(name);
+                                }
+                        }
+                }catch(e){console.warn("[Sync] 收集 chat_history target 失败:",e)}
+                return out;
+        }
+        // 孤儿回填：phone_data.characters/groups 缺少楼层里出现过的 target 时种回角色变量
+        async function __phoneBackfillPhoneData(reason){
+                try{
+                        const targets=__phoneCollectHistoryTargets();
+                        if(targets.private.size===0&&targets.group.size===0)return{added:0};
+                        const vars=getVariables({type:"character"})||{};
+                        const pd=vars.phone_data&&typeof vars.phone_data==="object"?vars.phone_data:null;
+                        const chars=Array.isArray(pd&&pd.characters)?pd.characters:[];
+                        const groups=Array.isArray(pd&&pd.groups)?pd.groups:[];
+                        const known=new Set();
+                        chars.forEach(c=>{const n=String(c&&c.name||"").trim();if(n)known.add(n);const k=String(c&&c.nickname||"").trim();if(k)known.add(k)});
+                        groups.forEach(g=>{const n=String(g&&g.name||"").trim();if(n)known.add(n)});
+                        let added=0;
+                        const newChars=[];
+                        for(const name of targets.private){
+                                if(known.has(name))continue;
+                                known.add(name);
+                                newChars.push({id:`char_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,nickname:"",avatar:"",chatBg:"",dynamicBg:"",onlineStyle:""});
+                                added++;
+                        }
+                        const newGroups=[];
+                        for(const name of targets.group){
+                                if(known.has(name))continue;
+                                known.add(name);
+                                newGroups.push({id:`group_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,avatar:"",mainMembers:[],otherMembers:"",description:"",chatBg:""});
+                                added++;
+                        }
+                        if(added===0)return{added:0};
+                        const next=pd&&pd.user&&Array.isArray(pd.characters)?{...pd,characters:[...chars,...newChars],groups:[...groups,...newGroups]}:{user:{id:"user",name:String(SillyTavern?.name1||"").trim()||"用户",nickname:"",avatar:"",email:"",bio:"",state:"在线"},characters:newChars,groups:newGroups,randomAvatars:[],backgrounds:[],map:{name:"",districts:[]}};
+                        await updateVariablesWith(v=>({...v,phone_data:next}),{type:"character"});
+                        console.info("[Sync] 孤儿联系人已回填到 phone_data:",reason||"auto",Array.from(targets.private).filter(n=>!chars.some(c=>String(c&&c.name||"").trim()===n)).concat(Array.from(targets.group)),"新增",added);
+                        return{added,names:[...newChars.map(c=>c.name),...newGroups.map(g=>g.name)]};
+                }catch(e){
+                        console.warn("[Sync] 孤儿回填失败(忽略):",e);
+                        return{added:0};
+                }
+        }
+        // 写后同步总入口：phone_data 发生任何写入（手动保存/AI加好友）后刷新聊天列表（basic_info 由 99-92 既有逻辑负责）
+        async function __phoneSyncAfterWrite(reason){
+                try{
+                        pe.chat.chatList=(0,Ue.f6)();
+                        console.info("[Sync] 聊天列表已刷新:",reason||"manual");
+                }catch(e){console.warn("[Sync] 聊天列表刷新失败(忽略):",e)}
+        }
+        globalThis.__phoneBackfillPhoneData=__phoneBackfillPhoneData;
+        globalThis.__phoneSyncAfterWrite=__phoneSyncAfterWrite;
+}catch(__e){console.warn("[Sync] 手机数据一致性模块初始化失败:",__e)}
+
 ;/*O3 手机全局刷新（切聊天/手动添加角色/手动刷新共用入口）*/
 try{
 	pe.refreshTick=0;
