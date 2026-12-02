@@ -1849,7 +1849,11 @@ const W6={
 });
 Fe(1302);
 const PF=(0,Ye.A)(WF,[["__scopeId","data-v-66fc3ffb"]]),qF=[{
-	id:"nai-diffusion-4-5-full",name:"NAI Diffusion V4.5 Full (\u6700\u65B0)" 
+	id:"nai-diffusion-5-full",name:"NAI Diffusion V5 Full (\u6700\u65B0)" 
+},{
+	id:"nai-diffusion-5-curated",name:"NAI Diffusion V5 Curated" 
+},{
+	id:"nai-diffusion-4-5-full",name:"NAI Diffusion V4.5 Full" 
 },{
 	id:"nai-diffusion-4-5-curated",name:"NAI Diffusion V4.5 Curated" 
 },{
@@ -2145,7 +2149,7 @@ const PF=(0,Ye.A)(WF,[["__scopeId","data-v-66fc3ffb"]]),qF=[{
 				(0,En.saveNovelAiConfig)(r.value)
 			}catch(__naie){}
 		}
-		const t=(0,e.ref)(!1),n=(0,e.computed)(()=>String(r.value.novelai.model||"").includes("nai-diffusion-4-5"));(0,e.watch)(()=>r.value.novelai.model,()=>{
+		const t=(0,e.ref)(!1),n=(0,e.computed)(()=>/nai-diffusion-(?:4-5|5-)/.test(String(r.value.novelai.model||"")));(0,e.watch)(()=>r.value.novelai.model,()=>{
 			!n.value&&r.value.novelai.characterReferenceEnabled&&(r.value.novelai.characterReferenceEnabled=!1,r.value.novelai.characterReferenceStyleAware&&(r.value.novelai.characterReferenceStyleAware=!1)) 
 		}),(0,e.watch)(()=>r.value.novelai.characterReferenceEnabled,j=>{
 			!j&&r.value.novelai.characterReferenceStyleAware&&(r.value.novelai.characterReferenceStyleAware=!1) 

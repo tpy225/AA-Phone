@@ -3,7 +3,7 @@ Object.assign(globalThis.__wkMods,{920(a,r,t){
 		GEMINI_IMAGE_SIZE_OPTIONS:()=>o,IMAGE_ASPECT_RATIO_OPTIONS:()=>n,getDefaultNovelAiConfig:()=>C,loadNovelAiConfig:()=>H,saveNovelAiConfig:()=>se 
 	});
 	const n=["auto","1:1","2:3","3:2","3:4","4:3","4:5","5:4","9:16","16:9","21:9"],o=["auto","1K","2K","4K"],s="phone_novelai_config",i="novelai",l="none",c={
-		url:"https://image.novelai.net",key:"",model:"nai-diffusion-4-5-full",promptPrefix:"",promptSuffix:"",negativePrompt:"",width:1024,height:1024,steps:28,cfg:5,sampler:"k_euler",scheduler:"karras",seed:-1,ucPreset:0,qualityToggle:!0,autoSmea:!1,decrisper:!1,sm:!1,smDyn:!1,cfgRescale:0,varietyBoost:!1,characterReferenceEnabled:!1,characterReferenceStyleAware:!0,characterReferenceFidelity:.8 
+		url:"https://image.novelai.net",key:"",model:"nai-diffusion-5-full",promptPrefix:"",promptSuffix:"",negativePrompt:"",width:1024,height:1024,steps:28,cfg:5,sampler:"k_euler",scheduler:"karras",seed:-1,ucPreset:0,qualityToggle:!0,autoSmea:!1,decrisper:!1,sm:!1,smDyn:!1,cfgRescale:0,varietyBoost:!1,characterReferenceEnabled:!1,characterReferenceStyleAware:!0,characterReferenceFidelity:.8 
 	},A={
 		url:"",key:"",model:"",promptPrefix:"",promptSuffix:"",aspectRatio:"auto" 
 	},p={

@@ -542,7 +542,7 @@ Object.assign(globalThis.__wkMods,{685(a,r,t){
 		})(d.url);
 		if(!v)throw new Error("\u672A\u914D\u7F6E NovelAI URL");
 		if(!d.key)throw new Error("\u672A\u914D\u7F6E NovelAI Key");
-		const x=d.model||"nai-diffusion-3",f=x.includes("nai-diffusion-4-5"),D=!!d.characterReferenceEnabled,Y=d.characterReferenceStyleAware??!0,j=Math.max(0,Math.min(1,d.characterReferenceFidelity??.8));
+		const x=d.model||"nai-diffusion-3",f=/nai-diffusion-(?:4-5|5-)/.test(x),D=!!d.characterReferenceEnabled,Y=d.characterReferenceStyleAware??!0,j=Math.max(0,Math.min(1,d.characterReferenceFidelity??.8));
 		let g=null;
 		if(d.varietyBoost){
 			const ne=f?58:19,I=u*G/1011712;
