@@ -2906,6 +2906,7 @@ try{
                 await insertOrAssignVariables({phone_data:pd},{type:"chat"});
                 try{await __phoneSyncSnapshot(reason||"save")}catch(e){}
                 try{await __phoneSyncAfterWrite(reason||"save")}catch(e){}
+                try{window.dispatchEvent(new Event("aa-phone-refresh"))}catch(e){}
                 return pd;
         }
         const __norm=s=>String(s==null?"":s).trim();
