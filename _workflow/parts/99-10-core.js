@@ -2920,15 +2920,18 @@ try{
                 if(existing){
                         existing.isFriend=false;
                         existing.nickname=nick||existing.nickname||"";
-                        if(c.avatar)existing.avatar=c.avatar;
+                        const __av=c.avatar||c.avatarUrl;if(__av)existing.avatar=__av;
                         if(c.chatBg)existing.chatBg=c.chatBg;
                         if(c.dynamicBg)existing.dynamicBg=c.dynamicBg;
                         if(c.onlineStyle)existing.onlineStyle=c.onlineStyle;
+                        if(c.email)existing.email=c.email;
+                        if(c.bio)existing.bio=c.bio;
+                        if(c.state)existing.state=c.state;
                         if(!existing.name&&name)existing.name=name;
                         await __phoneSaveData(pd,reason||"add_contact");
                         return {updated:true,name:existing.name};
                 }
-                const nc={id:`char_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,nickname:nick,avatar:c.avatar||"",chatBg:c.chatBg||"",dynamicBg:c.dynamicBg||"",onlineStyle:c.onlineStyle||"",isFriend:false};
+                const nc={id:`char_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,name,nickname:nick,avatar:c.avatar||c.avatarUrl||"",email:c.email||"",bio:c.bio||"",state:c.state||"",chatBg:c.chatBg||"",dynamicBg:c.dynamicBg||"",onlineStyle:c.onlineStyle||"",isFriend:false};
                 pd.characters.push(nc);
                 await __phoneSaveData(pd,reason||"add_contact");
                 return {added:true,name};
