@@ -1399,7 +1399,67 @@ function Ft(a){
 	const s=()=>t.remove();
 	t.onclick=s,o.onclick=i=>{
 		i.stopPropagation(),s() 
-	},t.appendChild(n),t.appendChild(o),(r.body||r.documentElement).appendChild(t) 
+	},t.appendChild(n),t.appendChild(o);
+	/* 查看提示词：可选第二参，非空时渲染底部提示词条（点击展开全文+复制） */
+	const __p=String(typeof arguments[1]=="string"?arguments[1]:"").trim();
+	if(__p){
+		const b=r.createElement("div");
+		b.style.cssText=`
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    max-width: 86vw;
+    width: fit-content;
+    z-index: 2;
+  `;
+		const tg=r.createElement("button");
+		tg.type="button",tg.textContent="\u2139 \u63D0\u793A\u8BCD",tg.style.cssText=`
+    border: none;
+    background: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  `;
+		const pn=r.createElement("div");
+		pn.textContent=__p,pn.style.cssText=`
+    display: none;
+    max-height: 34vh;
+    overflow: auto;
+    background: rgba(20, 20, 26, 0.92);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-top: 8px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+    pointer-events: auto;
+  `;
+		tg.onclick=i=>{
+			i.stopPropagation();
+			const open=pn.style.display==="none";
+			pn.style.display=open?"block":"none",tg.textContent=open?"\u21D5 \u6536\u8D77":"\u2139 \u63D0\u793A\u8BCD" 
+		};
+		const cp=r.createElement("button");
+		cp.type="button",cp.textContent="\u590D\u5236",cp.style.cssText=tg.style.cssText.replace("rgba(255, 255, 255, 0.18)","rgba(90, 140, 220, 0.45)"),cp.style.marginLeft="8px";
+		cp.onclick=async i=>{
+			i.stopPropagation();
+			try{
+				await navigator.clipboard.writeText(__p),cp.textContent="\u5DF2\u590D\u5236",setTimeout(()=>cp.textContent="\u590D\u5236",1200) 
+			}catch(_){
+				cp.textContent="\u590D\u5236\u5931\u8D25" 
+			} 
+		};
+		const row=r.createElement("div");
+		row.style.cssText="display:flex;align-items:center;justify-content:center;",row.appendChild(tg),row.appendChild(cp),b.appendChild(row),b.appendChild(pn),t.appendChild(b),b.onclick=i=>i.stopPropagation();
+	}
+	(r.body||r.documentElement).appendChild(t) 
 }
 var ln=Fe(2178);
 const vs={
@@ -1506,15 +1566,15 @@ const vs={
 		function T(){
 			O.value=[] 
 		}
-		function N(v){
-			Ft(v) 
+		function N(v,g){
+			Ft(v,g) 
 		}
 		function P(){
-			const v=String(p.value||"").trim();v&&N(v) 
+			const v=String(p.value||"").trim();v&&N(v,A.value?.prompt||"") 
 		}
 		function U(v){
 			if(!v||typeof v!="object")return null;const x=String(v.url??"").trim();return x?{
-				url:x,content:String(v.content??"").trim() 
+				url:x,content:String(v.content??"").trim(),prompt:String(v.prompt??"").trim() 
 			}:null 
 		}
 		function h(){
@@ -1555,7 +1615,7 @@ const vs={
 		async function u(){
 			if(i.value)return;const v=String(p.value||"").trim();if(!v)return void(n.value="\u6CA1\u6709\u53EF\u4FDD\u5B58\u7684\u56FE\u7247");const x=h();if(x.some(D=>String(D?.url||"").trim()===v))return toastr.info("\u8BE5\u56FE\u7247\u5DF2\u5728\u56FE\u5E93\u4E2D"),void(S.value=x);const f=C.value;i.value=!0;try{
 				const D=[{
-					url:v,content:f 
+					url:v,content:f,prompt:typeof A.value?.prompt=="string"?A.value.prompt.trim():"" 
 				},...x];d(D),S.value=D,toastr.success("\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93") 
 			}catch(D){
 				console.error("[Camera] \u4FDD\u5B58\u5230\u56FE\u5E93\u5931\u8D25:",D),n.value=D instanceof Error?D.message:"\u4FDD\u5B58\u5931\u8D25" 
@@ -1661,7 +1721,7 @@ const vs={
 			},[...x[22]||(x[22]=[(0,e.createElementVNode)("i",{
 				class:"fas fa-trash" 
 			},null,-1)])],8,ks),(0,e.createElementVNode)("div",{
-				class:"camera-gallery-photo",role:"button",tabindex:"0",onClick:Y=>N(f.url) 
+				class:"camera-gallery-photo",role:"button",tabindex:"0",onClick:Y=>N(f.url,f.prompt) 
 			},[(0,e.createElementVNode)("img",{
 				src:f.url,alt:"gallery",loading:"lazy",decoding:"async",draggable:"false" 
 			},null,8,ws)],8,Es),(0,e.createElementVNode)("div",Fs,(0,e.toDisplayString)(f.content),1)]))),128))]))])):(0,e.createCommentVNode)("v-if",!0)]),_:1 
@@ -2911,7 +2971,8 @@ try{
 ;/*O3 手机全局刷新（切聊天/手动添加角色/手动刷新共用入口）*/
 try{
 	pe.refreshTick=0;
-	function __phoneRefreshAll(reason){
+	async function __phoneRefreshAll(reason){
+		try{globalThis.__phoneBackfillPhoneData&&await globalThis.__phoneBackfillPhoneData("refresh:"+(reason||"manual"))}catch(e){}
 		try{
 			pe.refreshTick=(pe.refreshTick||0)+1;
 			pe.chat.activeConversationId=null;
