@@ -296,7 +296,7 @@ const Cc={
 			class:(0,e.normalizeClass)(["message",{
 				sent:a.msg.isMe,received:!a.msg.isMe,"group-message":a.isGroup&&!a.msg.isMe,"recalled-message":a.msg.type==="recalled" 
 			}]) 
-		},[(0,e.createCommentVNode)(" \u64A4\u56DE\u6309\u94AE - \u4EC5\u672C\u6B21\u53D1\u9001\u7684\u6D88\u606F\u663E\u793A "),a.msg.isMe&&a.msg.isNewMessage?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+		},[(0,e.createCommentVNode)(" \u64A4\u56DE\u6309\u94AE - \u672A\u6301\u4E45\u5316\u4EC5\u672C\u6B21\u53EF\u64A4\uFF0C\u5DF2\u6301\u4E45\u5316\u53CC\u65B9\u5747\u53EF\u7F16\u8F91/\u5220\u9664 "),((a.msg.isMe&&a.msg.isNewMessage)||a.msg.tavern)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
 			key:0,class:"recall-btn",title:"\u64A4\u56DE",onClick:i 
 		},[...u[16]||(u[16]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-undo-alt" 
@@ -950,7 +950,20 @@ ${Mn}
 				he.isGeneratingImage=!1 
 			} 
 		},Bn=he=>{
-			const de=p.value.findIndex(De=>De.id===he);de!==-1&&(p.value.splice(de,1),console.info("[ChatDetail] Message recalled:",he)) 
+			const de=p.value.findIndex(De=>De.id===he);if(de===-1)return;const De=p.value[de];
+			if(!De.tavern){p.value.splice(de,1);console.info("[ChatDetail] Message recalled:",he);return}
+			if(!A.value)return;const __oName=A.value.name,__oLast=!p.value.some(__oM=>__oM.tavern&&(__oM.tavern.messageId>De.tavern.messageId||(__oM.tavern.messageId===De.tavern.messageId&&__oM.tavern.blockIndex>De.tavern.blockIndex)));
+			__phoneMsgOps.open({content:String(De.content??""),type:String(De.type||"text"),isMe:!!De.isMe,canReroll:__oLast,
+				onEdit:(De.type==="text"||De.type==="quote")?async __oTxt=>{
+					try{const __oNm=__phoneMsgBlockApply(__oName,De.tavern,__oData=>{const __oTg=__oData&&Array.isArray(__oData.messages)?__oData.messages[De.tavern.messageIndex]:null;if(!__oTg||typeof __oTg!=="object")throw new Error("未找到要编辑的消息");__oTg.c=__oTxt;},"private");await setChatMessages([{message_id:De.tavern.messageId,message:__oNm}]);De.content=__oTxt;toastr.success("已编辑")}catch(__oErr){console.error("[ChatDetail] 编辑失败:",__oErr);toastr.error("编辑失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
+				}:undefined,
+				onDelete:async()=>{
+					try{const __oNm=__phoneMsgBlockApply(__oName,De.tavern,__oData=>{if(!__oData||!Array.isArray(__oData.messages))throw new Error("chat_history.messages 不是数组");__oData.messages.splice(De.tavern.messageIndex,1);},"private");await setChatMessages([{message_id:De.tavern.messageId,message:__oNm}]);p.value.forEach(__oM=>{if(__oM.tavern&&__oM.tavern.messageId===De.tavern.messageId&&__oM.tavern.blockIndex===De.tavern.blockIndex&&__oM.tavern.messageIndex>De.tavern.messageIndex)__oM.tavern.messageIndex--});p.value.splice(de,1);toastr.success("已删除")}catch(__oErr){console.error("[ChatDetail] 删除失败:",__oErr);toastr.error("删除失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
+				},
+				onReroll:async()=>{
+					try{const __oNm=__phoneMsgDropNonMeInBlock(__oName,De.tavern,"private");await setChatMessages([{message_id:De.tavern.messageId,message:__oNm}]);Re()}catch(__oErr){console.error("[ChatDetail] 重roll失败:",__oErr);toastr.error("重roll失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
+				}
+			})
 		},Kn=he=>{
 			const de=()=>{
 				H.value=!1,se.value=!1,R.value=!1,y.value=!1,M.value=!1,B.value=!1,T.value=!1,N.value=!1 
@@ -1468,7 +1481,7 @@ const Wp=(0,Ye.A)(Up,[["__scopeId","data-v-12bb407c"]]),Pp={
 			key:1,class:(0,e.normalizeClass)(["message",{
 				sent:a.msg.isMe,received:!a.msg.isMe,"recalled-message":a.msg.type==="recalled" 
 			}]) 
-		},[(0,e.createCommentVNode)(" \u64A4\u56DE\u6309\u94AE - \u4EC5\u672C\u6B21\u53D1\u9001\u7684\u6D88\u606F\u663E\u793A "),a.msg.isMe&&a.msg.isNewMessage?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
+		},[(0,e.createCommentVNode)(" \u64A4\u56DE\u6309\u94AE - \u672A\u6301\u4E45\u5316\u4EC5\u672C\u6B21\u53EF\u64A4\uFF0C\u5DF2\u6301\u4E45\u5316\u53CC\u65B9\u5747\u53EF\u7F16\u8F91/\u5220\u9664 "),((a.msg.isMe&&a.msg.isNewMessage)||a.msg.tavern)?((0,e.openBlock)(),(0,e.createElementBlock)("button",{
 			key:0,class:"recall-btn",title:"\u64A4\u56DE",onClick:s 
 		},[...le[1]||(le[1]=[(0,e.createElementVNode)("i",{
 			class:"fas fa-undo-alt" 
@@ -1806,7 +1819,20 @@ ${ue}
 				} 
 			} 
 		},j=I=>{
-			const Q=C.value.findIndex(be=>be.id===I);Q!==-1&&(C.value.splice(Q,1),console.info("[GroupChatDetail] Message recalled:",I)) 
+			const Q=C.value.findIndex(be=>be.id===I);if(Q===-1)return;const __oMsg=C.value[Q];
+			if(!__oMsg.tavern){C.value.splice(Q,1);console.info("[GroupChatDetail] Message recalled:",I);return}
+			if(!A.value)return;const __oName=A.value.name,__oLast=!C.value.some(__oM=>__oM.tavern&&(__oM.tavern.messageId>__oMsg.tavern.messageId||(__oM.tavern.messageId===__oMsg.tavern.messageId&&__oM.tavern.blockIndex>__oMsg.tavern.blockIndex)));
+			__phoneMsgOps.open({content:String(__oMsg.content??""),type:String(__oMsg.type||"text"),isMe:!!__oMsg.isMe,canReroll:__oLast,
+				onEdit:(__oMsg.type==="text"||__oMsg.type==="quote")?async __oTxt=>{
+					try{const __oNm=__phoneMsgBlockApply(__oName,__oMsg.tavern,__oData=>{const __oTg=__oData&&Array.isArray(__oData.messages)?__oData.messages[__oMsg.tavern.messageIndex]:null;if(!__oTg||typeof __oTg!=="object")throw new Error("未找到要编辑的消息");__oTg.c=__oTxt;},"group");await setChatMessages([{message_id:__oMsg.tavern.messageId,message:__oNm}]);__oMsg.content=__oTxt;toastr.success("已编辑")}catch(__oErr){console.error("[GroupChatDetail] 编辑失败:",__oErr);toastr.error("编辑失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
+				}:undefined,
+				onDelete:async()=>{
+					try{const __oNm=__phoneMsgBlockApply(__oName,__oMsg.tavern,__oData=>{if(!__oData||!Array.isArray(__oData.messages))throw new Error("chat_history.messages 不是数组");__oData.messages.splice(__oMsg.tavern.messageIndex,1);},"group");await setChatMessages([{message_id:__oMsg.tavern.messageId,message:__oNm}]);C.value.forEach(__oM=>{if(__oM.tavern&&__oM.tavern.messageId===__oMsg.tavern.messageId&&__oM.tavern.blockIndex===__oMsg.tavern.blockIndex&&__oM.tavern.messageIndex>__oMsg.tavern.messageIndex)__oM.tavern.messageIndex--});C.value.splice(Q,1);toastr.success("已删除")}catch(__oErr){console.error("[GroupChatDetail] 删除失败:",__oErr);toastr.error("删除失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
+				},
+				onReroll:async()=>{
+					try{const __oNm=__phoneMsgDropNonMeInBlock(__oName,__oMsg.tavern,"group");await setChatMessages([{message_id:__oMsg.tavern.messageId,message:__oNm}]);x()}catch(__oErr){console.error("[GroupChatDetail] 重roll失败:",__oErr);toastr.error("重roll失败: "+(__oErr instanceof Error?__oErr.message:"未知错误"))}
+				}
+			})
 		},g=(0,e.ref)(!1),F=(0,e.ref)(null),J=I=>{
 			F.value=I,g.value=!0 
 		},re=()=>{

@@ -2635,6 +2635,96 @@ function __phoneCollectPostImages(a){
 	}
 }
 
+// ===== S-OPS 消息操作面板（编辑/删除/重roll：底层块手术 + UI；调用方为 99-20 私聊/群聊 recall handler）=====
+function __phoneMsgBlockApply(targetName, tavernRef, updater, chatType) {
+  const ct = chatType || "private";
+  if (!tavernRef || typeof tavernRef.messageId !== "number") throw new Error("消息缺少楼层定位（tavern）");
+  const rows = getChatMessages(String(tavernRef.messageId));
+  if (!rows || rows.length === 0) throw new Error("找不到要更新的楼层");
+  const original = String(rows[0].message || "");
+  const esc = String(targetName ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp('<chat_history[^>]*\\btarget="' + esc + '"[^>]*\\btype="' + ct + '"[^>]*>([\\s\\S]*?)</chat_history>', "g");
+  const blocks = []; let m;
+  while ((m = re.exec(original)) !== null) blocks.push({ start: m.index, end: re.lastIndex, full: m[0], yaml: m[1] || "" });
+  re.lastIndex = 0;
+  const block = blocks[tavernRef.blockIndex];
+  if (!block) throw new Error("未找到对应的 chat_history 块");
+  const ylib = globalThis.YAML || globalThis.jsyaml;
+  if (!ylib) throw new Error("YAML 库不可用");
+  const data = ylib.parse(String(block.yaml || "").trim());
+  const drop = updater(data);
+  if (drop && drop.__dropBlock) return original.slice(0, block.start) + original.slice(block.end);
+  const newYaml = ylib.stringify(data).trim();
+  const startTagEnd = block.full.indexOf(">") + 1;
+  const startTag = startTagEnd > 0 ? block.full.slice(0, startTagEnd) : ('<chat_history target="' + targetName + '" type="' + ct + '">');
+  const newBlock = startTag + "\n" + newYaml + "\n</chat_history>";
+  return original.slice(0, block.start) + newBlock + original.slice(block.end);
+}
+
+// 重roll准备：删除指定块中的非 me 消息（AI 回复），保留用户消息；块空则整块移除
+function __phoneMsgDropNonMeInBlock(targetName, tavernRef, chatType) {
+  return __phoneMsgBlockApply(targetName, tavernRef, data => {
+    if (!data || typeof data !== "object" || !Array.isArray(data.messages)) throw new Error("chat_history.messages 不是数组");
+    data.messages = data.messages.filter(msg => msg && typeof msg === "object" && msg.me);
+    if (data.messages.length === 0) return { __dropBlock: true };
+  }, chatType);
+}
+
+function __phoneMsgOpsOpen(opts) {
+  const o = opts || {};
+  const old = document.getElementById("aa-phone-msg-ops"); if (old) old.remove();
+  const ov = document.createElement("div");
+  ov.id = "aa-phone-msg-ops";
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;";
+  const sheet = document.createElement("div");
+  sheet.style.cssText = "width:86%;max-width:360px;margin:0 auto 14px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 -4px 24px rgba(0,0,0,0.2);font-family:inherit;";
+  ov.appendChild(sheet);
+  const close = () => { try { ov.remove(); } catch (e) { } };
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  const mkRow = (label, color) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.style.cssText = "display:block;width:100%;padding:14px 16px;border:none;background:#fff;font-size:15px;color:" + color + ";text-align:center;cursor:pointer;border-top:1px solid #f0f0f0;font-family:inherit;";
+    return b;
+  };
+  const preview = String(o.content ?? "").replace(/\s+/g, " ").slice(0, 30);
+  const title = document.createElement("div");
+  title.textContent = (o.isMe ? "我的消息" : "对方消息") + (preview ? "：" + preview : "");
+  title.style.cssText = "padding:14px 16px 10px;font-size:12px;color:#999;text-align:center;word-break:break-all;";
+  const confirmRow = (label, color, fn) => {
+    const b = mkRow(label, color); let armed = false;
+    b.onclick = () => {
+      if (!armed) { armed = true; b.textContent = "确认" + label + "？"; b.style.fontWeight = "600"; return; }
+      close(); try { fn(); } catch (e) { console.warn("[MsgOps] 操作失败(同步):", e); }
+    };
+    return b;
+  };
+  const showEditor = () => {
+    sheet.textContent = "";
+    const ta = document.createElement("textarea");
+    ta.value = String(o.content ?? "");
+    ta.style.cssText = "display:block;width:calc(100% - 32px);margin:12px 16px 0;height:110px;border:1px solid #e0e0e0;border-radius:8px;padding:8px;font-size:14px;resize:none;outline:none;font-family:inherit;box-sizing:border-box;";
+    sheet.appendChild(ta);
+    const save = mkRow("保存", "#4a6fbf");
+    save.onclick = () => { const v = ta.value; if (!String(v).trim()) { ta.focus(); return; } close(); try { o.onEdit(String(v)); } catch (e) { console.warn("[MsgOps] 保存失败:", e); } };
+    const cancel = mkRow("取消", "#999"); cancel.onclick = close;
+    sheet.appendChild(save); sheet.appendChild(cancel);
+  };
+  const showMenu = () => {
+    sheet.textContent = "";
+    sheet.appendChild(title);
+    if (typeof o.onEdit === "function") { const b = mkRow("编辑", "#333"); b.onclick = showEditor; sheet.appendChild(b); }
+    if (typeof o.onReroll === "function") sheet.appendChild(confirmRow("重roll此回复", "#333", o.onReroll));
+    if (typeof o.onDelete === "function") sheet.appendChild(confirmRow("删除", "#d9534f", o.onDelete));
+    const cancel = mkRow("取消", "#999"); cancel.onclick = close; sheet.appendChild(cancel);
+  };
+  showMenu();
+  document.body.appendChild(ov);
+}
+globalThis.__phoneMsgBlockApply = __phoneMsgBlockApply;
+globalThis.__phoneMsgDropNonMeInBlock = __phoneMsgDropNonMeInBlock;
+globalThis.__phoneMsgOps = { open: __phoneMsgOpsOpen };
+
 ;/*O3 活绑定暴露（跨模块共享；getter/setter 复刻单脚本作用域语义）*/
 try{Object.defineProperty(globalThis,"$a",{get:()=>$a,set:v=>$a=v,configurable:true})}catch(__e){}
 try{Object.defineProperty(globalThis,"At",{get:()=>At,set:v=>At=v,configurable:true})}catch(__e){}
