@@ -9,7 +9,7 @@ Object.assign(globalThis.__wkMods,{2213(a,r,t){
 				type:"chat"
 			})||{},u=i().get(m,"phone_data");
 			if(u&&Array.isArray(u.characters))return{
-				characters:u.characters,randomAvatars:u.randomAvatars||[]
+				characters:u.characters,randomAvatars:Array.isArray(u.randomAvatars)&&u.randomAvatars.length?u.randomAvatars:(c.I1||[])
 			}
 		}catch(m){
 			console.warn("[Data] \u65E0\u6CD5\u4ECE\u804A\u5929\u53D8\u91CF\u8BFB\u53D6\u57FA\u672C\u4FE1\u606F:",m)
@@ -568,4 +568,5 @@ ${o().stringify(x)}</phone_module>`;
 			return console.error("[Data] \u4FDD\u5B58\u4E00\u8D77\u542C\u5386\u53F2\u5931\u8D25:",v),!1 
 		} 
 	} 
+	;try{globalThis.__aaDefaultLibrary={avatars:Array.isArray(c.I1)?c.I1:[],backgrounds:Array.isArray(c.sQ)?c.sQ:[],music:Array.isArray(c.Og)?c.Og:[]}}catch(e){}
 }});
